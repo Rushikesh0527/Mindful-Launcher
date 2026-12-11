@@ -2,8 +2,11 @@ package com.lu4p.fokuslauncher.ui.rss
 
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -23,10 +26,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
@@ -38,13 +40,10 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.RssFeed
-import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -64,10 +63,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -77,6 +78,7 @@ import com.lu4p.fokuslauncher.rss.RssPresetFeeds
 import com.lu4p.fokuslauncher.ui.components.FokusAlertDialog
 import com.lu4p.fokuslauncher.ui.components.FokusBottomSheet
 import com.lu4p.fokuslauncher.ui.components.FokusTextButton
+import java.net.URI
 import java.util.concurrent.TimeUnit
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -126,13 +128,13 @@ fun RssFeedScreen(
         modifier =
             modifier
                 .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.94f))
+                .background(Color.Black.copy(alpha = 0.90f))
                 .statusBarsPadding()
                 .navigationBarsPadding(),
     ) {
-        // Header
+        // Minimal editorial top header
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+            modifier = Modifier.fillMaxWidth().padding(start = 8.dp, end = 12.dp, top = 10.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onClose) {
@@ -142,95 +144,100 @@ fun RssFeedScreen(
                     tint = MaterialTheme.colorScheme.onBackground,
                 )
             }
-            Column(modifier = Modifier.weight(1f).padding(horizontal = 4.dp)) {
+            Column(modifier = Modifier.weight(1f).padding(start = 4.dp, end = 8.dp)) {
                 Text(
                     text = "RSS Feed",
-                    style = MaterialTheme.typography.titleLarge,
+                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
                     color = MaterialTheme.colorScheme.onBackground,
+                    maxLines = 1,
                 )
                 val subtitle = buildFeedSubtitle(uiState)
                 if (subtitle.isNotEmpty()) {
                     Text(
                         text = subtitle,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.55f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
-            IconButton(
-                onClick = {
-                    showSearch = !showSearch
-                    if (!showSearch) viewModel.setSearchQuery("")
-                },
-            ) {
-                Icon(
-                    imageVector = if (showSearch) Icons.Filled.Close else Icons.Filled.Search,
-                    contentDescription = "Search articles",
-                    tint = MaterialTheme.colorScheme.onBackground,
-                )
-            }
-            IconButton(onClick = { showAddDialog = true }) {
-                Icon(
-                    imageVector = Icons.Filled.Add,
-                    contentDescription = "Add RSS feed",
-                    tint = MaterialTheme.colorScheme.onBackground,
-                )
-            }
-            IconButton(
-                onClick = { viewModel.refresh() },
-                enabled = !uiState.isRefreshing,
-            ) {
-                if (uiState.isRefreshing) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(18.dp),
-                        strokeWidth = 2.dp,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                } else {
+
+            if (uiState.settings.feeds.isNotEmpty()) {
+                IconButton(
+                    onClick = {
+                        showSearch = !showSearch
+                        if (!showSearch) viewModel.setSearchQuery("")
+                    },
+                ) {
                     Icon(
-                        imageVector = Icons.Filled.Refresh,
-                        contentDescription = "Refresh feeds",
-                        tint = MaterialTheme.colorScheme.onBackground,
+                        imageVector = if (showSearch) Icons.Filled.Close else Icons.Filled.Search,
+                        contentDescription = "Search articles",
+                        tint = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.85f),
+                    )
+                }
+                IconButton(
+                    onClick = { viewModel.refresh() },
+                    enabled = !uiState.isRefreshing,
+                ) {
+                    if (uiState.isRefreshing) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(18.dp),
+                            strokeWidth = 2.dp,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    } else {
+                        Icon(
+                            imageVector = Icons.Filled.Refresh,
+                            contentDescription = "Refresh feeds",
+                            tint = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.85f),
+                        )
+                    }
+                }
+            } else {
+                IconButton(onClick = { showAddDialog = true }) {
+                    Icon(
+                        imageVector = Icons.Filled.Add,
+                        contentDescription = "Add feed",
+                        tint = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.85f),
                     )
                 }
             }
+
             IconButton(onClick = onOpenSettings) {
                 Icon(
-                    imageVector = Icons.Outlined.Settings,
-                    contentDescription = "RSS settings",
-                    tint = MaterialTheme.colorScheme.onBackground,
+                    imageVector = Icons.Outlined.Tune,
+                    contentDescription = "Manage RSS feeds",
+                    tint = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.85f),
                 )
             }
         }
 
-        if (showSearch) {
-            OutlinedTextField(
-                value = uiState.searchQuery,
-                onValueChange = viewModel::setSearchQuery,
-                placeholder = { Text("Filter headlines or sources...") },
-                singleLine = true,
-                trailingIcon = {
+        AnimatedVisibility(visible = showSearch) {
+            RssPillSearchBar(
+                query = uiState.searchQuery,
+                onQueryChange = viewModel::setSearchQuery,
+                onClear = {
                     if (uiState.searchQuery.isNotEmpty()) {
-                        IconButton(onClick = { viewModel.setSearchQuery("") }) {
-                            Icon(Icons.Filled.Close, contentDescription = "Clear")
-                        }
+                        viewModel.setSearchQuery("")
+                    } else {
+                        showSearch = false
                     }
                 },
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
             )
         }
 
-        // Source filter chips
+        // Source filter pills
         val enabledFeeds = remember(uiState.settings.feeds) {
             uiState.settings.feeds.filter { it.enabled }
         }
         if (enabledFeeds.isNotEmpty() || uiState.settings.bookmarkedArticles.isNotEmpty()) {
             LazyRow(
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 item(key = "filter_all") {
-                    RssFilterChip(
+                    RssPillChip(
                         label = "All",
                         selected = uiState.selectedFilterId == null,
                         onClick = { viewModel.selectFilter(null) },
@@ -238,15 +245,15 @@ fun RssFeedScreen(
                 }
                 if (uiState.settings.bookmarkedArticles.isNotEmpty()) {
                     item(key = "filter_saved") {
-                        RssFilterChip(
-                            label = "Saved (${uiState.settings.bookmarkedArticles.size})",
+                        RssPillChip(
+                            label = "Saved · ${uiState.settings.bookmarkedArticles.size}",
                             selected = uiState.selectedFilterId == RSS_FILTER_BOOKMARKS,
                             onClick = { viewModel.selectFilter(RSS_FILTER_BOOKMARKS) },
                         )
                     }
                 }
                 items(enabledFeeds, key = { it.id }) { feed ->
-                    RssFilterChip(
+                    RssPillChip(
                         label = feed.title,
                         selected = uiState.selectedFilterId == feed.id,
                         onClick = {
@@ -256,10 +263,37 @@ fun RssFeedScreen(
                         },
                     )
                 }
+                item(key = "filter_add") {
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.45f),
+                        border = BorderStroke(
+                            1.dp,
+                            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
+                        ),
+                        modifier = Modifier.clickable { showAddDialog = true },
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Add,
+                                contentDescription = "Add feed",
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(16.dp),
+                            )
+                            Spacer(Modifier.width(4.dp))
+                            Text(
+                                text = "Add",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.85f),
+                            )
+                        }
+                    }
+                }
             }
         }
-
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f))
 
         // Main content
         if (uiState.settings.feeds.isEmpty()) {
@@ -285,35 +319,44 @@ fun RssFeedScreen(
                         contentAlignment = Alignment.Center,
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Icon(
-                                imageVector = Icons.Outlined.RssFeed,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(36.dp),
-                            )
-                            Spacer(Modifier.height(10.dp))
+                            Surface(
+                                shape = CircleShape,
+                                color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.6f),
+                                modifier = Modifier.size(56.dp),
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.RssFeed,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(26.dp),
+                                    )
+                                }
+                            }
+                            Spacer(Modifier.height(14.dp))
                             Text(
                                 text =
                                     when {
-                                        uiState.isRefreshing -> "Fetching articles..."
-                                        uiState.searchQuery.isNotBlank() -> "No matching articles"
+                                        uiState.isRefreshing -> "Fetching latest stories…"
+                                        uiState.searchQuery.isNotBlank() -> "No matching stories"
                                         uiState.settings.hideReadArticles -> "You're all caught up"
-                                        else -> "No articles yet — pull to refresh"
+                                        else -> "No stories yet — pull down to refresh"
                                     },
                                 style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.72f),
                             )
                         }
                     }
                 } else {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(vertical = 8.dp),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         items(articles, key = { it.id }) { article ->
                             val isRead = article.id in uiState.settings.readArticleIds
                             val isBookmarked = article.id in bookmarkedIds
-                            RssArticleRow(
+                            RssArticleCard(
                                 article = article,
                                 isRead = isRead,
                                 isBookmarked = isBookmarked,
@@ -321,10 +364,9 @@ fun RssFeedScreen(
                                 onClick = { viewModel.onArticleTapped(article, openInBrowser) },
                                 onToggleBookmark = { viewModel.toggleBookmark(article) },
                             )
-                            HorizontalDivider(
-                                modifier = Modifier.padding(horizontal = 20.dp),
-                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f),
-                            )
+                        }
+                        item(key = "bottom_pad") {
+                            Spacer(Modifier.height(16.dp))
                         }
                     }
                 }
@@ -360,30 +402,106 @@ fun RssFeedScreen(
 }
 
 @Composable
-private fun RssFilterChip(
+private fun RssPillSearchBar(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    onClear: () -> Unit,
+) {
+    Surface(
+        shape = RoundedCornerShape(26.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.85f),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).height(46.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxSize().padding(horizontal = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = Icons.Filled.Search,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
+                modifier = Modifier.size(18.dp),
+            )
+            Spacer(Modifier.width(10.dp))
+            Box(
+                modifier = Modifier.weight(1f),
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                if (query.isEmpty()) {
+                    Text(
+                        text = "Search headlines or sources…",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f),
+                    )
+                }
+                BasicTextField(
+                    value = query,
+                    onValueChange = onQueryChange,
+                    singleLine = true,
+                    textStyle = MaterialTheme.typography.bodyMedium.copy(
+                        color = MaterialTheme.colorScheme.onSurface,
+                    ),
+                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            IconButton(onClick = onClear, modifier = Modifier.size(32.dp)) {
+                Icon(
+                    imageVector = Icons.Filled.Close,
+                    contentDescription = "Clear search",
+                    tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f),
+                    modifier = Modifier.size(16.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun RssPillChip(
     label: String,
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    FilterChip(
-        selected = selected,
-        onClick = onClick,
-        label = {
-            Text(
-                text = label,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        },
-        colors = FilterChipDefaults.filterChipColors(
-            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        ),
-    )
+    val bgColor =
+        if (selected) {
+            MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.55f)
+        }
+    val borderColor =
+        if (selected) {
+            MaterialTheme.colorScheme.primary.copy(alpha = 0.65f)
+        } else {
+            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f)
+        }
+    val textColor =
+        if (selected) {
+            MaterialTheme.colorScheme.primary
+        } else {
+            MaterialTheme.colorScheme.onBackground.copy(alpha = 0.82f)
+        }
+    Surface(
+        shape = CircleShape,
+        color = bgColor,
+        border = BorderStroke(1.dp, borderColor),
+        modifier = Modifier.clickable(onClick = onClick),
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLarge.copy(
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+            ),
+            color = textColor,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
+        )
+    }
 }
 
 @Composable
-private fun RssArticleRow(
+private fun RssArticleCard(
     article: RssArticle,
     isRead: Boolean,
     isBookmarked: Boolean,
@@ -391,72 +509,118 @@ private fun RssArticleRow(
     onClick: () -> Unit,
     onToggleBookmark: () -> Unit,
 ) {
-    val contentAlpha = if (isRead) 0.58f else 1f
-    Column(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .clickable(onClick = onClick)
-                .padding(horizontal = 20.dp, vertical = 14.dp)
-                .alpha(contentAlpha),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (!isRead) {
-                Box(
-                    modifier =
-                        Modifier
-                            .size(6.dp)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primary),
-                )
-                Spacer(Modifier.width(8.dp))
-            }
-            Text(
-                text = formatArticleMeta(article),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
-            IconButton(
-                onClick = onToggleBookmark,
-                modifier = Modifier.size(30.dp),
-            ) {
-                Icon(
-                    imageVector =
-                        if (isBookmarked) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
-                    contentDescription = if (isBookmarked) "Remove bookmark" else "Save article",
-                    tint =
-                        if (isBookmarked) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                    modifier = Modifier.size(18.dp),
-                )
-            }
+    val cardAlpha = if (isRead) 0.55f else 1f
+    val containerColor =
+        if (isRead) {
+            MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.34f)
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.65f)
         }
-        Spacer(Modifier.height(4.dp))
-        Text(
-            text = article.title,
-            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Medium),
-            color = MaterialTheme.colorScheme.onBackground,
-            maxLines = 3,
-            overflow = TextOverflow.Ellipsis,
-        )
-        if (showSummary && article.summary.isNotBlank()) {
+
+    Surface(
+        shape = RoundedCornerShape(18.dp),
+        color = containerColor,
+        border = BorderStroke(
+            0.5.dp,
+            MaterialTheme.colorScheme.outlineVariant.copy(alpha = if (isRead) 0.14f else 0.28f),
+        ),
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).clickable(onClick = onClick),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp).alpha(cardAlpha),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (!isRead) {
+                    Box(
+                        modifier =
+                            Modifier
+                                .size(6.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.primary),
+                    )
+                    Spacer(Modifier.width(7.dp))
+                }
+                Text(
+                    text = article.sourceTitle,
+                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                    color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                val rel =
+                    if (article.publishedAtMillis > 0L) formatRelativeTime(article.publishedAtMillis)
+                    else ""
+                if (rel.isNotEmpty()) {
+                    Text(
+                        text = " · $rel",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                    )
+                }
+                Spacer(Modifier.weight(1f))
+                IconButton(
+                    onClick = onToggleBookmark,
+                    modifier = Modifier.size(28.dp),
+                ) {
+                    Icon(
+                        imageVector =
+                            if (isBookmarked) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
+                        contentDescription = if (isBookmarked) "Remove bookmark" else "Save article",
+                        tint =
+                            if (isBookmarked) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                            },
+                        modifier = Modifier.size(17.dp),
+                    )
+                }
+            }
             Spacer(Modifier.height(6.dp))
             Text(
-                text = article.summary,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                text = article.title,
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontWeight = FontWeight.SemiBold,
+                    lineHeight = 22.sp,
+                ),
+                color = MaterialTheme.colorScheme.onBackground,
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
             )
+            if (showSummary && article.summary.isNotBlank()) {
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = article.summary,
+                    style = MaterialTheme.typography.bodySmall.copy(lineHeight = 18.sp),
+                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            val host = remember(article.link) { extractHost(article.link) }
+            if (host.isNotEmpty()) {
+                Spacer(Modifier.height(8.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = host,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Spacer(Modifier.width(4.dp))
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.OpenInNew,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f),
+                        modifier = Modifier.size(11.dp),
+                    )
+                }
+            }
         }
     }
 }
@@ -470,34 +634,72 @@ private fun RssEmptyState(
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         item {
-            Column {
-                Text(
-                    text = "Stay informed without the noise",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onBackground,
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = "Add any RSS/Atom URL, paste a website link for auto-discovery, or pick a starter feed below.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(Modifier.height(14.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Button(
-                        onClick = onAddFeedClick,
-                        enabled = !isAddingFeed,
-                    ) {
-                        Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text("Add Feed URL")
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.6f),
+                border = BorderStroke(
+                    0.5.dp,
+                    MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.28f),
+                ),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(modifier = Modifier.padding(18.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Surface(
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
+                            modifier = Modifier.size(40.dp),
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Outlined.RssFeed,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(20.dp),
+                                )
+                            }
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        Column {
+                            Text(
+                                text = "Curate your calm feed",
+                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                                color = MaterialTheme.colorScheme.onBackground,
+                            )
+                            Text(
+                                text = "No algorithms, just sources you choose.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
-                    OutlinedButton(onClick = onOpenSettings) {
-                        Text("Import OPML")
+                    Spacer(Modifier.height(12.dp))
+                    Text(
+                        text = "Paste an RSS/Atom link or any website URL for automatic discovery, or pick a starter feed below.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.72f),
+                    )
+                    Spacer(Modifier.height(14.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Button(
+                            onClick = onAddFeedClick,
+                            enabled = !isAddingFeed,
+                            shape = RoundedCornerShape(14.dp),
+                        ) {
+                            Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("Add Feed URL")
+                        }
+                        OutlinedButton(
+                            onClick = onOpenSettings,
+                            shape = RoundedCornerShape(14.dp),
+                        ) {
+                            Text("Import OPML")
+                        }
                     }
                 }
             }
@@ -508,37 +710,54 @@ private fun RssEmptyState(
                 text = "Suggested feeds",
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(horizontal = 4.dp),
             )
         }
         items(RssPresetFeeds.suggested, key = { it.url }) { preset ->
             Surface(
-                shape = RoundedCornerShape(14.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.65f),
-                modifier = Modifier.fillMaxWidth().clickable(enabled = !isAddingFeed) {
-                    onAddPreset(preset)
-                },
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.55f),
+                border = BorderStroke(
+                    0.5.dp,
+                    MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f),
+                ),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
+                        .clickable(enabled = !isAddingFeed) { onAddPreset(preset) },
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = preset.title,
-                            style = MaterialTheme.typography.bodyLarge,
+                            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
                             color = MaterialTheme.colorScheme.onBackground,
                         )
+                        Spacer(Modifier.height(2.dp))
                         Text(
                             text = preset.description,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    Icon(
-                        imageVector = Icons.Filled.Add,
-                        contentDescription = "Subscribe",
-                        tint = MaterialTheme.colorScheme.primary,
-                    )
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
+                        modifier = Modifier.size(32.dp),
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Filled.Add,
+                                contentDescription = "Subscribe",
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -603,31 +822,31 @@ private fun RssArticlePreviewSheet(
     onShare: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    FokusBottomSheet(
-        onDismissRequest = onDismiss,
-        contentHeightFraction = 0.72f,
-    ) {
+    // Note: FokusBottomSheet already wraps its content in verticalScroll; do not nest another verticalScroll here.
+    FokusBottomSheet(onDismissRequest = onDismiss) {
         Column(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 20.dp, vertical = 8.dp)
+                    .padding(horizontal = 22.dp, vertical = 6.dp)
                     .navigationBarsPadding(),
         ) {
             Text(
                 text = formatArticleMeta(article),
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                 color = MaterialTheme.colorScheme.primary,
             )
             Spacer(Modifier.height(8.dp))
             Text(
                 text = article.title,
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.titleLarge.copy(
+                    fontWeight = FontWeight.SemiBold,
+                    lineHeight = 28.sp,
+                ),
                 color = MaterialTheme.colorScheme.onBackground,
             )
             if (article.author.isNotBlank()) {
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(6.dp))
                 Text(
                     text = "By ${article.author}",
                     style = MaterialTheme.typography.bodySmall,
@@ -640,60 +859,71 @@ private fun RssArticlePreviewSheet(
                     article.summary.ifBlank {
                         "No preview text provided by this feed. Open the article in your browser to read the full story."
                     },
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface,
+                style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 22.sp),
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.9f),
             )
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(22.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (article.link.isNotBlank()) {
                     Button(
                         onClick = onOpenInBrowser,
-                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.weight(1f).height(46.dp),
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.OpenInNew,
                             contentDescription = null,
                             modifier = Modifier.size(18.dp),
                         )
-                        Spacer(Modifier.width(6.dp))
+                        Spacer(Modifier.width(8.dp))
                         Text("Read in browser")
                     }
                 }
-                IconButton(onClick = onToggleBookmark) {
-                    Icon(
-                        imageVector =
-                            if (isBookmarked) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
-                        contentDescription = if (isBookmarked) "Remove bookmark" else "Save",
-                        tint = MaterialTheme.colorScheme.primary,
-                    )
-                }
-                if (article.link.isNotBlank()) {
-                    IconButton(onClick = onShare) {
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                ) {
+                    IconButton(onClick = onToggleBookmark) {
                         Icon(
-                            imageVector = Icons.Filled.Share,
-                            contentDescription = "Share link",
-                            tint = MaterialTheme.colorScheme.onSurface,
+                            imageVector =
+                                if (isBookmarked) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
+                            contentDescription = if (isBookmarked) "Remove bookmark" else "Save",
+                            tint = MaterialTheme.colorScheme.primary,
                         )
                     }
                 }
+                if (article.link.isNotBlank()) {
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    ) {
+                        IconButton(onClick = onShare) {
+                            Icon(
+                                imageVector = Icons.Filled.Share,
+                                contentDescription = "Share link",
+                                tint = MaterialTheme.colorScheme.onSurface,
+                            )
+                        }
+                    }
+                }
             }
-            Spacer(Modifier.height(16.dp))
         }
     }
 }
 
 private fun buildFeedSubtitle(uiState: RssFeedUiState): String {
     val feedsCount = uiState.settings.feeds.count { it.enabled }
-    if (feedsCount == 0) return ""
+    if (feedsCount == 0) return "Calm, chronological reader"
     val updated = uiState.settings.lastRefreshMillis
+    val feedWord = if (feedsCount == 1) "feed" else "feeds"
     return if (updated > 0L) {
-        "$feedsCount feeds · Updated ${formatRelativeTime(updated)}"
+        "$feedsCount $feedWord · Updated ${formatRelativeTime(updated)}"
     } else {
-        "$feedsCount feeds"
+        "$feedsCount $feedWord"
     }
 }
 
@@ -713,14 +943,35 @@ private fun formatRelativeTime(timestampMillis: Long): String {
     return "${days}d"
 }
 
-private fun openExternalUrl(context: Context, url: String) {
+private fun extractHost(url: String): String {
+    if (url.isBlank()) return ""
+    return runCatching {
+        URI(url.trim()).host.orEmpty().removePrefix("www.")
+    }.getOrDefault("")
+}
+
+private fun openExternalUrl(context: Context, rawUrl: String) {
+    val trimmed = rawUrl.trim()
+    if (trimmed.isBlank()) {
+        Toast.makeText(context, "Article has no link", Toast.LENGTH_SHORT).show()
+        return
+    }
+    val normalized =
+        if (trimmed.startsWith("http://", ignoreCase = true) ||
+            trimmed.startsWith("https://", ignoreCase = true)
+        ) {
+            trimmed
+        } else {
+            "https://$trimmed"
+        }
     runCatching {
-        val intent = Intent(Intent.ACTION_VIEW, url.toUri()).apply {
+        val intent = Intent(Intent.ACTION_VIEW, normalized.toUri()).apply {
+            addCategory(Intent.CATEGORY_BROWSABLE)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         context.startActivity(intent)
     }.onFailure {
-        Toast.makeText(context, "Could not open link", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, "No browser found for this link", Toast.LENGTH_SHORT).show()
     }
 }
 
