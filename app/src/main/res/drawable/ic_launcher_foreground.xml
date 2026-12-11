@@ -4,27 +4,53 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Black ring: outer circle with inner cutout -->
+    <!-- Center upright lotus petal -->
     <path
-        android:fillColor="#000000"
-        android:fillType="evenOdd"
-        android:pathData="M54,26
-            A28,28 0 0,1 82,54
-            A28,28 0 0,1 54,82
-            A28,28 0 0,1 26,54
-            A28,28 0 0,1 54,26
-            M54,38
-            A16,16 0 0,0 38,54
-            A16,16 0 0,0 54,70
-            A16,16 0 0,0 70,54
-            A16,16 0 0,0 54,38" />
-    <!-- Black center dot - focus point -->
+        android:fillColor="#00000000"
+        android:pathData="M54,28 C61,38 61,54 54,68 C47,54 47,38 54,28 Z"
+        android:strokeWidth="3.2"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineJoin="round" />
+    <!-- Inner left petal -->
     <path
-        android:fillColor="#000000"
-        android:pathData="M54,47
-            A7,7 0 0,1 61,54
-            A7,7 0 0,1 54,61
-            A7,7 0 0,1 47,54
-            A7,7 0 0,1 54,47"
-        android:fillType="nonZero" />
+        android:fillColor="#00000000"
+        android:pathData="M37,35 C46,41 51,54 54,68 C44,61 37,49 37,35 Z"
+        android:strokeWidth="3.2"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineJoin="round" />
+    <!-- Inner right petal -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M71,35 C62,41 57,54 54,68 C64,61 71,49 71,35 Z"
+        android:strokeWidth="3.2"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineJoin="round" />
+    <!-- Outer left petal -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M26,48 C37,49 46,57 54,68 C42,68 31,61 26,48 Z"
+        android:strokeWidth="3.2"
+        android:strokeColor="#4ADE80"
+        android:strokeLineJoin="round" />
+    <!-- Outer right petal -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M82,48 C71,49 62,57 54,68 C66,68 77,61 82,48 Z"
+        android:strokeWidth="3.2"
+        android:strokeColor="#4ADE80"
+        android:strokeLineJoin="round" />
+    <!-- Base left petal -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M27,66 C36,64 46,66 54,70 C45,75 34,74 27,66 Z"
+        android:strokeWidth="3.0"
+        android:strokeColor="#4ADE80"
+        android:strokeLineJoin="round" />
+    <!-- Base right petal -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M81,66 C72,64 62,66 54,70 C63,75 74,74 81,66 Z"
+        android:strokeWidth="3.0"
+        android:strokeColor="#4ADE80"
+        android:strokeLineJoin="round" />
 </vector>

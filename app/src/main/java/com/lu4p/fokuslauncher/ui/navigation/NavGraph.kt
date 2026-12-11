@@ -92,6 +92,13 @@ import com.lu4p.fokuslauncher.ui.settings.IconPickerScreen
 import com.lu4p.fokuslauncher.ui.settings.ProfileNamesSettingsScreen
 import com.lu4p.fokuslauncher.ui.settings.SettingsScreen
 import com.lu4p.fokuslauncher.ui.settings.SettingsViewModel
+import com.lu4p.fokuslauncher.ui.settings.GlobalSearchSettingsScreen
+import com.lu4p.fokuslauncher.ui.settings.MindfulPauseSettingsScreen
+import com.lu4p.fokuslauncher.ui.settings.MindfulPauseSettingsViewModel
+import com.lu4p.fokuslauncher.ui.settings.RssSettingsScreen
+import com.lu4p.fokuslauncher.ui.rss.RssFeedScreen
+import com.lu4p.fokuslauncher.ui.search.GlobalSearchScreen
+import com.lu4p.fokuslauncher.ui.search.MindfulPauseOverlay
 import androidx.compose.ui.res.stringResource
 import com.lu4p.fokuslauncher.R
 import com.lu4p.fokuslauncher.ui.theme.FokusBackdrop
@@ -119,6 +126,9 @@ object Routes {
     const val SETTINGS_APPEARANCE = "settings_appearance"
     const val SETTINGS_DRAWER_BEHAVIOR = "settings_drawer_behavior"
     const val SETTINGS_APPS_MANAGEMENT = "settings_apps_management"
+    const val SETTINGS_GLOBAL_SEARCH = "settings_global_search"
+    const val SETTINGS_MINDFUL_PAUSE = "settings_mindful_pause"
+    const val SETTINGS_RSS = "settings_rss"
 
     fun iconPickerShortcut(index: Int): String = "settings_icon_picker/shortcut/$index"
 
@@ -135,6 +145,16 @@ private const val HORIZONTAL_TRIGGER_RATIO = 0.3f
 private const val HORIZONTAL_DRAG_GAIN = 1.8f
 
 private enum class SwipeSide { LEFT, RIGHT }
+
+private enum class SidePageKind { WIDGET_PAGE, RSS_FEED }
+
+private data class SidePageSlot(val side: SwipeSide, val kind: SidePageKind)
+
+private fun ShortcutTarget?.toSidePageKind(): SidePageKind? = when (this) {
+    is ShortcutTarget.WidgetPage -> SidePageKind.WIDGET_PAGE
+    is ShortcutTarget.RssFeed -> SidePageKind.RSS_FEED
+    else -> null
+}
 
 private fun snapBackAnimationSpec() = spring<Float>(
     dampingRatio = Spring.DampingRatioNoBouncy,
@@ -205,7 +225,9 @@ fun FokusNavGraph(
 
     val navController = rememberNavController()
     var showDrawer by remember { mutableStateOf(false) }
-    var widgetPageSide by remember { mutableStateOf<SwipeSide?>(null) }
+    var showGlobalSearch by remember { mutableStateOf(false) }
+    var showRssFeed by remember { mutableStateOf(false) }
+    var activeSidePage by remember { mutableStateOf<SidePageSlot?>(null) }
     val horizontalSwipeActive = remember { mutableStateOf(false) }
     val keyboardController = LocalSoftwareKeyboardController.current
     val keyboardControllerUpdated = rememberUpdatedState(keyboardController)
@@ -219,14 +241,16 @@ fun FokusNavGraph(
             // Hide IME with the drawer exit; goHome bypasses AppDrawer close helpers.
             keyboardControllerUpdated.value?.hide()
             showDrawer = false
-            widgetPageSide = null
+            showGlobalSearch = false
+            showRssFeed = false
+            activeSidePage = null
             navController.popBackStack(Routes.HOME, inclusive = false)
         }
     }
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val isHome = navBackStackEntry?.destination?.route == Routes.HOME
-    val shouldBlurAndDim = showDrawer || widgetPageSide != null || !isHome || horizontalSwipeActive.value
+    val shouldBlurAndDim = showDrawer || showGlobalSearch || showRssFeed || activeSidePage != null || !isHome || horizontalSwipeActive.value
     // Never apply Android window-level blur/dim while on Home.
     val shouldApplyWindowEffects = shouldBlurAndDim && !isHome
 
@@ -349,7 +373,7 @@ fun FokusNavGraph(
                     val maxSlidePx = with(density) { (maxWidth * HORIZONTAL_MAX_SLIDE_RATIO).toPx() }
                     val triggerPx = with(density) { (maxWidth * HORIZONTAL_TRIGGER_RATIO).toPx() }
                     var horizontalOffsetPx by remember { mutableFloatStateOf(0f) }
-                    var widgetDragSide by remember { mutableStateOf<SwipeSide?>(null) }
+                    var draggingSidePage by remember { mutableStateOf<SidePageSlot?>(null) }
                     val coroutineScope = rememberCoroutineScope()
                     var launchTriggered by remember { mutableStateOf(false) }
                     var twoFingersActive by remember { mutableStateOf(false) }
@@ -359,14 +383,14 @@ fun FokusNavGraph(
                     val displayedHorizontalOffsetPx =
                         when {
                             systemAnimationsEnabled -> horizontalOffsetPx
-                            widgetPageSide == SwipeSide.RIGHT -> pageWidthPx
-                            widgetPageSide == SwipeSide.LEFT -> -pageWidthPx
+                            activeSidePage?.side == SwipeSide.RIGHT -> pageWidthPx
+                            activeSidePage?.side == SwipeSide.LEFT -> -pageWidthPx
                             else -> 0f
                         }
                     val isHorizontalGestureActive =
                         abs(displayedHorizontalOffsetPx) > 0.5f ||
                             launchTriggered ||
-                            widgetPageSide != null
+                            activeSidePage != null
 
                     LaunchedEffect(isHorizontalGestureActive) {
                         horizontalSwipeActive.value = isHorizontalGestureActive
@@ -379,8 +403,8 @@ fun FokusNavGraph(
                     OnResumeEffect(lifecycleOwner, coroutineScope) {
                         snapBackJob?.cancel()
                         horizontalOffsetPx = 0f
-                        widgetPageSide = null
-                        widgetDragSide = null
+                        activeSidePage = null
+                        draggingSidePage = null
                         launchTriggered = false
                     }
 
@@ -417,20 +441,28 @@ fun FokusNavGraph(
                                         ignoreVerticalDrag = true
                                         ignoreHorizontalDrag = true
                                     }
-                                    if (active && widgetPageSide == null) {
+                                    if (active && activeSidePage == null) {
                                         horizontalOffsetPx = 0f
-                                        widgetDragSide = null
+                                        draggingSidePage = null
                                     }
                                 },
                                 onSwipe = { direction ->
-                                    if (widgetPageSide == null && widgetDragSide == null && !showDrawer) {
+                                    if (activeSidePage == null && draggingSidePage == null && !showDrawer) {
                                         twoFingerTargets[direction]?.let { target ->
-                                            if (target is ShortcutTarget.WidgetPage) {
+                                            val sideKind = target.toSidePageKind()
+                                            if (sideKind == SidePageKind.WIDGET_PAGE ||
+                                                (sideKind == SidePageKind.RSS_FEED &&
+                                                    (direction == TwoFingerDirection.LEFT || direction == TwoFingerDirection.RIGHT))
+                                            ) {
                                                 val side = if (direction == TwoFingerDirection.LEFT)
                                                     SwipeSide.LEFT else SwipeSide.RIGHT
-                                                widgetPageSide = side
+                                                activeSidePage = SidePageSlot(side, sideKind)
                                                 horizontalOffsetPx = if (side == SwipeSide.LEFT)
                                                     -pageWidthPx else pageWidthPx
+                                            } else if (target is ShortcutTarget.RssFeed) {
+                                                showRssFeed = true
+                                            } else if (target is ShortcutTarget.GlobalSearch) {
+                                                showGlobalSearch = true
                                             } else if (target is ShortcutTarget.UnlockPrivateSpace) {
                                                 homeViewModel.launchShortcut(HomeShortcut(target = target))
                                             } else {
@@ -440,7 +472,7 @@ fun FokusNavGraph(
                                     }
                                 },
                             )
-                            .pointerInput(widgetPageSide, widgetDragSide) {
+                            .pointerInput(activeSidePage, draggingSidePage) {
                                 var verticalDragOffset = 0f
                                 var drawerTriggered = false
                                 detectVerticalDragGestures(
@@ -451,7 +483,7 @@ fun FokusNavGraph(
                                     },
                                     onVerticalDrag = { change, dragAmount ->
                                         if (ignoreVerticalDrag || twoFingersActive) return@detectVerticalDragGestures
-                                        if (widgetPageSide != null || widgetDragSide != null) {
+                                        if (activeSidePage != null || draggingSidePage != null) {
                                             return@detectVerticalDragGestures
                                         }
                                         change.consume()
@@ -468,8 +500,8 @@ fun FokusNavGraph(
                                             return@detectVerticalDragGestures
                                         }
                                         when {
-                                            verticalDragOffset > SWIPE_THRESHOLD -> activity?.let {
-                                                MainActivity.expandStatusBar(it)
+                                            verticalDragOffset > SWIPE_THRESHOLD -> {
+                                                showGlobalSearch = true
                                             }
                                         }
                                         verticalDragOffset = 0f
@@ -485,12 +517,12 @@ fun FokusNavGraph(
                                         if (swipeLeftTarget != null || swipeRightTarget != null) {
                                             val minSlidePx =
                                                 if (swipeLeftTarget != null) {
-                                                    if (swipeLeftTarget is ShortcutTarget.WidgetPage) -pageWidthPx
+                                                    if (swipeLeftTarget.toSidePageKind() != null) -pageWidthPx
                                                     else -maxSlidePx
                                                 } else 0f
                                             val maxSlidePxVal =
                                                 if (swipeRightTarget != null) {
-                                                    if (swipeRightTarget is ShortcutTarget.WidgetPage) pageWidthPx
+                                                    if (swipeRightTarget.toSidePageKind() != null) pageWidthPx
                                                     else maxSlidePx
                                                 } else 0f
                                             Modifier.pointerInput(
@@ -506,10 +538,10 @@ fun FokusNavGraph(
                                                 val settleHorizontalDrag: () -> Unit = {
                                                     if (!launchTriggered) {
                                                         coroutineScope.launch {
-                                                            val side = widgetDragSide
-                                                            if (side != null && abs(horizontalOffsetPx) >= triggerPx) {
+                                                            val slot = draggingSidePage
+                                                            if (slot != null && abs(horizontalOffsetPx) >= triggerPx) {
                                                                 val targetValue =
-                                                                    if (side == SwipeSide.RIGHT) pageWidthPx
+                                                                    if (slot.side == SwipeSide.RIGHT) pageWidthPx
                                                                     else -pageWidthPx
                                                                 animateHorizontalOffset(
                                                                         from = horizontalOffsetPx,
@@ -518,7 +550,7 @@ fun FokusNavGraph(
                                                                 ) {
                                                                     horizontalOffsetPx = it
                                                                 }
-                                                                widgetPageSide = side
+                                                                activeSidePage = slot
                                                             } else {
                                                                 animateHorizontalOffset(
                                                                         from = horizontalOffsetPx,
@@ -528,20 +560,20 @@ fun FokusNavGraph(
                                                                     horizontalOffsetPx = it
                                                                 }
                                                             }
-                                                            widgetDragSide = null
+                                                            draggingSidePage = null
                                                         }
                                                     }
                                                 }
                                                 detectHorizontalDragGestures(
                                                     onDragStart = {
                                                         ignoreHorizontalDrag = twoFingersActive
-                                                        if (widgetPageSide != null) return@detectHorizontalDragGestures
+                                                        if (activeSidePage != null) return@detectHorizontalDragGestures
                                                         launchTriggered = false
-                                                        widgetDragSide = null
+                                                        draggingSidePage = null
                                                     },
                                                     onHorizontalDrag = { change, dragAmount ->
                                                         if (ignoreHorizontalDrag || twoFingersActive) return@detectHorizontalDragGestures
-                                                        if (widgetPageSide != null) return@detectHorizontalDragGestures
+                                                        if (activeSidePage != null) return@detectHorizontalDragGestures
                                                         if (launchTriggered) return@detectHorizontalDragGestures
                                                         if (horizontalOffsetPx == 0f) {
                                                             if (dragAmount > 0 && swipeRightTarget == null) return@detectHorizontalDragGestures
@@ -552,10 +584,12 @@ fun FokusNavGraph(
                                                             (horizontalOffsetPx + (dragAmount * HORIZONTAL_DRAG_GAIN))
                                                                 .coerceIn(minSlidePx, maxSlidePxVal)
                                                         val target = if (horizontalOffsetPx > 0f) swipeRightTarget else swipeLeftTarget
-                                                        if (target is ShortcutTarget.WidgetPage) {
-                                                            widgetDragSide =
+                                                        val sideKind = target.toSidePageKind()
+                                                        if (sideKind != null) {
+                                                            val side =
                                                                 if (horizontalOffsetPx > 0f) SwipeSide.RIGHT
                                                                 else SwipeSide.LEFT
+                                                            draggingSidePage = SidePageSlot(side, sideKind)
                                                         } else if (abs(horizontalOffsetPx) >= triggerPx) {
                                                             if (target != null) {
                                                                 launchTriggered = true
@@ -565,7 +599,11 @@ fun FokusNavGraph(
                                                                     } else {
                                                                         0f
                                                                     }
-                                                                if (target is ShortcutTarget.UnlockPrivateSpace) {
+                                                                if (target is ShortcutTarget.GlobalSearch) {
+                                                                    launchTriggered = false
+                                                                    horizontalOffsetPx = 0f
+                                                                    showGlobalSearch = true
+                                                                } else if (target is ShortcutTarget.UnlockPrivateSpace) {
                                                                     homeViewModel.launchShortcut(HomeShortcut(target = target))
                                                                 } else {
                                                                     activity?.launchWithBottomReveal(target)
@@ -581,100 +619,116 @@ fun FokusNavGraph(
                                     )
                             
                     ) {
-                        // Preview the widget page only while animating a drag, or once settled open.
-                        val previewSide = widgetPageSide ?: widgetDragSide
-                        if (previewSide != null &&
-                                        (widgetPageSide != null || systemAnimationsEnabled)
+                        // Preview the side page (Widget Page or RSS Feed) while dragging or once settled open.
+                        val previewSlot = activeSidePage ?: draggingSidePage
+                        if (previewSlot != null &&
+                                        (activeSidePage != null || systemAnimationsEnabled)
                         ) {
+                            val closeSidePage: () -> Unit = {
+                                coroutineScope.launch {
+                                    animateHorizontalOffset(
+                                        from = horizontalOffsetPx,
+                                        to = 0f,
+                                        animationsEnabled = systemAnimationsEnabled,
+                                    ) {
+                                        horizontalOffsetPx = it
+                                    }
+                                    activeSidePage = null
+                                    draggingSidePage = null
+                                }
+                            }
+                            val sidePageCloseModifier = Modifier
+                                .fillMaxSize()
+                                .pointerInput(
+                                    activeSidePage,
+                                    systemAnimationsEnabled,
+                                    pageWidthPx,
+                                    triggerPx,
+                                ) {
+                                    fun settleSidePageClose() {
+                                        val currentSlot = activeSidePage ?: return
+                                        val openOffset =
+                                            if (currentSlot.side == SwipeSide.RIGHT) {
+                                                pageWidthPx
+                                            } else {
+                                                -pageWidthPx
+                                            }
+                                        // Same travel as opening: drag ~triggerPx toward home.
+                                        val shouldClose =
+                                            abs(openOffset - horizontalOffsetPx) >= triggerPx
+                                        coroutineScope.launch {
+                                            val targetValue =
+                                                when {
+                                                    shouldClose -> 0f
+                                                    else -> openOffset
+                                                }
+                                            animateHorizontalOffset(
+                                                from = horizontalOffsetPx,
+                                                to = targetValue,
+                                                animationsEnabled = systemAnimationsEnabled,
+                                            ) {
+                                                horizontalOffsetPx = it
+                                            }
+                                            if (shouldClose) {
+                                                activeSidePage = null
+                                                draggingSidePage = null
+                                            }
+                                        }
+                                    }
+                                    detectHorizontalDragGestures(
+                                        onDragStart = { },
+                                        onHorizontalDrag = { change, dragAmount ->
+                                            val currentSlot = activeSidePage
+                                                ?: return@detectHorizontalDragGestures
+                                            val closes =
+                                                (currentSlot.side == SwipeSide.RIGHT && dragAmount < 0f) ||
+                                                        (currentSlot.side == SwipeSide.LEFT && dragAmount > 0f)
+                                            if (!closes) return@detectHorizontalDragGestures
+                                            change.consume()
+                                            val next =
+                                                horizontalOffsetPx +
+                                                    (dragAmount * HORIZONTAL_DRAG_GAIN)
+                                            horizontalOffsetPx =
+                                                when (currentSlot.side) {
+                                                    SwipeSide.RIGHT ->
+                                                        next.coerceIn(0f, pageWidthPx)
+                                                    SwipeSide.LEFT ->
+                                                        next.coerceIn(-pageWidthPx, 0f)
+                                                }
+                                        },
+                                        onDragEnd = { settleSidePageClose() },
+                                        onDragCancel = { settleSidePageClose() },
+                                    )
+                                }
                             Box(
                                 modifier = Modifier
                                     .fillMaxSize()
                                     .graphicsLayer {
                                         translationX =
-                                            when (previewSide) {
+                                            when (previewSlot.side) {
                                                 SwipeSide.RIGHT -> displayedHorizontalOffsetPx - pageWidthPx
                                                 SwipeSide.LEFT -> displayedHorizontalOffsetPx + pageWidthPx
                                             }
                                     }
                             ) {
-                                WidgetPageScreen(
-                                    onClose = {
-                                        coroutineScope.launch {
-                                            animateHorizontalOffset(
-                                                from = horizontalOffsetPx,
-                                                to = 0f,
-                                                animationsEnabled = systemAnimationsEnabled,
-                                            ) {
-                                                horizontalOffsetPx = it
-                                            }
-                                            widgetPageSide = null
-                                            widgetDragSide = null
-                                        }
-                                    },
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .pointerInput(
-                                            widgetPageSide,
-                                            systemAnimationsEnabled,
-                                            pageWidthPx,
-                                            triggerPx,
-                                        ) {
-                                            fun settleWidgetPageClose() {
-                                                val currentSide = widgetPageSide ?: return
-                                                val openOffset =
-                                                    if (currentSide == SwipeSide.RIGHT) {
-                                                        pageWidthPx
-                                                    } else {
-                                                        -pageWidthPx
-                                                    }
-                                                // Same travel as opening: drag ~triggerPx toward home.
-                                                val shouldClose =
-                                                    abs(openOffset - horizontalOffsetPx) >= triggerPx
-                                                coroutineScope.launch {
-                                                    val targetValue =
-                                                        when {
-                                                            shouldClose -> 0f
-                                                            else -> openOffset
-                                                        }
-                                                    animateHorizontalOffset(
-                                                        from = horizontalOffsetPx,
-                                                        to = targetValue,
-                                                        animationsEnabled = systemAnimationsEnabled,
-                                                    ) {
-                                                        horizontalOffsetPx = it
-                                                    }
-                                                    if (shouldClose) {
-                                                        widgetPageSide = null
-                                                        widgetDragSide = null
-                                                    }
-                                                }
-                                            }
-                                            detectHorizontalDragGestures(
-                                                onDragStart = { },
-                                                onHorizontalDrag = { change, dragAmount ->
-                                                    val currentSide = widgetPageSide
-                                                        ?: return@detectHorizontalDragGestures
-                                                    val closes =
-                                                        (currentSide == SwipeSide.RIGHT && dragAmount < 0f) ||
-                                                                (currentSide == SwipeSide.LEFT && dragAmount > 0f)
-                                                    if (!closes) return@detectHorizontalDragGestures
-                                                    change.consume()
-                                                    val next =
-                                                        horizontalOffsetPx +
-                                                            (dragAmount * HORIZONTAL_DRAG_GAIN)
-                                                    horizontalOffsetPx =
-                                                        when (currentSide) {
-                                                            SwipeSide.RIGHT ->
-                                                                next.coerceIn(0f, pageWidthPx)
-                                                            SwipeSide.LEFT ->
-                                                                next.coerceIn(-pageWidthPx, 0f)
-                                                        }
-                                                },
-                                                onDragEnd = { settleWidgetPageClose() },
-                                                onDragCancel = { settleWidgetPageClose() },
-                                            )
-                                        }
-                                )
+                                when (previewSlot.kind) {
+                                    SidePageKind.WIDGET_PAGE ->
+                                        WidgetPageScreen(
+                                            onClose = closeSidePage,
+                                            modifier = sidePageCloseModifier,
+                                        )
+                                    SidePageKind.RSS_FEED ->
+                                        RssFeedScreen(
+                                            onClose = closeSidePage,
+                                            onOpenSettings = {
+                                                activeSidePage = null
+                                                draggingSidePage = null
+                                                horizontalOffsetPx = 0f
+                                                navController.navigateSingleTop(Routes.SETTINGS_RSS)
+                                            },
+                                            modifier = sidePageCloseModifier,
+                                        )
+                                }
                             }
                         }
                         val homeAlpha by animateFloatAsState(
@@ -701,6 +755,12 @@ fun FokusNavGraph(
                                 },
                                 onOpenEditShortcuts = {
                                     navController.navigateSingleTop(Routes.SETTINGS_EDIT_SHORTCUTS)
+                                },
+                                onOpenGlobalSearch = {
+                                    showGlobalSearch = true
+                                },
+                                onOpenRssFeed = {
+                                    showRssFeed = true
                                 },
                                 modifier = Modifier.fillMaxSize()
                             )
@@ -766,6 +826,32 @@ fun FokusNavGraph(
                         onClose = { showDrawer = false }
                     )
                 }
+                AnimatedVisibility(
+                    visible = showGlobalSearch,
+                    enter = if (systemAnimationsEnabled) fadeIn(tween(100)) else EnterTransition.None,
+                    exit = if (systemAnimationsEnabled) fadeOut(tween(80)) else ExitTransition.None,
+                ) {
+                    GlobalSearchScreen(
+                        onClose = { showGlobalSearch = false },
+                        onOpenSettings = {
+                            showGlobalSearch = false
+                            navController.navigateSingleTop(Routes.SETTINGS_GLOBAL_SEARCH)
+                        },
+                    )
+                }
+                AnimatedVisibility(
+                    visible = showRssFeed,
+                    enter = if (systemAnimationsEnabled) fadeIn(tween(120)) else EnterTransition.None,
+                    exit = if (systemAnimationsEnabled) fadeOut(tween(80)) else ExitTransition.None,
+                ) {
+                    RssFeedScreen(
+                        onClose = { showRssFeed = false },
+                        onOpenSettings = {
+                            showRssFeed = false
+                            navController.navigateSingleTop(Routes.SETTINGS_RSS)
+                        },
+                    )
+                }
             }
 
             // =====================  SETTINGS  =====================
@@ -804,7 +890,44 @@ fun FokusNavGraph(
                     onOpenGesturesSettings = {
                         navController.navigateSingleTop(Routes.SETTINGS_GESTURES)
                     },
+                    onOpenGlobalSearchSettings = {
+                        navController.navigateSingleTop(Routes.SETTINGS_GLOBAL_SEARCH)
+                    },
+                    onOpenMindfulPauseSettings = {
+                        navController.navigateSingleTop(Routes.SETTINGS_MINDFUL_PAUSE)
+                    },
+                    onOpenRssSettings = {
+                        navController.navigateSingleTop(Routes.SETTINGS_RSS)
+                    },
                     backgroundScrim = Color.Black
+                )
+            }
+
+            fokusSettingsComposable(Routes.SETTINGS_GLOBAL_SEARCH) {
+                GlobalSearchSettingsScreen(
+                    onNavigateBack = { navController.popBackStack() },
+                    backgroundScrim = Color.Black,
+                )
+            }
+
+            fokusSettingsComposable(Routes.SETTINGS_MINDFUL_PAUSE) {
+                MindfulPauseSettingsScreen(
+                    onNavigateBack = { navController.popBackStack() },
+                    backgroundScrim = Color.Black,
+                )
+            }
+
+            fokusSettingsComposable(Routes.SETTINGS_RSS) {
+                RssSettingsScreen(
+                    onNavigateBack = { navController.popBackStack() },
+                    onOpenGesturesSettings = {
+                        navController.navigateSingleTop(Routes.SETTINGS_GESTURES)
+                    },
+                    onOpenRssFeed = {
+                        navController.popBackStack(Routes.HOME, inclusive = false)
+                        showRssFeed = true
+                    },
+                    backgroundScrim = Color.Black,
                 )
             }
 
@@ -989,6 +1112,15 @@ fun FokusNavGraph(
                 )
             }
         }
+        val mindfulPauseVm: MindfulPauseSettingsViewModel = hiltViewModel(componentActivity)
+        val activePauseRequest by mindfulPauseVm.activeRequest.collectAsStateWithLifecycle()
+        activePauseRequest?.let { request ->
+            MindfulPauseOverlay(
+                request = request,
+                onDismiss = mindfulPauseVm::dismissPause,
+                onProceed = mindfulPauseVm::proceedPause,
+            )
+        }
         }
     }
 }
@@ -1024,6 +1156,8 @@ private fun Activity.launchWithBottomReveal(target: ShortcutTarget) {
             Intent(Intent.ACTION_DIAL, "tel:".toUri()).apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
         is ShortcutTarget.LauncherShortcut -> null
         is ShortcutTarget.WidgetPage -> null
+        is ShortcutTarget.GlobalSearch -> null
+        is ShortcutTarget.RssFeed -> null
         is ShortcutTarget.UnlockPrivateSpace -> null
     } ?: return
 
@@ -1034,6 +1168,20 @@ private fun Activity.launchWithBottomReveal(target: ShortcutTarget) {
     val bottomY = (height - 2).coerceAtLeast(0)
 
     val options = ActivityOptions.makeClipRevealAnimation(root, centerX, bottomY, 1, 1)
+    if (target is ShortcutTarget.App) {
+        val pauseManager = com.lu4p.fokuslauncher.search.MindfulPauseManager.instance
+        if (pauseManager != null) {
+            val label =
+                runCatching {
+                    val info = packageManager.getApplicationInfo(target.packageName, 0)
+                    packageManager.getApplicationLabel(info).toString()
+                }.getOrDefault(target.packageName)
+            pauseManager.launchOrPause(target.packageName, label) {
+                startActivity(intent, options.toBundle())
+            }
+            return
+        }
+    }
     startActivity(intent, options.toBundle())
 }
 

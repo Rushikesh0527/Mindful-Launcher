@@ -60,14 +60,15 @@ fun SettingsScreen(
         onOpenDrawerBehaviorSettings: () -> Unit = {},
         onOpenAppsManagementSettings: () -> Unit = {},
         onOpenGesturesSettings: () -> Unit = {},
+        onOpenGlobalSearchSettings: () -> Unit = {},
+        onOpenMindfulPauseSettings: () -> Unit = {},
+        onOpenRssSettings: () -> Unit = {},
         backgroundScrim: Color = FokusBackdrop.ScrimColorWithoutBlur,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     val showResetConfirm = remember { mutableStateOf(false) }
-
-    DiscordInvitationHost(viewModel = discordInvitationViewModel)
 
     Column(
             modifier =
@@ -97,6 +98,9 @@ fun SettingsScreen(
                 onOpenDrawerBehaviorSettings = onOpenDrawerBehaviorSettings,
                 onOpenAppsManagementSettings = onOpenAppsManagementSettings,
                 onOpenGesturesSettings = onOpenGesturesSettings,
+                onOpenGlobalSearchSettings = onOpenGlobalSearchSettings,
+                onOpenMindfulPauseSettings = onOpenMindfulPauseSettings,
+                onOpenRssSettings = onOpenRssSettings,
                 onShowResetConfirm = { showResetConfirm.value = true },
         )
     }
@@ -127,6 +131,9 @@ private fun SettingsHubContent(
         onOpenDrawerBehaviorSettings: () -> Unit,
         onOpenAppsManagementSettings: () -> Unit,
         onOpenGesturesSettings: () -> Unit,
+        onOpenGlobalSearchSettings: () -> Unit,
+        onOpenMindfulPauseSettings: () -> Unit,
+        onOpenRssSettings: () -> Unit,
         onShowResetConfirm: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
@@ -161,26 +168,8 @@ private fun SettingsHubContent(
                             onEditRightShortcuts,
                     ),
             )
-    val editableCategoryCount =
-            remember(uiState.allApps, uiState.categoryDefinitions) {
-                editableCategoriesForSettings(uiState).size
-            }
     val drawerSubpageRows =
             listOf(
-                    SubpageNavRow(
-                            R.string.settings_edit_app_categories,
-                            pluralStringResource(
-                                    R.plurals.settings_categories_count,
-                                    editableCategoryCount,
-                                    editableCategoryCount,
-                            ),
-                            onEditCategories,
-                    ),
-                    SubpageNavRow(
-                            R.string.settings_dot_search_title,
-                            stringResource(R.string.settings_dot_search_subtitle),
-                            onDrawerDotSearchSettings,
-                    ),
                     SubpageNavRow(
                             R.string.settings_drawer_behavior_title,
                             stringResource(R.string.settings_drawer_behavior_subtitle),
@@ -189,8 +178,7 @@ private fun SettingsHubContent(
             )
     val managedAppsCount =
             uiState.hiddenApps.size +
-                    uiState.renamedApps.size +
-                    if (Build.VERSION.SDK_INT >= 35) uiState.archivedApps.size else 0
+                    uiState.renamedApps.size
     val appsManagementSubtitle =
             if (managedAppsCount == 0) {
                 stringResource(R.string.settings_apps_management_subtitle_empty)
@@ -237,6 +225,33 @@ private fun SettingsHubContent(
                     trailing = { SubpageChevron() },
             )
         }
+        item {
+            SettingsRow(
+                    label = "Global Search",
+                    subtitle = "Contacts, files, web search, tools, and AI answers",
+                    verticalPadding = 14.dp,
+                    onClick = onOpenGlobalSearchSettings,
+                    trailing = { SubpageChevron() },
+            )
+        }
+        item {
+            SettingsRow(
+                    label = "Mindful Pause",
+                    subtitle = "Take a breath before opening distracting apps",
+                    verticalPadding = 14.dp,
+                    onClick = onOpenMindfulPauseSettings,
+                    trailing = { SubpageChevron() },
+            )
+        }
+        item {
+            SettingsRow(
+                    label = stringResource(R.string.rss_feed_settings_title),
+                    subtitle = stringResource(R.string.rss_feed_settings_subtitle),
+                    verticalPadding = 14.dp,
+                    onClick = onOpenRssSettings,
+                    trailing = { SubpageChevron() },
+            )
+        }
 
         item { SettingsDivider() }
 
@@ -263,45 +278,6 @@ private fun SettingsHubContent(
                     verticalPadding = 14.dp,
                     onClick = onOpenAppsManagementSettings,
                     trailing = { SubpageChevron() },
-            )
-        }
-        item { SettingsDivider() }
-
-        item { SectionHeader(stringResource(R.string.settings_connect_section)) }
-        items(communityLinks, key = { it.url }) { link ->
-            SettingsRow(
-                    label = stringResource(link.titleRes),
-                    subtitle = stringResource(link.subtitleRes),
-                    verticalPadding = 14.dp,
-                    leading = {
-                        LauncherIcon(
-                                imageVector = link.icon,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                iconSize = 24.dp,
-                        )
-                    },
-                    trailing = {
-                        LauncherIcon(
-                                imageVector = Icons.AutoMirrored.Filled.OpenInNew,
-                                contentDescription = stringResource(R.string.cd_open_link),
-                                tint = MaterialTheme.colorScheme.secondary,
-                                iconSize = 18.dp,
-                        )
-                    },
-                    onClick = {
-                        if (link.url == DISCORD_COMMUNITY_URL) {
-                            scope.launch {
-                                discordInvitationViewModel.openDiscordLink { context.openDiscordCommunity() }
-                            }
-                        } else {
-                            context.startActivity(
-                                    Intent(Intent.ACTION_VIEW, link.url.toUri()).apply {
-                                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                    }
-                            )
-                        }
-                    },
             )
         }
         item { SettingsDivider() }

@@ -706,6 +706,7 @@ private fun ColumnScope.DrawerAppListBody(
 fun AppDrawerScreen(
         modifier: Modifier = Modifier,
         viewModel: AppDrawerViewModel = hiltViewModel(),
+        mindfulPauseViewModel: com.lu4p.fokuslauncher.ui.settings.MindfulPauseSettingsViewModel = hiltViewModel(),
         onSettingsClick: () -> Unit = {},
         onEditCategoryApps: (String) -> Unit = {},
         onClose: () -> Unit = {},
@@ -764,8 +765,25 @@ fun AppDrawerScreen(
             onSearchQueryChanged = viewModel::onSearchQueryChanged,
             onCategorySelected = viewModel::onCategorySelected,
             onAppClick = { target ->
-                if (viewModel.launchTarget(target)) {
-                    closeAndResetAfterLaunch()
+                when (target) {
+                    is LaunchTarget.PrivateApp -> {
+                        val label = uiState.privateSpaceApps.firstOrNull { it.packageName == target.packageName }?.label ?: target.packageName
+                        mindfulPauseViewModel.launchOrPause(target.packageName, label) {
+                            viewModel.launchTarget(target)
+                        }
+                        closeAndResetAfterLaunch()
+                    }
+                    is LaunchTarget.LauncherShortcut -> {
+                        mindfulPauseViewModel.launchOrPause(target.packageName, target.packageName) {
+                            viewModel.launchTarget(target)
+                        }
+                        closeAndResetAfterLaunch()
+                    }
+                    else -> {
+                        if (viewModel.launchTarget(target)) {
+                            closeAndResetAfterLaunch()
+                        }
+                    }
                 }
             },
             onSettingsClick = {
@@ -1115,129 +1133,25 @@ fun AppDrawerContent(
                                 .navigationBarsPadding()
                                 .testTag("app_drawer_screen")
         ) {
-            if (useSidebarCategoryDrawer && uiState.categories.size > 1) {
-                Row(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                    val sidebar: @Composable () -> Unit = {
-                        DrawerCategorySidebar(
-                                categories = uiState.categories,
-                                selectedCategory = uiState.selectedCategory,
-                                onCategorySelected = selectCategoryWithFocusReset,
-                                onCategoryLongPress = onCategoryLongPress,
-                                sidebarOnLeft = !drawerCategorySidebarOnRight,
-                                categoryIconOverrides = categoryDrawerIconOverrides,
-                                modifier = Modifier.weight(18f).fillMaxHeight()
-                        )
-                    }
-                    val body: @Composable () -> Unit = {
-                        Column(
-                                modifier =
-                                        Modifier.weight(82f)
-                                                .fillMaxHeight()
-                                                .nestedScroll(nestedScrollConnection)
-                        ) {
-                            Row(
-                                    modifier =
-                                            Modifier.fillMaxWidth()
-                                                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                        text =
-                                                categoryChipDisplayLabel(
-                                                        drawerContext,
-                                                        uiState.selectedCategory
-                                                ),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onBackground,
-                                        modifier = Modifier.weight(1f)
-                                )
-                                FokusIconButton(
-                                        onClick = {
-                                            if (showSearch) {
-                                                showSearch = false
-                                                if (uiState.searchQuery.isNotEmpty()) {
-                                                    onSearchQueryChanged("")
-                                                }
-                                                keyboardController?.hide()
-                                                focusManager.clearFocus(force = true)
-                                            } else {
-                                                showSearch = true
-                                            }
-                                        },
-                                        modifier = Modifier.testTag("drawer_search_icon")
-                                ) {
-                                    LauncherIcon(
-                                            imageVector = Icons.Default.Search,
-                                            contentDescription =
-                                                    stringResource(R.string.search_apps),
-                                            tint = MaterialTheme.colorScheme.onBackground,
-                                            iconSize = 24.dp,
-                                    )
-                                }
-                                overflowMenu()
-                            }
-                            if (showSearch) {
-                                OutlinedTextField(
-                                        value = uiState.searchQuery,
-                                        onValueChange = onSearchQueryChanged,
-                                        singleLine = true,
-                                        keyboardOptions =
-                                                KeyboardOptions(imeAction = ImeAction.Search),
-                                        keyboardActions =
-                                                KeyboardActions(onSearch = { onSearchImeAction() }),
-                                        textStyle = MaterialTheme.typography.bodyLarge,
-                                        modifier =
-                                                Modifier.fillMaxWidth()
-                                                        .padding(horizontal = 16.dp)
-                                                        .focusRequester(focusRequester)
-                                                        .testTag("search_bar")
-                                )
-                                Spacer(modifier = Modifier.height(8.dp))
-                            }
-                            drawerAppList()
-                        }
-                    }
-                    if (drawerCategorySidebarOnRight) {
-                        body()
-                        sidebar()
-                    } else {
-                        sidebar()
-                        body()
-                    }
-                }
-            } else {
-                Column(
-                        modifier =
-                                Modifier.fillMaxSize().nestedScroll(nestedScrollConnection)
+            Column(
+                    modifier =
+                            Modifier.fillMaxSize().nestedScroll(nestedScrollConnection)
+            ) {
+                Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        SearchBar(
-                                query = uiState.searchQuery,
-                                onQueryChange = onSearchQueryChanged,
-                                focusRequester = focusRequester,
-                                onImeAction = onSearchImeAction,
-                                modifier =
-                                        Modifier.weight(1f).testTag("search_bar")
-                        )
-                        overflowMenu()
-                    }
-                    if (hasNonAllAppsCategory) {
-                        CategoryChips(
-                                categories = uiState.categories,
-                                selectedCategory = uiState.selectedCategory,
-                                onCategorySelected = selectCategoryWithFocusReset,
-                                onCategoryLongPress = onCategoryLongPress,
-                                translucent = uiState.usesPhotoWallpaper,
-                                modifier =
-                                        Modifier.padding(top = DRAWER_CATEGORY_CHIPS_TOP_OFFSET)
-                                                .testTag("category_chips")
-                        )
-                    }
-                    drawerAppList()
+                    SearchBar(
+                            query = uiState.searchQuery,
+                            onQueryChange = onSearchQueryChanged,
+                            focusRequester = focusRequester,
+                            onImeAction = onSearchImeAction,
+                            modifier =
+                                    Modifier.weight(1f).testTag("search_bar")
+                    )
+                    overflowMenu()
                 }
+                drawerAppList()
             }
         }
     }

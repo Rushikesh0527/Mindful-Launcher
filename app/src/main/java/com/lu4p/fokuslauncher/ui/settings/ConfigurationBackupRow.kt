@@ -55,7 +55,7 @@ fun ConfigurationBackupRow(viewModel: ConfigurationBackupViewModel = hiltViewMod
                 Column {
                     FokusTextButton(onClick = {
                         showActions = false
-                        export.launch("fokus-launcher-configuration.json")
+                        export.launch("mindful-launcher-configuration.json")
                     }) { Text(stringResource(R.string.configuration_export)) }
                     FokusTextButton(onClick = {
                         showActions = false

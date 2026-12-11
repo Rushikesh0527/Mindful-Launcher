@@ -12,6 +12,8 @@ import java.util.Base64
  * - Default phone/dialer: "internal:phone" ([PhoneDial] — uses [android.content.Intent.ACTION_DIAL])
  * - Launcher widget page: "internal:widget_page" ([WidgetPage])
  * - Private Space unlock: "internal:unlock_private_space" ([UnlockPrivateSpace])
+ * - Global Search: "internal:global_search" ([GlobalSearch])
+ * - RSS Feed: "internal:rss_feed" ([RssFeed])
  *
  * Legacy values without a prefix are treated as app package names.
  */
@@ -29,6 +31,12 @@ sealed interface ShortcutTarget {
     /** Requests Android's Private Space authentication flow. */
     data object UnlockPrivateSpace : ShortcutTarget
 
+    /** Opens Mindful Launcher's Global Search screen. */
+    data object GlobalSearch : ShortcutTarget
+
+    /** Opens Mindful Launcher's RSS Feed screen. */
+    data object RssFeed : ShortcutTarget
+
     companion object {
         private const val APP_PREFIX = "app:"
         private const val INTENT_PREFIX = "intent:"
@@ -37,6 +45,8 @@ sealed interface ShortcutTarget {
         private const val PHONE_INTERNAL_KEY = "phone"
         private const val WIDGET_PAGE_INTERNAL_KEY = "widget_page"
         private const val UNLOCK_PRIVATE_SPACE_INTERNAL_KEY = "unlock_private_space"
+        private const val GLOBAL_SEARCH_INTERNAL_KEY = "global_search"
+        private const val RSS_FEED_INTERNAL_KEY = "rss_feed"
 
         /**
          * [FavoriteApp.packageName] for a built-in phone-dial row — not an installed package.
@@ -52,6 +62,8 @@ sealed interface ShortcutTarget {
                             PHONE_INTERNAL_KEY -> PhoneDial
                             WIDGET_PAGE_INTERNAL_KEY -> WidgetPage
                             UNLOCK_PRIVATE_SPACE_INTERNAL_KEY -> UnlockPrivateSpace
+                            GLOBAL_SEARCH_INTERNAL_KEY -> GlobalSearch
+                            RSS_FEED_INTERNAL_KEY -> RssFeed
                             else -> null
                         }
                 raw.startsWith(APP_PREFIX) -> {
@@ -84,6 +96,8 @@ sealed interface ShortcutTarget {
             is PhoneDial -> INTERNAL_PREFIX + PHONE_INTERNAL_KEY
             is WidgetPage -> INTERNAL_PREFIX + WIDGET_PAGE_INTERNAL_KEY
             is UnlockPrivateSpace -> INTERNAL_PREFIX + UNLOCK_PRIVATE_SPACE_INTERNAL_KEY
+            is GlobalSearch -> INTERNAL_PREFIX + GLOBAL_SEARCH_INTERNAL_KEY
+            is RssFeed -> INTERNAL_PREFIX + RSS_FEED_INTERNAL_KEY
         }
 
         private fun encodePart(value: String): String =

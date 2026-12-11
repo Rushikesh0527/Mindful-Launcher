@@ -49,12 +49,12 @@
     <string name="settings_weather_location_disabled_subtitle">Ukitu kokapena lortzeko baimena emateko</string>
     <string name="drawer_section_work_profile">Lanerako profila</string>
     <string name="inferred_category_productivity">Produktibitatea</string>
-    <string name="settings_accessibility_permission_enabled">Fokus Launcher-rentzat emana</string>
+    <string name="settings_accessibility_permission_enabled">Mindful Launcher-rentzat emana</string>
     <string name="settings_home_date_format_eu_slashes">DD/MM/YYYY</string>
     <string name="settings_drawer_app_sort">Aplikazioen ordena</string>
     <string name="drawer_section_clone_profile">Aplikazio paraleloak</string>
     <string name="settings_dot_search_add_shortcut_url">URL txantiloia</string>
-    <string name="accessibility_lock_service_label">Fokus gailuaren kontrola</string>
+    <string name="accessibility_lock_service_label">Mindful Launcher gailuaren kontrola</string>
     <string name="action_change">Aldatu</string>
     <string name="inferred_category_media">Media</string>
     <string name="settings_dot_search_url_template_help">HTTPS bilaketarako esteka bat edo aplikazio sakoneko esteka bat erabil daiteke (adibidez, intent://). Jarri %1$s galdera joan behar diren lekuan. Abiarazleak ordezkatu egiten du `. galdera` edo `.x galdera` ondoren idazten duzunarekin. Adibidea: https://example.com/search?q=%1$s</string>
@@ -83,7 +83,7 @@
     <string name="settings_drawer_app_sort_alphabetical">A–Z</string>
     <string name="settings_double_tap_to_lock_subtitle">Blokeatu gailua, hasierako pantailan espazio hutsa bi aldiz kolpatuz</string>
     <string name="onboarding_tips_title">Aholku azkarrak</string>
-    <string name="settings_export_logs_share_subject">Fokus Launcher diagnostiko txostena</string>
+    <string name="settings_export_logs_share_subject">Mindful Launcher diagnostiko txostena</string>
     <string name="settings_dot_search_alias_taken">Karakterea erabilia da.</string>
     <string name="icon_cat_travel">Bidaiak</string>
     <string name="settings_export_logs_share_chooser">Diagnostiko txostena partekatu</string>
@@ -175,7 +175,7 @@
     <string name="settings_home_date_format_system">Automatikoa (lokala)</string>
     <string name="settings_export_logs_subtitle">Partekatu diagnostiko fitxategi bat erroreen txostenetarako</string>
     <string name="settings_drawer_sidebar_categories">Erabili kategoriaren alboko-barra</string>
-    <string name="onboarding_welcome_title">Fokus Launcher</string>
+    <string name="onboarding_welcome_title">Mindful Launcher</string>
     <string name="cd_open_subpage">Beste pantaila bat ireki</string>
     <string name="settings_app_picker_title">Aplikazioa aukeratu</string>
     <string name="icon_cat_images">Irudiak</string>
@@ -184,7 +184,7 @@
     <string name="action_app_info">Aplikazioaren informazioa</string>
     <string name="settings_dot_search_title">Puntuekin bilatu eta lasterbideak</string>
     <string name="edit_shortcuts_section_selected">Aukeratutako lasterbideak</string>
-    <string name="settings_long_lock_duration_subtitle">Gailuak zenbat denbora egon behar du blokeatuta desblokeatzean Fokus zure hasierako pantailara itzuli baino lehen.</string>
+    <string name="settings_long_lock_duration_subtitle">Gailuak zenbat denbora egon behar du blokeatuta desblokeatzean Mindful Launcher zure hasierako pantailara itzuli baino lehen.</string>
     <string name="inferred_category_utilities">Tresnak</string>
     <string name="settings_section_home_screen">Hasierako pantaila</string>
     <string name="settings_weather_location_enable_button">Aktibatu</string>
@@ -251,7 +251,7 @@
     <string name="double_tap_lock_failed">Ezin da gailua blokeatu</string>
     <string name="settings_drawer_search_auto_launch">Automatikoki abiarazi aplikazioak</string>
     <string name="action_cancel">Deuseztatu</string>
-    <string name="onboarding_set_default_subtitle">Fokus jarri abiarazle lehenetsi gisa etxera itzultzen zaren bakoitzean erabiltzeko</string>
+    <string name="onboarding_set_default_subtitle">Mindful Launcher jarri abiarazle lehenetsi gisa etxera itzultzen zaren bakoitzean erabiltzeko</string>
     <string name="cd_menu">Menua</string>
     <string name="drawer_private_space_lock">Itxi Eremu Pribatua</string>
     <string name="settings_matrix_title">Bat egin eztabaidarekin</string>
@@ -283,7 +283,7 @@
     <string name="settings_look_locked_image_wallpaper">Ez dago eskuragarri horma-paper batekin. Jarri atzeko kolore beltza, koloreak eta distira erabiltzeko.</string>
     <string name="visual_style_neon_pink">Arrosa beroa</string>
     <string name="visual_style_neon_amber">Korala</string>
-    <string name="accessibility_prominent_disclosure_body">Fokusek Erabilerraztasun Zerbitzua soilik erabiltzen du ukitu bikoitzarekin blokeatzeko aukera eta blokeo luze baten ondoren hasierako pantailara itzultzeko (hori piztuz gero). Ez ditu beste aplikazio batzuen pantailak irakurtzen. Prozesatzea zure gailuan geratzen da; ez dugu saltzen, igotzen, ezta iragarkietarako edo analitiketarako erabiltzen ere. Android konfigurazioan zerbitzua gaitu edo desaktibatu.</string>
+    <string name="accessibility_prominent_disclosure_body">Mindful Launcher-ek Erabilerraztasun Zerbitzua soilik erabiltzen du ukitu bikoitzarekin blokeatzeko aukera eta blokeo luze baten ondoren hasierako pantailara itzultzeko (hori piztuz gero). Ez ditu beste aplikazio batzuen pantailak irakurtzen. Prozesatzea zure gailuan geratzen da; ez dugu saltzen, igotzen, ezta iragarkietarako edo analitiketarako erabiltzen ere. Android konfigurazioan zerbitzua gaitu edo desaktibatu.</string>
     <string name="accessibility_prominent_disclosure_continue">Jarraitu</string>
     <string name="accessibility_prominent_disclosure_not_now">Orain ez</string>
     <string name="visual_style_rose">Arrosa</string>
@@ -338,7 +338,7 @@
     <string name="settings_profile_names_reset">Berrezarri</string>
     <string name="media_like">Gustukoa</string>
     <string name="settings_dot_search_shortcut_mode_label">Ireki berehala</string>
-    <string name="media_notification_listener_label">Fokus orain media jotzen</string>
+    <string name="media_notification_listener_label">Mindful Launcher orain media jotzen</string>
     <string name="media_save">Gorde liburutegian</string>
     <string name="settings_font_clear_custom">Inportatutako letra-tipoa ezabatu</string>
     <string name="settings_section_archived_apps">Aplikazio artxibatutak</string>
@@ -401,7 +401,7 @@
     <string name="configuration_import_confirm">Aldatu zure abiarazlearen konfigurazioa babeskopia honekin? Androiden dauden widgetak eta baimenak gordeko dira. Aplikazioek eta lasterbideek gailu honetan egon behar dute.</string>
     <string name="configuration_export_success">Ezarpenak esportatuak</string>
     <string name="configuration_import_success">Ezarpenak berrezarrita</string>
-    <string name="configuration_backup_failed">Ezin izan da konfigurazioa gorde edo berrezarri. Fokusen babeskopia balioduna aukeratu eta fitxategirako sarbidea egiaztatu.</string>
+    <string name="configuration_backup_failed">Ezin izan da konfigurazioa gorde edo berrezarri. Mindful Launcher-en babeskopia balioduna aukeratu eta fitxategirako sarbidea egiaztatu.</string>
     <string name="settings_air_quality_scale">Airearen kalitatearen eskala</string>
     <string name="settings_air_quality_scale_system">Automatikoa (herrialdea)</string>
     <string name="settings_air_quality_scale_european">Europako AKI</string>

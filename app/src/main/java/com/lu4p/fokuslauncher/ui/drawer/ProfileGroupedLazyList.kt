@@ -24,6 +24,8 @@ private fun appShortcutGroupKey(action: AppShortcutAction): String =
             is ShortcutTarget.DeepLink -> "intent:${t.intentUri}"
             is ShortcutTarget.PhoneDial -> "internal:phone"
             is ShortcutTarget.WidgetPage -> "internal:widget_page"
+            is ShortcutTarget.GlobalSearch -> "internal:global_search"
+            is ShortcutTarget.RssFeed -> "internal:rss_feed"
             is ShortcutTarget.UnlockPrivateSpace -> "internal:unlock_private_space"
         }
 
@@ -35,6 +37,8 @@ private fun shortcutActionPackageForHeadlineDisambiguation(action: AppShortcutAc
             is ShortcutTarget.DeepLink,
             is ShortcutTarget.PhoneDial,
             is ShortcutTarget.WidgetPage,
+            is ShortcutTarget.GlobalSearch,
+            is ShortcutTarget.RssFeed,
             is ShortcutTarget.UnlockPrivateSpace -> null
         }
 

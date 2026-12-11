@@ -138,7 +138,7 @@
     <string name="settings_accessibility_subtitle">Gestionar características que necesitan permiso de accesibilidad</string>
     <string name="settings_accessibility_page_title">Control del dispositivo</string>
     <string name="settings_accessibility_permission">Permiso de accesibilidad</string>
-    <string name="settings_accessibility_permission_enabled">Concedido a Fokus Launcher</string>
+    <string name="settings_accessibility_permission_enabled">Concedido a Mindful Launcher</string>
     <string name="settings_accessibility_permission_disabled">Necesario para bloquear la pantalla con doble toque y volver a la pantalla de inicio después de un bloqueo largo</string>
     <string name="settings_home_widgets">Configurar widgets</string>
     <string name="settings_home_widgets_subtitle">Elige qué widgets se mostrarán y qué aplicaciones se abrirán al tocarlos</string>
@@ -165,10 +165,10 @@
     <string name="settings_return_home_after_long_lock_subtitle">Al desbloquear, ir a la pantalla de inicio si el dispositivo ha estado bloqueado el tiempo suficiente</string>
     <string name="settings_long_lock_duration">Duración del bloqueo largo</string>
     <string name="settings_long_lock_duration_subtitle">Cuánto tiempo debe estar bloqueado el aparato antes de iniciar en la pantalla de inicio.</string>
-    <string name="accessibility_lock_service_label">Fokus controla el dispositivo</string>
-    <string name="accessibility_lock_service_description">Permite las opciones de bloquear la pantalla con doble toque en la pantalla de inicio de Fokus y volver a este lanzador tras un bloqueo largo cuando lo activas en la app. No lee el contenido de pantalla de otras aplicaciones ni recopila sus datos.</string>
+    <string name="accessibility_lock_service_label">Mindful Launcher controla el dispositivo</string>
+    <string name="accessibility_lock_service_description">Permite las opciones de bloquear la pantalla con doble toque en la pantalla de inicio de Mindful Launcher y volver a este lanzador tras un bloqueo largo cuando lo activas en la app. No lee el contenido de pantalla de otras aplicaciones ni recopila sus datos.</string>
     <string name="accessibility_prominent_disclosure_title">Servicio de accesibilidad</string>
-    <string name="accessibility_prominent_disclosure_body">Fokus usa el Servicio de Accesibilidad solo para el bloqueo opcional de doble toque y volver a la pantalla de inicio tras un bloqueo largo (si lo activas). No lee las pantallas de otras aplicaciones. El procesamiento permanece en tu dispositivo; No vendemos, ni subimos, ni usamos estainformación para publicidad o análisis. Puedes activar o desactivar el servicio en la configuración de Android.</string>
+    <string name="accessibility_prominent_disclosure_body">Mindful Launcher usa el Servicio de Accesibilidad solo para el bloqueo opcional de doble toque y volver a la pantalla de inicio tras un bloqueo largo (si lo activas). No lee las pantallas de otras aplicaciones. El procesamiento permanece en tu dispositivo; No vendemos, ni subimos, ni usamos estainformación para publicidad o análisis. Puedes activar o desactivar el servicio en la configuración de Android.</string>
     <string name="accessibility_prominent_disclosure_checkbox">He leído todo lo anterior y estoy de acuerdo.</string>
     <string name="accessibility_prominent_disclosure_continue">Continuar</string>
     <string name="accessibility_prominent_disclosure_not_now">Ahora no</string>
@@ -229,7 +229,7 @@
     <string name="settings_photo_outline_strength_subtitle">Recuadros negros semitransparentes detrás del reloj, favoritos, widgets de inicio e iconos de acceso directo sobre una imagen de fondo.</string>
     <string name="settings_photo_outline_width_dp_default">Predeterminado</string>
     <string name="settings_show_home_screen_time_subtitle_grant_access">Requiere acceso de uso: active la opción para otorgar permisos en la configuración del sistema</string>
-    <string name="media_notification_listener_label">Fokus ahora está jugando</string>
+    <string name="media_notification_listener_label">Mindful Launcher ahora está jugando</string>
     <string name="settings_photo_outline_width_dp_value">Nivel %1$d</string>
     <string name="settings_photo_outline_strength_label">Fondo de texto e iconos</string>
     <string name="home_alignment_middle">Medio</string>

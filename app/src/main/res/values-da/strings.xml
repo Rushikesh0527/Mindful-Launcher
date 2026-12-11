@@ -93,7 +93,7 @@
     <string name="settings_accessibility_subtitle">Administrer funktioner, der har brug for tilgængelighedsadgang</string>
     <string name="settings_accessibility_page_title">Enhedskontrol</string>
     <string name="settings_accessibility_permission">Tilgængelighedstilladelse</string>
-    <string name="settings_accessibility_permission_enabled">Tilladelse givet til Fokus Startskærm</string>
+    <string name="settings_accessibility_permission_enabled">Tilladelse givet til Mindful Launcher Startskærm</string>
     <string name="settings_accessibility_permission_disabled">Kræves til dobbelttryk for at låse og vende tilbage til startskærmen efter langtidslås</string>
     <string name="settings_home_widgets">Konfigurer widgets</string>
     <string name="settings_home_widgets_subtitle">Vælg hvilke widgets der vises, og hvilke apps der åbnes, når du trykker på dem</string>
@@ -108,7 +108,7 @@
     <string name="settings_return_home_after_long_lock">Vend tilbage til startskærmen efter længere tids lås</string>
     <string name="settings_return_home_after_long_lock_subtitle">Efter oplåsning: Vis startskærmen, hvis enheden har været låst i længere tid</string>
     <string name="settings_long_lock_duration">Varighed for Langtidslås</string>
-    <string name="settings_long_lock_duration_subtitle">Hvor længe enheden skal forblive låst, før Fokus vender tilbage til startskærmen ved oplåsning.</string>
+    <string name="settings_long_lock_duration_subtitle">Hvor længe enheden skal forblive låst, før Mindful Launcher vender tilbage til startskærmen ved oplåsning.</string>
     <string name="accessibility_lock_service_description">Bruges kun til skærmlås (dobbelt-tryk) og til at vende tilbage til denne launcher efter låsning i langtid. Læser ikke skærmindhold eller indsamler data fra andre apps.</string>
     <string name="double_tap_lock_failed">Kunne ikke låse enheden</string>
     <string name="settings_edit_home_screen">Tilpas apps</string>
@@ -125,7 +125,7 @@
     <string name="settings_drawer_rail_position_left">Venstre</string>
     <string name="settings_drawer_rail_position_right">Højre</string>
     <string name="settings_drawer_app_sort">Sortering af apps</string>
-    <string name="settings_drawer_app_sort_subtitle">\"Efter hyppighed\" tæller fra Fokus startskærmens appskuffe. Hvis der ikke er registreret nogen åbninger endnu, forbliver listen alfabetisk.</string>
+    <string name="settings_drawer_app_sort_subtitle">\"Efter hyppighed\" tæller fra Mindful Launcher startskærmens appskuffe. Hvis der ikke er registreret nogen åbninger endnu, forbliver listen alfabetisk.</string>
     <string name="settings_drawer_app_sort_alphabetical">A-Å</string>
     <string name="settings_drawer_app_sort_most_opened">Efter hyppighed</string>
     <string name="settings_section_hidden_apps">Skjulte apps</string>
@@ -136,7 +136,7 @@
     <string name="settings_export_logs_title">Eksporter app logfil</string>
     <string name="settings_export_logs_subtitle">Del en diagnostisk fil til fejlrapporter</string>
     <string name="settings_export_logs_share_chooser">Del logfil til fejlfinding</string>
-    <string name="settings_export_logs_share_subject">Diagnostisk log for Fokus Startskærm</string>
+    <string name="settings_export_logs_share_subject">Diagnostisk log for Mindful Launcher Startskærm</string>
     <string name="toast_export_logs_failed">Kunne ikke færdiggøre logfil eksporten</string>
     <string name="settings_reset_all_data">Nulstil alle data</string>
     <string name="settings_reset_confirm_title">Vil du nulstille alle data?</string>
@@ -155,7 +155,7 @@
         <item quantity="one">%d kategori</item>
         <item quantity="other">%d kategorier</item>
     </plurals>
-    <string name="onboarding_welcome_title">Fokus Startskærm</string>
+    <string name="onboarding_welcome_title">Mindful Launcher Startskærm</string>
     <string name="onboarding_welcome_subtitle">En minimalistisk startskærm</string>
     <string name="onboarding_get_started">Begynd</string>
     <string name="onboarding_background_title">Vælg din baggrund</string>
@@ -167,7 +167,7 @@
     <string name="onboarding_location_allow">Tillad</string>
     <string name="onboarding_location_skip">Spring over</string>
     <string name="onboarding_set_default_title">Set som standard</string>
-    <string name="onboarding_set_default_subtitle">Lad fokus være din standard hver gang du trykker hjem</string>
+    <string name="onboarding_set_default_subtitle">Lad Mindful Launcher være din standard hver gang du trykker hjem</string>
     <string name="onboarding_set_default_button">Set som standard</string>
     <string name="onboarding_customize_title">Tilpas din startskærm</string>
     <string name="onboarding_customize_subtitle">Vælg de apps der skal vises på din startskærm</string>
@@ -249,7 +249,7 @@
     <string name="settings_drawer_search_auto_launch_subtitle">Når der kun er en app der matcher dit søgeresultat, åbn den automatisk.</string>
     <string name="category_add_error_reserved_work">\'Arbejde\' er reserveret som systemliste. Vælg et andet navn.</string>
     <string name="settings_home_date_format_eu_slashes">DD/MM/ÅÅÅÅ</string>
-    <string name="accessibility_lock_service_label">Fokus enhedskontrol</string>
+    <string name="accessibility_lock_service_label">Mindful Launcher enhedskontrol</string>
     <string name="drawer_reorder">Ændre rækkefølge</string>
     <string name="settings_home_date_format">Datoformat</string>
     <string name="shortcut_open_dialer">Åbn telefon</string>
@@ -266,5 +266,5 @@
     <string name="settings_home_date_format_month_long">Måned DD, ÅÅÅÅ</string>
     <string name="settings_drawer_search_auto_launch">Auto åbn apps</string>
     <string name="edit_home_section_all_apps" translatable="false">\@string/drawer_filter_all_apps</string>
-    <string name="app_name" translatable="false">Fokus Startskærm</string>
+    <string name="app_name" translatable="false">Mindful Launcher Startskærm</string>
 </resources>

@@ -82,7 +82,7 @@
     <string name="settings_language_system_default">Padrão do sistema</string>
     <string name="icon_cat_ui_actions">Acções da UI</string>
     <string name="category_add_error_reserved_work">“Trabalho” está reservado para aplicativos de perfil profissional. Escolha um nome diferente.</string>
-    <string name="settings_accessibility_permission_enabled">Concedida para Fokus Launcher</string>
+    <string name="settings_accessibility_permission_enabled">Concedida para Mindful Launcher</string>
     <string name="settings_home_date_format_eu_slashes">DD/MM/AAAA</string>
     <string name="drawer_reorder">Reordenar</string>
     <string name="icon_cat_hardware">Hardware</string>
@@ -165,11 +165,11 @@
     <string name="settings_return_home_after_long_lock">Retornar para a tela inicial após bloqueio prolongado</string>
     <string name="settings_return_home_after_long_lock_subtitle">Após desbloquear, mostre o launcher se o dispositivo permaneceu bloqueado por tempo suficiente</string>
     <string name="settings_long_lock_duration">Duração de bloqueio prolongado</string>
-    <string name="settings_long_lock_duration_subtitle">Quanto tempo o dispositivo deve ficar bloqueado antes que Fokus volte para sua tela inicial ao desbloquear.</string>
-    <string name="accessibility_lock_service_label">Controle de dispositivo do Fokus</string>
-    <string name="accessibility_lock_service_description">Suporta o bloqueio opcional com dois toques na tela inicial do Fokus e o retorno a este launcher após um bloqueio prolongado quando essa função é ativada no aplicativo. Não lê o conteúdo da tela de outros aplicativos nem coleta seus dados.</string>
+    <string name="settings_long_lock_duration_subtitle">Quanto tempo o dispositivo deve ficar bloqueado antes que Mindful Launcher volte para sua tela inicial ao desbloquear.</string>
+    <string name="accessibility_lock_service_label">Controle de dispositivo do Mindful Launcher</string>
+    <string name="accessibility_lock_service_description">Suporta o bloqueio opcional com dois toques na tela inicial do Mindful Launcher e o retorno a este launcher após um bloqueio prolongado quando essa função é ativada no aplicativo. Não lê o conteúdo da tela de outros aplicativos nem coleta seus dados.</string>
     <string name="accessibility_prominent_disclosure_title">Serviço de acessibilidade</string>
-    <string name="accessibility_prominent_disclosure_body">Fokus usa AccessibilityService apenas para bloqueio opcional com dois toques na tela inicial e para retornar a tela inicial após um bloqueio prolongado quando essa função é ativada no aplicativo. Não lê o conteúdo da tela de outros aplicativos. O processamento ocorre no seu dispositivo; não vendemos, enviamos nem usamos esses dados para fins publicitários ou analíticos. Você pode ativar ou desativar o serviço nas configurações do Android.</string>
+    <string name="accessibility_prominent_disclosure_body">Mindful Launcher usa AccessibilityService apenas para bloqueio opcional com dois toques na tela inicial e para retornar a tela inicial após um bloqueio prolongado quando essa função é ativada no aplicativo. Não lê o conteúdo da tela de outros aplicativos. O processamento ocorre no seu dispositivo; não vendemos, enviamos nem usamos esses dados para fins publicitários ou analíticos. Você pode ativar ou desativar o serviço nas configurações do Android.</string>
     <string name="accessibility_prominent_disclosure_checkbox">Li o texto acima e concordo.</string>
     <string name="accessibility_prominent_disclosure_continue">Continuar</string>
     <string name="accessibility_prominent_disclosure_not_now">Agora não</string>
@@ -225,7 +225,7 @@
     <string name="settings_export_logs_title">Exportar registros do aplicativo</string>
     <string name="settings_export_logs_subtitle">Compartilhe um arquivo de diagnóstico para relatórios de bugs</string>
     <string name="settings_export_logs_share_chooser">Compartilhar o registro de diagnóstico</string>
-    <string name="settings_export_logs_share_subject">Registro de diagnóstico do Fokus Launcher</string>
+    <string name="settings_export_logs_share_subject">Registro de diagnóstico do Mindful Launcher</string>
     <string name="toast_export_logs_failed">Não foi possível preparar a exportação do registro</string>
     <string name="settings_reset_all_data">Reiniciar todos os dados</string>
     <string name="settings_reset_confirm_title">Reiniciar todos os dados?</string>
@@ -269,7 +269,7 @@
         <item quantity="many">%d categorias</item>
         <item quantity="other">%d categorias</item>
     </plurals>
-    <string name="onboarding_welcome_title">Fokus Launcher</string>
+    <string name="onboarding_welcome_title">Mindful Launcher</string>
     <string name="onboarding_welcome_subtitle">Uma tela inicial minimalista</string>
     <string name="onboarding_get_started">Começar</string>
     <string name="onboarding_background_title">Escolha o seu fundo</string>
@@ -281,7 +281,7 @@
     <string name="onboarding_location_allow">Permitir</string>
     <string name="onboarding_location_skip">Pular</string>
     <string name="onboarding_set_default_title">Definir como padrão</string>
-    <string name="onboarding_set_default_subtitle">Defina Fokus como seu launcher padrão para usá-lo toda vez que ir para a tela inicial</string>
+    <string name="onboarding_set_default_subtitle">Defina Mindful Launcher como seu launcher padrão para usá-lo toda vez que ir para a tela inicial</string>
     <string name="onboarding_set_default_button">Definir como padrão</string>
     <string name="onboarding_customize_title">Personalizar a tela inicial</string>
     <string name="onboarding_customize_subtitle">Escolha os aplicativos que aparecem na sua tela inicial</string>
@@ -325,7 +325,7 @@
     <string name="configuration_import_confirm">Substituir a configuração atual do launcher por este backup? Os widgets e as permissões existentes do Android serão mantidos. Os aplicativos e atalhos ainda precisam estar disponíveis neste dispositivo.</string>
     <string name="configuration_export_success">Configuração exportada</string>
     <string name="configuration_import_success">Configuração restaurada</string>
-    <string name="configuration_backup_failed">Não foi possível salvar ou restaurar a configuração. Escolha um backup válido do Fokus e verifique o acesso ao arquivo.</string>
+    <string name="configuration_backup_failed">Não foi possível salvar ou restaurar a configuração. Escolha um backup válido do Mindful Launcher e verifique o acesso ao arquivo.</string>
     <string name="settings_look_and_feel_subtitle">Idioma, fontes, cores, efeitos de brilho, papel de parede e indicadores de notificação</string>
     <string name="settings_look_section_display">Tela</string>
     <string name="settings_look_section_text">Texto</string>
@@ -418,7 +418,7 @@
     <string name="home_note_placeholder">Toque para adicionar uma nota</string>
     <string name="home_note_clear" tools:ignore="MissingTranslation">Limpar nota</string>
     <string name="settings_home_note_folder" tools:ignore="MissingTranslation">Pasta de notas</string>
-    <string name="settings_home_note_folder_local" tools:ignore="MissingTranslation">Somente no Fokus. Escolha uma pasta para salvar arquivos Markdown.</string>
+    <string name="settings_home_note_folder_local" tools:ignore="MissingTranslation">Somente no Mindful Launcher. Escolha uma pasta para salvar arquivos Markdown.</string>
     <string name="home_note_storage_error" tools:ignore="MissingTranslation">Não foi possível salvar o arquivo da nota. Seu rascunho foi mantido. Escolha novamente a pasta de notas ou desative o salvamento de arquivos.</string>
     <string name="home_note_edit_title">Nota</string>
     <string name="home_note_edit_hint">Um item por linha...</string>
@@ -449,7 +449,7 @@
     <string name="settings_other_widget_already_added">Já adicionado</string>
     <string name="home_countdown_now">Agora</string>
     <string name="home_countdown_past">Passado</string>
-    <string name="media_notification_listener_label">Fokus tocando agora</string>
+    <string name="media_notification_listener_label">Mindful Launcher tocando agora</string>
     <string name="media_previous_track">Faixa anterior</string>
     <string name="media_pause">Pausa</string>
     <string name="media_buffering">Carregando</string>
@@ -497,7 +497,7 @@
     <string name="settings_arcticons_drawer_icons_subtitle">Mostrar Arcticons na gaveta de apps e escolher o estilo do ícone do app na tela inicial abaixo</string>
     <string name="settings_arcticons_drawer_icons_subtitle_missing">Requer Arcticons — ative para instalar</string>
     <string name="settings_arcticons_install_title">Instalar o Arcticons?</string>
-    <string name="settings_arcticons_install_message">O Fokus Launcher usa o pacote de ícones Arcticons para os ícones dos apps na gaveta de apps e na tela inicial. Instale o Arcticons pela F-Droid ou pela Play Store e tente ativar esta opção novamente.</string>
+    <string name="settings_arcticons_install_message">O Mindful Launcher usa o pacote de ícones Arcticons para os ícones dos apps na gaveta de apps e na tela inicial. Instale o Arcticons pela F-Droid ou pela Play Store e tente ativar esta opção novamente.</string>
     <string name="settings_arcticons_install_fdroid">Abrir F-Droid</string>
     <string name="settings_arcticons_install_play">Abrir Play Store</string>
     <string name="cd_app_icon">Ícone do app</string>

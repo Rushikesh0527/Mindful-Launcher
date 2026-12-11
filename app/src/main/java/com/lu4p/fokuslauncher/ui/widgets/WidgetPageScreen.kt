@@ -143,7 +143,7 @@ fun WidgetPageContent(
             modifier =
                     modifier
                             .fillMaxSize()
-                            .background(Color.Transparent)
+                            .background(Color.Black.copy(alpha = 0.86f))
                             .combinedClickable(
                                     interactionSource = interactionSource,
                                     indication = null,

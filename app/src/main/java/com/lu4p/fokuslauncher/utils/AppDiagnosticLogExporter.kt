@@ -22,7 +22,7 @@ object AppDiagnosticLogExporter {
 
     fun writeExportFile(context: Context): File {
         val dir = File(context.cacheDir, "log_export").apply { mkdirs() }
-        val outFile = File(dir, "fokus-launcher-diagnostic.txt")
+        val outFile = File(dir, "mindful-launcher-diagnostic.txt")
         val header = buildHeader(context)
         val logs = captureDiagnosticLogs()
         outFile.writeText(header + logs)
@@ -36,7 +36,7 @@ object AppDiagnosticLogExporter {
         val versionName = pInfo.versionName ?: "?"
         val versionCode = PackageInfoCompat.getLongVersionCode(pInfo)
         return buildString {
-            appendLine("Fokus Launcher — diagnostic export")
+            appendLine("Mindful Launcher — diagnostic export")
             appendLine("Generated: ${OffsetDateTime.now(ZoneId.systemDefault())}")
             appendLine("Package: $pkg")
             appendLine("Version: $versionName ($versionCode)")

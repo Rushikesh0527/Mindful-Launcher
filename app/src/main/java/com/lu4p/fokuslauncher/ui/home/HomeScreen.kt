@@ -107,9 +107,13 @@ private val LocalHomeIconLoader = compositionLocalOf<suspend (AppInfo) -> androi
 fun HomeScreen(
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
+    globalSearchSettingsViewModel: com.lu4p.fokuslauncher.ui.settings.GlobalSearchSettingsViewModel = hiltViewModel(),
+    mindfulPauseViewModel: com.lu4p.fokuslauncher.ui.settings.MindfulPauseSettingsViewModel = hiltViewModel(),
     onOpenSettings: () -> Unit = {},
     onOpenEditHomeApps: () -> Unit = {},
     onOpenEditShortcuts: () -> Unit = {},
+    onOpenGlobalSearch: () -> Unit = {},
+    onOpenRssFeed: () -> Unit = {},
 ) {
     val lifecycleOwner = LocalLifecycleOwner.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -118,6 +122,7 @@ fun HomeScreen(
     val mediaUiState by viewModel.mediaUiState.collectAsStateWithLifecycle()
     val pomodoroUiState by viewModel.pomodoroUiState.collectAsStateWithLifecycle()
     val screenTimeUiState by viewModel.screenTimeUiState.collectAsStateWithLifecycle()
+    val globalSearchSettings by globalSearchSettingsViewModel.uiState.collectAsStateWithLifecycle()
     val noteUiState by viewModel.noteUiState.collectAsStateWithLifecycle()
     val noteDraft by viewModel.noteDraft.collectAsStateWithLifecycle()
     val showNoteEditor by viewModel.showNoteEditor.collectAsStateWithLifecycle()
@@ -145,7 +150,13 @@ fun HomeScreen(
     }
     val onFavoriteLongPress = viewModel::onFavoriteLongPress
     val onHomeLongPress = viewModel::onHomeScreenLongPress
-    val onShortcutClick = viewModel::launchShortcut
+    val onShortcutClick: (HomeShortcut) -> Unit = { shortcut ->
+        when (shortcut.target) {
+            is com.lu4p.fokuslauncher.data.model.ShortcutTarget.GlobalSearch -> onOpenGlobalSearch()
+            is com.lu4p.fokuslauncher.data.model.ShortcutTarget.RssFeed -> onOpenRssFeed()
+            else -> viewModel.launchShortcut(shortcut)
+        }
+    }
     val onSetDefaultLauncher = viewModel::openDefaultLauncherSettings
     val onClockClick = viewModel::openClockApp
     val onDateClick = viewModel::openCalendarApp
@@ -196,6 +207,7 @@ fun HomeScreen(
             favorites = favorites,
             installedApps = allInstalledApps,
             rightSideShortcuts = rightSideShortcuts,
+            showAtAGlance = globalSearchSettings.showAtAGlance,
             profileDisplayNameOverrides = profileDisplayNameOverrides,
             onLabelClick = onFavoriteClick,
             onLabelLongPress = onFavoriteLongPress,
@@ -297,6 +309,7 @@ fun HomeScreenContent(
     weatherUiState: HomeWeatherUiState,
     favorites: List<FavoriteApp>,
     rightSideShortcuts: List<HomeShortcut>,
+    showAtAGlance: Boolean = false,
     profileDisplayNameOverrides: Map<String, String> = emptyMap(),
     onLabelClick: (FavoriteApp) -> Unit,
     onIconClick: (HomeShortcut) -> Unit,
@@ -376,6 +389,7 @@ fun HomeScreenContent(
                     worldClockUiState = worldClockUiState,
                     countdownUiState = countdownUiState,
                     homeExtraWidgets = homeExtraWidgets,
+                    showAtAGlance = showAtAGlance,
                     onClockClick = onClockClick,
                     onDateClick = onDateClick,
                     onWeatherClick = onWeatherClick,
@@ -473,38 +487,6 @@ private fun HomeClockWeatherHeader(
                 onClick = onClockClick,
                 modifier = Modifier.testTag("clock_widget"),
             )
-            clockUiState.nextAlarm?.let { alarm ->
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier =
-                        Modifier.padding(top = 4.dp)
-                            .clickableNoRippleWithSystemSound(onClick = onClockClick)
-                            .testTag("next_alarm_widget"),
-                ) {
-                    LauncherIcon(
-                        imageVector = MinimalIcons.iconFor("alarm"),
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onBackground,
-                        iconSize = 14.dp,
-                        outlined = outlined,
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    if (outlined) {
-                        OutlinedText(
-                            text = alarm,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onBackground,
-                            outlineWidth = 1.5f,
-                        )
-                    } else {
-                        Text(
-                            text = alarm,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onBackground,
-                        )
-                    }
-                }
-            }
         }
 
         if (showWeather || screenTimeUiState.showWidget) {
@@ -546,6 +528,7 @@ private fun HomeWidgetsSection(
     worldClockUiState: HomeWorldClockUiState,
     countdownUiState: HomeCountdownUiState,
     homeExtraWidgets: List<HomeExtraWidgetEntry>,
+    showAtAGlance: Boolean = false,
     onClockClick: () -> Unit,
     onDateClick: () -> Unit,
     onWeatherClick: () -> Unit,
@@ -623,6 +606,53 @@ private fun HomeWidgetsSection(
                     .padding(top = if (showClock) 8.dp else 0.dp)
                     .testTag("date_battery_row"),
         )
+    }
+
+    if (showAtAGlance) {
+        val weatherSummary =
+            weatherUiState.weather?.let { w ->
+                val unit = if (weatherUiState.weatherUseFahrenheit) "°F" else "°C"
+                val temp = "${w.temperature}$unit"
+                val desc = w.description
+                if (desc.isNotBlank()) "$desc · $temp" else temp
+            }
+        val hour = java.time.LocalTime.now().hour
+        val greeting =
+            when {
+                hour < 12 -> "Good morning"
+                hour < 17 -> "Good afternoon"
+                else -> "Good evening"
+            }
+        val glanceText =
+            if (weatherSummary != null) "$greeting · $weatherSummary" else greeting
+        val glanceAlign =
+            when (widgetAlignment) {
+                HomeWidgetAlignment.CENTER -> Alignment.CenterHorizontally
+                HomeWidgetAlignment.END -> Alignment.End
+                HomeWidgetAlignment.START -> Alignment.Start
+            }
+        Column(
+            horizontalAlignment = glanceAlign,
+            modifier =
+                Modifier.fillMaxWidth()
+                    .padding(top = 6.dp)
+                    .clickableNoRippleWithSystemSound(onClick = onDateClick),
+        ) {
+            if (outlined) {
+                OutlinedText(
+                    text = glanceText,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.85f),
+                    outlineWidth = 1.5f,
+                )
+            } else {
+                Text(
+                    text = glanceText,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.85f),
+                )
+            }
+        }
     }
 
     val belowHeaderTopPad =
@@ -821,7 +851,7 @@ private fun HomeFavoritesSection(
         }
     val shortcutIconSpacing = ((8f + 16f * backdropStrength) * sc).dp
     val shortcutGutter = (24f * sc).dp
-    val shortcutRowTopSpacer = (20f * sc).dp
+    val shortcutRowTopSpacer = (56f * sc).dp
 
     val listModifier =
         Modifier.fillMaxWidth().testTag("favorites_list")
@@ -845,18 +875,23 @@ private fun HomeFavoritesSection(
                 )
                 if (rightSideShortcuts.isNotEmpty()) {
                     Spacer(modifier = Modifier.height(shortcutRowTopSpacer))
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(shortcutIconSpacing),
-                        verticalAlignment = Alignment.CenterVertically,
+                    Box(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentAlignment = Alignment.Center,
                     ) {
-                        RightShortcutIcons(
-                            shortcuts = rightSideShortcuts,
-                            onIconClick = onIconClick,
-                            iconSize = shortcutIconSize,
-                            touchTargetSize = shortcutTouchTargetSize,
-                            iconAlignment = Alignment.Center,
-                            outlined = outlined,
-                        )
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(shortcutIconSpacing),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RightShortcutIcons(
+                                shortcuts = rightSideShortcuts,
+                                onIconClick = onIconClick,
+                                iconSize = shortcutIconSize,
+                                touchTargetSize = shortcutTouchTargetSize,
+                                iconAlignment = Alignment.Center,
+                                outlined = outlined,
+                            )
+                        }
                     }
                 }
             }
@@ -864,51 +899,42 @@ private fun HomeFavoritesSection(
         HomeAlignment.LEFT, HomeAlignment.RIGHT -> {
             val favAlign =
                 if (homeAlignment == HomeAlignment.LEFT) Alignment.Start else Alignment.End
-            Row(
+            Column(
                 modifier = listModifier,
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Bottom,
+                horizontalAlignment = favAlign,
             ) {
-                val favs: @Composable () -> Unit = {
-                    FavoritesList(
-                        favorites = favorites,
-                        homeAppIconMode = homeAppIconMode,
-                        installedApps = installedApps,
-                        profileDisplayNameOverrides = profileDisplayNameOverrides,
-                        horizontalAlignment = favAlign,
-                        onLabelClick = onLabelClick,
-                        onLabelLongPress = onLabelLongPress,
-                        modifier = Modifier.weight(1f).favoriteLabelLines(),
-                        outlined = outlined,
-                        notificationIndicatorUiState = notificationIndicatorUiState,
-                    )
-                }
-                val icons: @Composable () -> Unit = {
-                    val iconAlignment =
-                        if (homeAlignment == HomeAlignment.LEFT) {
-                            Alignment.CenterEnd
-                        } else {
-                            Alignment.CenterStart
+                FavoritesList(
+                    favorites = favorites,
+                    homeAppIconMode = homeAppIconMode,
+                    installedApps = installedApps,
+                    profileDisplayNameOverrides = profileDisplayNameOverrides,
+                    horizontalAlignment = favAlign,
+                    onLabelClick = onLabelClick,
+                    onLabelLongPress = onLabelLongPress,
+                    modifier = Modifier.fillMaxWidth(),
+                    outlined = outlined,
+                    notificationIndicatorUiState = notificationIndicatorUiState,
+                )
+                if (rightSideShortcuts.isNotEmpty()) {
+                    Spacer(modifier = Modifier.height(shortcutRowTopSpacer))
+                    Box(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(shortcutIconSpacing),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RightShortcutIcons(
+                                shortcuts = rightSideShortcuts,
+                                onIconClick = onIconClick,
+                                iconSize = shortcutIconSize,
+                                touchTargetSize = shortcutTouchTargetSize,
+                                iconAlignment = Alignment.Center,
+                                outlined = outlined,
+                            )
                         }
-                    ShortcutIconsColumn(
-                        shortcuts = rightSideShortcuts,
-                        onIconClick = onIconClick,
-                        iconSize = shortcutIconSize,
-                        touchTargetSize = shortcutTouchTargetSize,
-                        iconAlignment = iconAlignment,
-                        verticalSpacing = shortcutIconSpacing,
-                        modifier = Modifier.offset(y = (-8).dp),
-                        outlined = outlined,
-                    )
-                }
-                if (homeAlignment == HomeAlignment.LEFT) {
-                    favs()
-                    Spacer(modifier = Modifier.width(shortcutGutter))
-                    icons()
-                } else {
-                    icons()
-                    Spacer(modifier = Modifier.width(shortcutGutter))
-                    favs()
+                    }
                 }
             }
         }

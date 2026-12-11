@@ -175,17 +175,17 @@
     <string name="settings_visual_style_label">Estil de color</string>
     <string name="settings_widget_clock_app">Aplicació del rellotge</string>
     <string name="visual_style_neon_lime">Verd terminal</string>
-    <string name="accessibility_lock_service_description">Admet el bloqueig opcional amb doble toc a la pantalla d\'inici de Fokus i el retorn a aquest llançador després d\'un bloqueig llarg quan actives aquesta opció a l\'aplicació. No llegeix el contingut de la pantalla d\'altres aplicacions ni recull les seves dades.</string>
+    <string name="accessibility_lock_service_description">Admet el bloqueig opcional amb doble toc a la pantalla d\'inici de Mindful Launcher i el retorn a aquest llançador després d\'un bloqueig llarg quan actives aquesta opció a l\'aplicació. No llegeix el contingut de la pantalla d\'altres aplicacions ni recull les seves dades.</string>
     <string name="settings_swipe_left">Lliscar a l\'esquerra</string>
     <string name="visual_style_emerald">Esmeralda</string>
     <string name="settings_font_label">Tipus de lletra</string>
     <string name="settings_weather_location_disabled_subtitle">Toca per a permetre l\'accés a l\'ubicació</string>
-    <string name="settings_accessibility_permission_enabled">Concedit per a Fokus Launcher</string>
+    <string name="settings_accessibility_permission_enabled">Concedit per a Mindful Launcher</string>
     <string name="settings_home_date_format_eu_slashes">DD/MM/AAAA</string>
     <string name="settings_profile_names_help">Deixa el camp en blanc i toca Desa per a restaurar el nom per defecte. Els noms s\'apliquen als capçalers del calaix, als selectors grupals i als distintius de perfil al costat dels favorits.</string>
     <string name="settings_drawer_app_sort">Ordre de les aplicacions</string>
     <string name="settings_dot_search_add_shortcut_url">Plantilla d\'URL</string>
-    <string name="accessibility_lock_service_label">Control del dispositiu de Fokus</string>
+    <string name="accessibility_lock_service_label">Control del dispositiu de Mindful Launcher</string>
     <string name="settings_dot_search_url_template_help">Pots utilitzar un enllaç de cerca HTTPS o un enllaç profund d\'aplicació (per exemple intent://). Posiciona %1$s on ha d\'anar la consulta: el llançador el reemplaçarà amb el que escrius després de `. consulta` o `.x consulta`. Exemple: https://example.com/search?q=%1$s</string>
     <string name="settings_home_date_format">Format de la data</string>
     <string name="settings_weather_location_disabled">Habilita l\'ubicació per al temps</string>
@@ -204,7 +204,7 @@
     <string name="settings_double_tap_to_lock_subtitle">Bloqueja el dispositiu fent doble toc en un espai buit de la pantalla d\'inici</string>
     <string name="settings_dot_search_add_search_target_help">Escriu `.x consulta` per a enviar una consulta a una aplicació que exposa cerca.</string>
     <string name="onboarding_tips_title">Consells ràpids</string>
-    <string name="settings_export_logs_share_subject">Registre de diagnòstic de Fokus Launcher</string>
+    <string name="settings_export_logs_share_subject">Registre de diagnòstic de Mindful Launcher</string>
     <string name="settings_dot_search_alias_taken">Aqueix caràcter ja s\'està utilitzant.</string>
     <string name="settings_export_logs_share_chooser">Compartix el registre de diagnòstic</string>
     <plurals name="settings_shortcuts_configured">
@@ -274,10 +274,10 @@
     <string name="settings_home_date_format_system">Automàtic (configuració regional)</string>
     <string name="settings_export_logs_subtitle">Compartix un fitxer de diagnòstic per a informar d\'errors</string>
     <string name="settings_drawer_sidebar_categories">Utilitzar barra lateral de categories</string>
-    <string name="onboarding_welcome_title">Fokus Launcher</string>
+    <string name="onboarding_welcome_title">Mindful Launcher</string>
     <string name="settings_app_picker_title">Selecciona aplicació</string>
     <string name="settings_dot_search_title">Cerca per punt i dreceres</string>
-    <string name="settings_long_lock_duration_subtitle">Quant de temps ha d\'estar bloquejat el dispositiu perquè Fokus torne a la pantalla d\'inici en desbloquejar.</string>
+    <string name="settings_long_lock_duration_subtitle">Quant de temps ha d\'estar bloquejat el dispositiu perquè Mindful Launcher torne a la pantalla d\'inici en desbloquejar.</string>
     <string name="settings_weather_location_enable_button">Habilita</string>
     <string name="settings_matrix_subtitle">Obtén ajuda i comparteix comentaris</string>
     <string name="settings_weather_app">Aplicació del temps</string>
@@ -299,7 +299,7 @@
     <string name="settings_dot_search_url_template">Plantilla d\'URL</string>
     <string name="settings_dot_search_explanation">Utilitza la cerca per punt per a consultes i les dreceres per punt per a accions immediates. Escriu `. consulta` per a l\'objectiu de cerca per defecte. Afig una aplicació de cerca o una plantilla d\'URL per a `.x consulta`, o afig un objectiu de drecera Obre per a `.x`. Les plantilles d\'URL utilitzen %1$s on va la consulta (per exemple https://example.com/search?q=%1$s).</string>
     <string name="settings_dot_search_subtitle">Escriu `. consulta` per a cercar, `.x consulta` per a un objectiu de cerca o `.x` per a una drecera immediata</string>
-    <string name="accessibility_prominent_disclosure_body">Fokus utilitzarà AccessibilityService només per al bloqueig opcional amb doble toc i tornar a la pantalla d\'inici després d\'un bloqueig llarg (si actives aquestes opcions). No llegeix les pantalles d\'altres aplicacions. El processament es realitza al teu dispositiu; no el venem, el pujem ni l\'utilitzem per a publicitat o anàlisi. Actives o desactives el servei a la configuració d\'Android.</string>
+    <string name="accessibility_prominent_disclosure_body">Mindful Launcher utilitzarà AccessibilityService només per al bloqueig opcional amb doble toc i tornar a la pantalla d\'inici després d\'un bloqueig llarg (si actives aquestes opcions). No llegeix les pantalles d\'altres aplicacions. El processament es realitza al teu dispositiu; no el venem, el pujem ni l\'utilitzem per a publicitat o anàlisi. Actives o desactives el servei a la configuració d\'Android.</string>
     <string name="settings_home_widgets">Configurar ginys</string>
     <string name="settings_temperature_unit">Unitat de temperatura</string>
     <string name="settings_dot_search_add_shortcut_app">Obri l\'objectiu de la drecera</string>
@@ -317,7 +317,7 @@
     <string name="settings_dot_search_pick_default_app">Tria aplicació per a `. consulta`</string>
     <string name="double_tap_lock_failed">No s\'ha pogut bloquejar el dispositiu</string>
     <string name="settings_drawer_search_auto_launch">Obrir aplicacions automàticament</string>
-    <string name="onboarding_set_default_subtitle">Estableix Fokus com a predeterminat per a utilitzar-lo cada vegada que tornes a la pantalla d\'inici</string>
+    <string name="onboarding_set_default_subtitle">Estableix Mindful Launcher com a predeterminat per a utilitzar-lo cada vegada que tornes a la pantalla d\'inici</string>
     <string name="visual_style_rose">Rosa</string>
     <string name="visual_style_sky">Cel</string>
     <string name="settings_matrix_title">Uneix-te a la discussió</string>

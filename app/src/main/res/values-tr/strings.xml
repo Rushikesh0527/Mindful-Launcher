@@ -84,7 +84,7 @@
     <string name="settings_accessibility_subtitle">Erişilebilirlik izni gerektiren özellikleri düzenle</string>
     <string name="settings_accessibility_page_title">Cihaz Kontrolü</string>
     <string name="settings_accessibility_permission">Erişilebilirlik izni</string>
-    <string name="settings_accessibility_permission_enabled">Fokus Launcher için izin verildi</string>
+    <string name="settings_accessibility_permission_enabled">Mindful Launcher için izin verildi</string>
     <string name="settings_accessibility_permission_disabled">Çift tıklama kilidi ve uzun kilit sonrası ana ekrana dönme için gereklidir</string>
     <string name="settings_home_widgets">Widget\'ları düzenle</string>
     <string name="settings_home_widgets_subtitle">Hangi widget\'ların gösterileceğini ve dokununca hangi uygulamaların açılacağını seçin</string>
@@ -99,8 +99,8 @@
     <string name="settings_return_home_after_long_lock">Uzun kilitlenmenin ardından ana ekrana dönün</string>
     <string name="settings_return_home_after_long_lock_subtitle">Kilidi açtıktan sonra, cihaz yeterince uzun süre kilitli kaldıysa launcher\'ı gösterin</string>
     <string name="settings_long_lock_duration">Uzun kilit süresi</string>
-    <string name="settings_long_lock_duration_subtitle">Cihazın kilidi açıldığında Fokus\'un ana ekrana dönmesi için cihazın ne kadar süre kilitli kalması gerekiyor.</string>
-    <string name="accessibility_lock_service_description">Fokus Launcher\'ın ekranı kilitlemesine ve uzun süreli kilitlenmelerden sonra launcher\'a geri dönmesine olanak tanır.</string>
+    <string name="settings_long_lock_duration_subtitle">Cihazın kilidi açıldığında Mindful Launcher\'un ana ekrana dönmesi için cihazın ne kadar süre kilitli kalması gerekiyor.</string>
+    <string name="accessibility_lock_service_description">Mindful Launcher\'ın ekranı kilitlemesine ve uzun süreli kilitlenmelerden sonra launcher\'a geri dönmesine olanak tanır.</string>
     <string name="double_tap_lock_failed">Cihaz kilitlenemedi</string>
     <string name="settings_edit_home_screen">Ana ekranı düzenle</string>
     <string name="settings_edit_shortcuts">Kısayolları düzenle</string>
@@ -121,7 +121,7 @@
     <string name="settings_export_logs_title">Uygulama günlüklerini dışa aktar</string>
     <string name="settings_export_logs_subtitle">Hata raporları için bir teşhis dosyası paylaş</string>
     <string name="settings_export_logs_share_chooser">Teşhis günlüğü paylaş</string>
-    <string name="settings_export_logs_share_subject">Fokus Launcher teşhis günlüğü</string>
+    <string name="settings_export_logs_share_subject">Mindful Launcher teşhis günlüğü</string>
     <string name="toast_export_logs_failed">Günlük dışa aktarımı hazırlanamadı</string>
     <string name="settings_reset_all_data">Tüm veriyi sıfırla</string>
     <string name="settings_reset_confirm_title">Tüm veriyi sıfırla?</string>
@@ -146,7 +146,7 @@
         <item quantity="one">%d kategori</item>
         <item quantity="other">%d kategori</item>
     </plurals>
-    <string name="onboarding_welcome_title">Fokus Launcher</string>
+    <string name="onboarding_welcome_title">Mindful Launcher</string>
     <string name="onboarding_welcome_subtitle">Minimalist bir ana ekran</string>
     <string name="onboarding_get_started">Başla</string>
     <string name="onboarding_background_title">Arka planını seç</string>
@@ -211,7 +211,7 @@
     <string name="manage_widgets">Widget\'ları yönet</string>
     <string name="add_widget">Widget ekle</string>
     <string name="settings_home_date_format_eu_slashes">GG/AA/YYYY</string>
-    <string name="accessibility_lock_service_label">Fokus cihaz kontrollü</string>
+    <string name="accessibility_lock_service_label">Mindful Launcher cihaz kontrollü</string>
     <string name="icon_cat_hardware">Donanım</string>
     <string name="settings_home_date_format">Tarih biçimi</string>
     <string name="icon_cat_android">Android</string>
@@ -261,7 +261,7 @@
     <string name="settings_photo_drawer_overlay_label">Uygulama çekmecesi için karartma seviyesi</string>
     <string name="settings_photo_drawer_overlay_subtitle">Uygulama çekmecesinin arkasındaki tam ekran karartma efektinin koyuluğunu artırır.</string>
     <string name="accessibility_prominent_disclosure_title">Erişilebilirlik hizmeti</string>
-    <string name="accessibility_prominent_disclosure_body">Fokus, erişilebilirlik hizmetini sadece isteğe bağlı çift dokunma kilidi ve uzun süreli kilitlenmenin ardından ana ekrana dönme işlevi için kullanır (bu özelliği etkinleştirirseniz). Diğer uygulamaların ekranlarını okumaz. Verileri tamamen sizin cihazınızda işler; bu verileri satmaz, cihazınızın dışına yüklemez veya reklam ya da analiz amaçlı kullanmayız. Bu hizmeti Android ayarlarından etkinleştirebilir veya devre dışı bırakabilirsiniz.</string>
+    <string name="accessibility_prominent_disclosure_body">Mindful Launcher, erişilebilirlik hizmetini sadece isteğe bağlı çift dokunma kilidi ve uzun süreli kilitlenmenin ardından ana ekrana dönme işlevi için kullanır (bu özelliği etkinleştirirseniz). Diğer uygulamaların ekranlarını okumaz. Verileri tamamen sizin cihazınızda işler; bu verileri satmaz, cihazınızın dışına yüklemez veya reklam ya da analiz amaçlı kullanmayız. Bu hizmeti Android ayarlarından etkinleştirebilir veya devre dışı bırakabilirsiniz.</string>
     <string name="accessibility_prominent_disclosure_checkbox">Yukarıdakileri okudum ve kabul ediyorum.</string>
     <string name="accessibility_prominent_disclosure_continue">Devam</string>
     <string name="accessibility_prominent_disclosure_not_now">Şimdi değil</string>
@@ -316,7 +316,7 @@
     <string name="settings_font_size_subtitle">Cihaz yazı boyutunun üzerine eklenir</string>
     <string name="settings_dot_search_add_shortcut_help">Anına bir uygulama açmak, telefonla ilgili bir işlem yapmak, veya başlatıcı kısayolu açmak için \".x\" yazınız</string>
     <string name="edit_home_section_all_apps" translatable="false">\@string/drawer_filter_all_apps</string>
-    <string name="app_name" translatable="false">Fokus Launcher</string>
+    <string name="app_name" translatable="false">Mindful Launcher</string>
     <string name="toast_digital_wellbeing_launch_failed">Dijital Denge uygulaması açılamadı</string>
     <string name="settings_look_and_feel_subtitle">Dil, yazı tipleri, renkler, parıltı, duvar kağıdı ve bildirim göstergeleri</string>
     <string name="settings_look_section_icons">Simgeler</string>

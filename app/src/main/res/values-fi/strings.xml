@@ -136,7 +136,7 @@
     <string name="settings_photo_drawer_overlay_subtitle">Lisää kokoruudun tummuutta sovellusvalikon takana.</string>
     <string name="settings_accessibility_page_title">Laitteen hallinta</string>
     <string name="settings_accessibility_permission">Esteettömyyskäytön lupa</string>
-    <string name="settings_accessibility_permission_enabled">Sallittu Fokus Launcherille</string>
+    <string name="settings_accessibility_permission_enabled">Sallittu Mindful Launcherille</string>
     <string name="settings_accessibility_permission_disabled">Vaaditaan lukitaksesi tuplaklikkauksella ja kotiin palaamiseen pitkän lukituksen jälkeen</string>
     <string name="settings_home_widgets">Muokkaa widgettejä</string>
     <string name="settings_home_widgets_subtitle">Valitse mitkä widgetit näkyy ja mitkä sovellukset avautuvat niistä painettaessa</string>
@@ -162,8 +162,8 @@
     <string name="settings_return_home_after_long_lock">Palaa kotinäyttöön pitkän lukituksen jälkeen</string>
     <string name="settings_return_home_after_long_lock_subtitle">Näytä launcher lukituksen avaamisen jälkeen, jos laite oli lukittuna tarpeeksi kauan</string>
     <string name="settings_long_lock_duration">Pitkän lukituksen kesto</string>
-    <string name="settings_long_lock_duration_subtitle">Kuinka kauan laitteen pitää olla lukittuna, jotta Fokus palaa kotinäyttöön lukituksen avaamisen jälkeen.</string>
-    <string name="accessibility_lock_service_label">Fokus laitteen hallinta</string>
+    <string name="settings_long_lock_duration_subtitle">Kuinka kauan laitteen pitää olla lukittuna, jotta Mindful Launcher palaa kotinäyttöön lukituksen avaamisen jälkeen.</string>
+    <string name="accessibility_lock_service_label">Mindful Launcher laitteen hallinta</string>
     <string name="accessibility_prominent_disclosure_continue">Jatka</string>
     <string name="accessibility_prominent_disclosure_not_now">Ei nyt</string>
     <string name="double_tap_lock_failed">Laitetta ei pystytty lukitsemaan</string>
@@ -247,7 +247,7 @@
         <item quantity="one">%d kategoria</item>
         <item quantity="other">%d kategoriaa</item>
     </plurals>
-    <string name="onboarding_welcome_title">Fokus Launcher</string>
+    <string name="onboarding_welcome_title">Mindful Launcher</string>
     <string name="onboarding_welcome_subtitle">Minimaalinen kotinäyttö</string>
     <string name="onboarding_get_started">Aloita</string>
     <string name="onboarding_background_title">Valitse taustasi</string>
@@ -257,7 +257,7 @@
     <string name="onboarding_location_allow">Hyväksy</string>
     <string name="onboarding_location_skip">Ohita</string>
     <string name="onboarding_set_default_title">Aseta oletukseksi</string>
-    <string name="onboarding_set_default_subtitle">Aseta Fokus oletukseksi käyttääksesi sitä joka kerta kun palaat kotinäytölle</string>
+    <string name="onboarding_set_default_subtitle">Aseta Mindful Launcher oletukseksi käyttääksesi sitä joka kerta kun palaat kotinäytölle</string>
     <string name="onboarding_set_default_button">Aseta oletukseksi</string>
     <string name="onboarding_customize_title">Muokkaa kotinäyttöä</string>
     <string name="onboarding_customize_subtitle">Valitse sovellukset, jotka näkyvät kotinäytöllä</string>
@@ -294,7 +294,7 @@
     <string name="settings_export_logs_title">Vie sovelluksen lokitiedostot</string>
     <string name="settings_export_logs_subtitle">Jaa diagnostiikkatiedosto bugi raportteja varten</string>
     <string name="settings_export_logs_share_chooser">Jaa diagnostiikka loki</string>
-    <string name="settings_export_logs_share_subject">Fokus Launcher diagnostiikka loki</string>
+    <string name="settings_export_logs_share_subject">Mindful Launcher diagnostiikka loki</string>
     <string name="toast_export_logs_failed">Lokitiedoston vientiä ei voitu valmistella</string>
     <string name="settings_font_size_subtitle">Kasaantuu laitteen fonttikoon päälle</string>
     <string name="settings_look_locked_image_wallpaper">Ei käytettävissä taustakuvan kanssa. Aseta musta tausta käyttääksesi värejä ja hehkua.</string>

@@ -175,13 +175,6 @@ fun AppActionSheet(
         }
 
         SheetActionRow(
-                label = stringResource(R.string.action_set_category),
-                onClick = { showingCategoryPicker = true },
-                icon = Icons.Default.Category,
-                testTag = "action_set_category",
-        )
-
-        SheetActionRow(
                 label = stringResource(R.string.action_app_info),
                 onClick = {
                     onAppInfo(app)

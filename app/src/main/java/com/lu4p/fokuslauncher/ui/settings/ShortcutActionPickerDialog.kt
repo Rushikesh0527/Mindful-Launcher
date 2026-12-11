@@ -58,6 +58,7 @@ fun ShortcutActionPickerDialog(
         val context = LocalContext.current
         val appLabel = stringResource(R.string.app_name)
         val widgetPageLabel = stringResource(R.string.widget_page_shortcut_label)
+        val rssFeedLabel = stringResource(R.string.rss_feed_shortcut_label)
         val unlockLabel = stringResource(R.string.drawer_private_space_unlock)
         val filtered =
             remember(filter, allActions) {
@@ -87,24 +88,68 @@ fun ShortcutActionPickerDialog(
                 Modifier.fillMaxWidth().heightIn(min = 200.dp, max = 420.dp)
         ) {
             if (includeWidgetPageTarget) {
-                item(key = "shortcut_action_widget_page") {
-                    Text(
-                        text = stringResource(R.string.widget_page_shortcut_label),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onBackground,
-                        modifier =
-                            Modifier.fillMaxWidth()
-                                .clickableWithSystemSound {
-                                    onSelect(
-                                        AppShortcutAction(
-                                            appLabel = appLabel,
-                                            actionLabel = widgetPageLabel,
-                                            target = ShortcutTarget.WidgetPage,
+                if (filter.isBlank() || "Global Search".containsNormalizedSearch(filter)) {
+                    item(key = "shortcut_action_global_search") {
+                        Text(
+                            text = "Global Search",
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onBackground,
+                            modifier =
+                                Modifier.fillMaxWidth()
+                                    .clickableWithSystemSound {
+                                        onSelect(
+                                            AppShortcutAction(
+                                                appLabel = appLabel,
+                                                actionLabel = "Global Search",
+                                                target = ShortcutTarget.GlobalSearch,
+                                            )
                                         )
-                                    )
-                                }
-                                .padding(vertical = 10.dp, horizontal = 8.dp),
-                    )
+                                    }
+                                    .padding(vertical = 10.dp, horizontal = 8.dp),
+                        )
+                    }
+                }
+                if (filter.isBlank() || rssFeedLabel.containsNormalizedSearch(filter)) {
+                    item(key = "shortcut_action_rss_feed") {
+                        Text(
+                            text = rssFeedLabel,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onBackground,
+                            modifier =
+                                Modifier.fillMaxWidth()
+                                    .clickableWithSystemSound {
+                                        onSelect(
+                                            AppShortcutAction(
+                                                appLabel = appLabel,
+                                                actionLabel = rssFeedLabel,
+                                                target = ShortcutTarget.RssFeed,
+                                            )
+                                        )
+                                    }
+                                    .padding(vertical = 10.dp, horizontal = 8.dp),
+                        )
+                    }
+                }
+                if (filter.isBlank() || widgetPageLabel.containsNormalizedSearch(filter)) {
+                    item(key = "shortcut_action_widget_page") {
+                        Text(
+                            text = widgetPageLabel,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onBackground,
+                            modifier =
+                                Modifier.fillMaxWidth()
+                                    .clickableWithSystemSound {
+                                        onSelect(
+                                            AppShortcutAction(
+                                                appLabel = appLabel,
+                                                actionLabel = widgetPageLabel,
+                                                target = ShortcutTarget.WidgetPage,
+                                            )
+                                        )
+                                    }
+                                    .padding(vertical = 10.dp, horizontal = 8.dp),
+                        )
+                    }
                 }
             }
 

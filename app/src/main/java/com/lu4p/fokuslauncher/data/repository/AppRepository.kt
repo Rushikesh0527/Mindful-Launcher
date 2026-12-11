@@ -799,6 +799,23 @@ internal constructor(
      * @return true if the app was launched successfully, false otherwise.
      */
     fun launchApp(packageName: String, options: Bundle? = null): Boolean {
+        val pauseManager = com.lu4p.fokuslauncher.search.MindfulPauseManager.instance
+        if (pauseManager != null) {
+            val label =
+                runCatching {
+                    val info = context.packageManager.getApplicationInfo(packageName, 0)
+                    context.packageManager.getApplicationLabel(info).toString()
+                }.getOrDefault(packageName)
+            var launched = true
+            pauseManager.launchOrPause(packageName, label) {
+                launched = launchAppInternal(packageName, options)
+            }
+            return launched
+        }
+        return launchAppInternal(packageName, options)
+    }
+
+    private fun launchAppInternal(packageName: String, options: Bundle? = null): Boolean {
         // Launch the activity the app list shows. PackageManager.getLaunchIntentForPackage picks
         // its own winner among a package's MAIN/INFO activities, so packages exposing several
         // (e.g. vendor Settings with an emergency entry) could open a different screen.
@@ -906,6 +923,8 @@ internal constructor(
                             mode == DotSearchTargetMode.SHORTCUT &&
                             launchDotShortcutTarget(profileKey, target)
             is ShortcutTarget.WidgetPage -> return false
+            is ShortcutTarget.GlobalSearch -> return false
+            is ShortcutTarget.RssFeed -> return false
             is ShortcutTarget.UnlockPrivateSpace -> return false
         }
     }
@@ -951,6 +970,8 @@ internal constructor(
                     startDotSearchActivity(dotSearchLaunchContext(profileKey, target), intent)
                 }
                 is ShortcutTarget.WidgetPage -> false
+                is ShortcutTarget.GlobalSearch -> false
+                is ShortcutTarget.RssFeed -> false
                 is ShortcutTarget.UnlockPrivateSpace -> false
             }
 
@@ -977,6 +998,8 @@ internal constructor(
                     is ShortcutTarget.DeepLink,
                     is ShortcutTarget.PhoneDial,
                     is ShortcutTarget.WidgetPage,
+                    is ShortcutTarget.GlobalSearch,
+                    is ShortcutTarget.RssFeed,
                     is ShortcutTarget.UnlockPrivateSpace -> null
                     null -> null
                 } ?: return Process.myUserHandle()
@@ -1148,6 +1171,14 @@ internal constructor(
                 appLabel = context.getString(R.string.shortcut_target_phone),
                 actionLabel = context.getString(R.string.shortcut_open_dialer),
                 target = ShortcutTarget.PhoneDial,
+                profileKey = "0",
+            )
+        )
+        actions.add(
+            AppShortcutAction(
+                appLabel = "Global Search",
+                actionLabel = "Open Global Search",
+                target = ShortcutTarget.GlobalSearch,
                 profileKey = "0",
             )
         )

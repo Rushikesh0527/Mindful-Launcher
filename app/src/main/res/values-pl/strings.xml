@@ -127,7 +127,7 @@
     <string name="settings_accessibility_subtitle">Zarządzaj funkcjami wymagającymi dostępu do ułatwień dostępu</string>
     <string name="settings_accessibility_page_title">Sterowanie urządzeniem</string>
     <string name="settings_accessibility_permission">Uprawnienie ułatwień dostępu</string>
-    <string name="settings_accessibility_permission_enabled">Przyznane dla Fokus Launchera</string>
+    <string name="settings_accessibility_permission_enabled">Przyznane dla Mindful Launchera</string>
     <string name="settings_accessibility_permission_disabled">Wymagane do podwójnego stuknięcia, aby zablokować, i powrotu po długiej blokadzie</string>
     <string name="settings_home_widgets">Skonfiguruj widżety</string>
     <string name="settings_home_widgets_subtitle">Wybierz, które widżety pokazywać i które aplikacje otwierać po dotknięciu</string>
@@ -142,8 +142,8 @@
     <string name="settings_return_home_after_long_lock">Powrót do ekranu głównego po długiej blokadzie</string>
     <string name="settings_return_home_after_long_lock_subtitle">Po odblokowaniu pokaż launcher, jeśli urządzenie było zablokowane wystarczająco długo</string>
     <string name="settings_long_lock_duration">Czas długiej blokady</string>
-    <string name="settings_long_lock_duration_subtitle">Jak długo urządzenie musi pozostać zablokowane, zanim Fokus po odblokowaniu wróci do ekranu głównego.</string>
-    <string name="accessibility_lock_service_description">Obsługuje opcjonalną funkcję zablokowania przez podwójne stuknięcie na ekranie głównym Fokus oraz powracania do tego launchera po dłuższym zablokowaniu, jeżeli ta funkcja jest włączona w aplikacji. Nie odczytuje zawartości ekranu z innych aplikacji ani nie zbiera z nich danych.</string>
+    <string name="settings_long_lock_duration_subtitle">Jak długo urządzenie musi pozostać zablokowane, zanim Mindful Launcher po odblokowaniu wróci do ekranu głównego.</string>
+    <string name="accessibility_lock_service_description">Obsługuje opcjonalną funkcję zablokowania przez podwójne stuknięcie na ekranie głównym Mindful Launcher oraz powracania do tego launchera po dłuższym zablokowaniu, jeżeli ta funkcja jest włączona w aplikacji. Nie odczytuje zawartości ekranu z innych aplikacji ani nie zbiera z nich danych.</string>
     <string name="double_tap_lock_failed">Nie udało się zablokować urządzenia</string>
     <string name="settings_edit_home_screen">Edytuj ekran główny</string>
     <string name="settings_edit_shortcuts">Edytuj skróty</string>
@@ -170,7 +170,7 @@
     <string name="settings_export_logs_title">Eksportuj logi aplikacji</string>
     <string name="settings_export_logs_subtitle">Udostępnij plik diagnostyczny (zgłaszanie błędów)</string>
     <string name="settings_export_logs_share_chooser">Udostępnij log diagnostyczny</string>
-    <string name="settings_export_logs_share_subject">Log diagnostyczny Fokus Launcher</string>
+    <string name="settings_export_logs_share_subject">Log diagnostyczny Mindful Launcher</string>
     <string name="toast_export_logs_failed">Nie udało się przygotować eksportu logów</string>
     <string name="settings_reset_all_data">Zresetuj wszystkie dane</string>
     <string name="settings_reset_confirm_title">Zresetować wszystkie dane?</string>
@@ -196,7 +196,7 @@
         <item quantity="other">%d kategorii</item>
     </plurals>
     <!-- Onboarding -->
-    <string name="onboarding_welcome_title">Fokus Launcher</string>
+    <string name="onboarding_welcome_title">Mindful Launcher</string>
     <string name="onboarding_welcome_subtitle">Minimalistyczny ekran główny</string>
     <string name="onboarding_get_started">Rozpocznij</string>
     <string name="onboarding_background_title">Wybierz swoje tło</string>
@@ -208,7 +208,7 @@
     <string name="onboarding_location_allow">Zezwól</string>
     <string name="onboarding_location_skip">Pomiń</string>
     <string name="onboarding_set_default_title">Ustaw jako domyślny ekran główny</string>
-    <string name="onboarding_set_default_subtitle">Ustaw Fokus jako domyślny ekran główny, aby używać go za każdym razem gdy przechodzisz do ekranu głównego</string>
+    <string name="onboarding_set_default_subtitle">Ustaw Mindful Launcher jako domyślny ekran główny, aby używać go za każdym razem gdy przechodzisz do ekranu głównego</string>
     <string name="onboarding_set_default_button">Ustaw jako domyślny</string>
     <string name="onboarding_customize_title">Dostosuj ekran główny</string>
     <string name="onboarding_customize_subtitle">Wybierz aplikacje które pojawią się na ekranie głównym</string>
@@ -283,7 +283,7 @@
     <string name="category_add_error_reserved_uncategorized">\"Nieskategoryzowane\" to wbudowana lista dla aplikacji bez kategorii. Wybierz inną nazwę.</string>
     <string name="settings_drawer_search_auto_launch_subtitle">Gdy tylko jedna aplikacja jest w wynikach wyszukiwania, otwórz ją automatycznie.</string>
     <string name="category_add_error_reserved_work">\"Służbowe\" jest zarezerwowane dla aplikacji z profilu służbowego. Wybierz inną nazwę.</string>
-    <string name="accessibility_lock_service_label">Kontrola urządzenia Fokus</string>
+    <string name="accessibility_lock_service_label">Kontrola urządzenia Mindful Launcher</string>
     <plurals name="settings_home_screen_apps_count">
         <item quantity="one">%d aplikacja na ekranie głównym</item>
         <item quantity="few">%d aplikacje na ekranie głównym</item>
@@ -308,7 +308,7 @@
     <string name="settings_look_locked_image_wallpaper">Nie dostępne z tapetą z obrazem. Ustaw czarne tło poniżej aby używać kolorów i podświetlenia.</string>
     <string name="visual_style_neon_pink">Gorący Róż</string>
     <string name="visual_style_neon_amber">Koral</string>
-    <string name="accessibility_prominent_disclosure_body">Fokus używa usługi Ułatwień dostępu tylko do opcjonalnych opcji blokowania ekranu po podwójnym stuknięciu i powrotu do ekranu głównego po długim zablomowaniu (jeżeli są włączone). Nie odczytuje ekranów innych aplikacji. Przetwarzanie pozostaje na twoim urządzeniu; nie sprzedajemy go, wysyłamy go, ani nie używamy go do reklam lub analityki. Możesz włączyć lub wyłączyć usługę w ustawieniach Androida.</string>
+    <string name="accessibility_prominent_disclosure_body">Mindful Launcher używa usługi Ułatwień dostępu tylko do opcjonalnych opcji blokowania ekranu po podwójnym stuknięciu i powrotu do ekranu głównego po długim zablomowaniu (jeżeli są włączone). Nie odczytuje ekranów innych aplikacji. Przetwarzanie pozostaje na twoim urządzeniu; nie sprzedajemy go, wysyłamy go, ani nie używamy go do reklam lub analityki. Możesz włączyć lub wyłączyć usługę w ustawieniach Androida.</string>
     <string name="accessibility_prominent_disclosure_continue">Kontynuuj</string>
     <string name="accessibility_prominent_disclosure_not_now">Nie teraz</string>
     <string name="visual_style_rose">Róża</string>
@@ -369,7 +369,7 @@
     <string name="settings_show_home_screen_time">Pokaż czas używania</string>
     <string name="settings_show_home_screen_time_subtitle">Czas używania przez ostatnie 24 godziny</string>
     <string name="settings_show_home_screen_time_subtitle_grant_access">Wymaga dostępu do informacji o użyciu — włącz, aby przyznać w ustawieniach systemu</string>
-    <string name="media_notification_listener_label">Fokus aktualnie odtwarzane</string>
+    <string name="media_notification_listener_label">Mindful Launcher aktualnie odtwarzane</string>
     <string name="media_previous_track">Poprzedni utwór</string>
     <string name="media_play">Odtwarzaj</string>
     <string name="media_pause">Wstrzymaj</string>
@@ -429,7 +429,7 @@
     <string name="settings_world_clock_edit_city">Edytuj miasto</string>
     <string name="settings_world_clock_city_zone">Strefa czasowa</string>
     <string name="edit_home_section_all_apps" translatable="false">\@string/drawer_filter_all_apps</string>
-    <string name="app_name" translatable="false">Fokus Launcher</string>
+    <string name="app_name" translatable="false">Mindful Launcher</string>
     <string name="settings_look_and_feel_title">Wygląd i styl</string>
     <string name="settings_look_and_feel_subtitle">Język, czcionki, kolory, podświetlenie, tapeta i znaczniki powiadomień</string>
     <string name="settings_look_section_text">Tekst</string>
@@ -491,7 +491,7 @@
     <string name="settings_arcticons_drawer_icons_subtitle">Pokazuj ikony Arcticons w szufladzie i wybierz styl ikon aplikacji na ekranie głównym poniżej</string>
     <string name="settings_arcticons_drawer_icons_subtitle_missing">Wymaga Arcticons — włącz, aby zainstalować</string>
     <string name="settings_arcticons_install_title">Zainstalować Arcticons?</string>
-    <string name="settings_arcticons_install_message">Fokus Launcher używa paczki ikon Arcticons w szufladzie i dla ikon aplikacji na ekranie głównym. Zainstaluj Arcticons z F-Droida lub Sklepu Play, i wtedy włącz tę opcję ponownie.</string>
+    <string name="settings_arcticons_install_message">Mindful Launcher używa paczki ikon Arcticons w szufladzie i dla ikon aplikacji na ekranie głównym. Zainstaluj Arcticons z F-Droida lub Sklepu Play, i wtedy włącz tę opcję ponownie.</string>
     <string name="settings_arcticons_install_fdroid">Otwórz F-Droida</string>
     <string name="settings_arcticons_install_play">Otwórz Sklep Play</string>
     <string name="cd_app_icon">Ikona aplikacji</string>
@@ -508,7 +508,7 @@
     <string name="configuration_import_confirm">Zamienić aktualną konfigurację launchera na tę z kopii zapasowej? Istniejące widżety Androida i uprawnienia zostaną zachowane. Aplikacje i skróty muszą być dostępne na tym urządzeniu.</string>
     <string name="configuration_export_success">Konfiguracja wyeksportowana</string>
     <string name="configuration_import_success">Konfiguracja przywrócona</string>
-    <string name="configuration_backup_failed">Nie udało się zapisać lub przywrócić konfiguracji. Wybierz prawidłową kopię zapasową Fokus i sprawdź dostęp do pliku.</string>
+    <string name="configuration_backup_failed">Nie udało się zapisać lub przywrócić konfiguracji. Wybierz prawidłową kopię zapasową Mindful Launcher i sprawdź dostęp do pliku.</string>
     <string name="settings_show_home_note">Pokaż notatkę</string>
     <string name="settings_show_home_note_subtitle">Notatka na ekranie głównym. Stuknij w zadania, aby je odhaczać, przytrzymaj, aby je edytować.</string>
     <string name="home_note_edit_action">Edytuj notatkę</string>
@@ -517,7 +517,7 @@
     <string name="home_note_placeholder">Stuknij, aby dodać notatkę</string>
     <string name="home_note_clear" tools:ignore="MissingTranslation">Wyczyść notatkę</string>
     <string name="settings_home_note_folder" tools:ignore="MissingTranslation">Folder notatek</string>
-    <string name="settings_home_note_folder_local" tools:ignore="MissingTranslation">Tylko w Fokus. Wybierz folder do zapisywania plików Markdown.</string>
+    <string name="settings_home_note_folder_local" tools:ignore="MissingTranslation">Tylko w Mindful Launcher. Wybierz folder do zapisywania plików Markdown.</string>
     <string name="home_note_storage_error" tools:ignore="MissingTranslation">Nie udało się zapisać pliku notatki. Wersja robocza jest zachowana. Wybierz folder notatek ponownie lub wyłącz zapisywanie plików.</string>
     <string name="home_note_edit_title">Notatka</string>
     <string name="home_note_edit_hint">Jeden element na linię...</string>

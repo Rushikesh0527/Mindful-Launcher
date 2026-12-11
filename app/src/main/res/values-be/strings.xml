@@ -37,7 +37,7 @@
     <string name="settings_widget_clock_app">Праграма гадзінніка</string>
     <string name="edit_shortcuts_choose_icon">Выбраць значок</string>
     <string name="settings_section_appearance">Знешні выгляд</string>
-    <string name="accessibility_lock_service_description">Падтрымлівае дадатковую блакіроўку двайным дотыкам на галоўным экране Fokus і вяртанне ў гэты лаунчар пасля доўгай блакіроўкі, калі вы ўключылі гэтую функцыю. Не чытае змесціва экранаў іншых праграм і не збірае іх даныя.</string>
+    <string name="accessibility_lock_service_description">Падтрымлівае дадатковую блакіроўку двайным дотыкам на галоўным экране Mindful Launcher і вяртанне ў гэты лаунчар пасля доўгай блакіроўкі, калі вы ўключылі гэтую функцыю. Не чытае змесціва экранаў іншых праграм і не збірае іх даныя.</string>
     <string name="settings_swipe_left">Свайп улева</string>
     <string name="settings_language_system_default">Сістэмная мова</string>
     <string name="icon_cat_ui_actions">Дзеянні інтэрфейсу</string>
@@ -45,12 +45,12 @@
     <string name="add_widget">Дадаць віджэт</string>
     <string name="drawer_section_work_profile">Працоўны профіль</string>
     <string name="inferred_category_productivity">Прадуктыўнасць</string>
-    <string name="settings_accessibility_permission_enabled">Прадастаўлена для Fokus Launcher</string>
+    <string name="settings_accessibility_permission_enabled">Прадастаўлена для Mindful Launcher</string>
     <string name="settings_home_date_format_eu_slashes">DD/MM/YYYY</string>
     <string name="settings_drawer_app_sort">Парадак праграм</string>
     <string name="drawer_section_clone_profile">Паралельныя праграмы</string>
     <string name="media_unlike">Не падабаецца</string>
-    <string name="accessibility_lock_service_label">Кіраванне прыладай Fokus</string>
+    <string name="accessibility_lock_service_label">Кіраванне прыладай Mindful Launcher</string>
     <string name="settings_show_home_screen_time_subtitle">Час уключанага экрана за апошнія 24 гадзіны</string>
     <string name="action_change">Змяніць</string>
     <string name="inferred_category_media">Медыя</string>
@@ -87,7 +87,7 @@
     <string name="settings_edit_app_categories">Рэдагаваць катэгорыі праграм</string>
     <string name="media_like">Падабаецца</string>
     <string name="cd_remove_rename">Выдаліць перайменаванне</string>
-    <string name="media_notification_listener_label">Fokus: зараз прайграецца</string>
+    <string name="media_notification_listener_label">Mindful Launcher: зараз прайграецца</string>
     <string name="media_save">Захаваць у бібліятэку</string>
     <string name="category_edit_apps">Рэдагаваць праграму</string>
     <string name="drawer_section_other_profile">Іншы профіль</string>
@@ -151,7 +151,7 @@
     <string name="action_app_info">Аб праграме</string>
     <string name="settings_dot_search_title">Пошук праз кропку і ярлыкі</string>
     <string name="edit_shortcuts_section_selected">Выбраныя ярлыкі</string>
-    <string name="settings_long_lock_duration_subtitle">Як доўга прылада павінна заставацца заблакіраванай, каб Fokus вярнуўся на галоўны экран пасля разблакіроўкі.</string>
+    <string name="settings_long_lock_duration_subtitle">Як доўга прылада павінна заставацца заблакіраванай, каб Mindful Launcher вярнуўся на галоўны экран пасля разблакіроўкі.</string>
     <string name="inferred_category_utilities">Інструменты</string>
     <string name="settings_section_home_screen">Галоўны экран</string>
     <string name="settings_weather_app">Праграмма надвор\'я</string>
@@ -180,7 +180,7 @@
     <string name="cd_delete_category">Выдаліць катэгорыю</string>
     <string name="icon_cat_actions">Дзеянні</string>
     <string name="settings_set_background_image">Задаць фонавую выяву</string>
-    <string name="accessibility_prominent_disclosure_body">Fokus выкарыстоўвае службу спецыяльных магчымасцей толькі для дадатковай блакіроўкі двайным дотыкам і вяртання на галоўны экран пасля доўгай блакіроўкі (калі вы ўключыце гэтыя функцыі). Служба не чытае экраны іншых праграм. Апрацоўка выконваецца на вашай прыладзе; мы не прадаем, не загружаем і не выкарыстоўваем гэтыя даныя для рэкламы або аналітыкі. Вы можаце ўключыць або адключыць службу ў наладах Android.</string>
+    <string name="accessibility_prominent_disclosure_body">Mindful Launcher выкарыстоўвае службу спецыяльных магчымасцей толькі для дадатковай блакіроўкі двайным дотыкам і вяртання на галоўны экран пасля доўгай блакіроўкі (калі вы ўключыце гэтыя функцыі). Служба не чытае экраны іншых праграм. Апрацоўка выконваецца на вашай прыладзе; мы не прадаем, не загружаем і не выкарыстоўваем гэтыя даныя для рэкламы або аналітыкі. Вы можаце ўключыць або адключыць службу ў наладах Android.</string>
     <string name="edit_shortcuts_section_all_actions">Усе дзеянні праграм</string>
     <string name="settings_home_widgets">Наладзіць віджэты</string>
     <string name="search_apps">Пошук праграм</string>

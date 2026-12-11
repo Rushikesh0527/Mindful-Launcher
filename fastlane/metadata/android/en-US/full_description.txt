@@ -1,4 +1,4 @@
-Fokus Launcher is an Android launcher for people who want a simpler, cleaner default experience. It focuses on fast access to time, weather, and core apps with minimal visual noise.
+Mindful Launcher is an Android launcher for people who want a simpler, cleaner default experience. It focuses on fast access to time, weather, and core apps with minimal visual noise.
 
 <b>Home Screen</b>
 
@@ -6,7 +6,7 @@ The home screen is intentionally minimal: a large clock and date, battery status
 
 <b>App Drawer</b>
 
-The drawer supports quick search, categories you define in settings, and optional alphabetical or most-opened app order. When only one app matches a search, Fokus can launch it directly. Optional category sidebar mode replaces the inline search bar with a vertical category rail; use the search icon when you need text search. Long-pressing an app offers add to home, rename, hide, and uninstall.
+The drawer supports quick search, categories you define in settings, and optional alphabetical or most-opened app order. When only one app matches a search, Mindful Launcher can launch it directly. Optional category sidebar mode replaces the inline search bar with a vertical category rail; use the search icon when you need text search. Long-pressing an app offers add to home, rename, hide, and uninstall.
 
 Dot search keeps you in that same field for web or in-app search. Type a period, a space, and your query, for example ". cats"; that searches in your browser by default until you change the default under Dot search in settings. For letter shortcuts, type a period, one lowercase letter, a space, and your query, for example ".a coffee" when you assigned the letter "a" there. Dot search settings also list search-capable apps and lets you add HTTPS or deep-link URL templates with a placeholder for the query.
 
@@ -24,20 +24,20 @@ Work profile apps are shown alongside personal apps in the drawer when a work pr
 
 <b>Private Space (Android 15+)</b>
 
-On Android 15 and above (API 35+), Fokus supports Android's Private Space with lock/unlock controls and a separate section in the app drawer for private apps when the space is unlocked.
+On Android 15 and above (API 35+), Mindful Launcher supports Android's Private Space with lock/unlock controls and a separate section in the app drawer for private apps when the space is unlocked.
 
 <b>Optional Device Controls</b>
 
-These features only work if you turn on accessibility for Fokus in Android settings.
+These features only work if you turn on accessibility for Mindful Launcher in Android settings.
 
-Double tap to lock can turn off the screen from empty home space. Return home after long lock can bring Fokus back to the foreground on unlock once the device stayed locked longer than a threshold you choose.
+Double tap to lock can turn off the screen from empty home space. Return home after long lock can bring Mindful Launcher back to the foreground on unlock once the device stayed locked longer than a threshold you choose.
 
 <b>First-Run Onboarding</b>
 
-On first launch, Fokus walks you through welcome, optional location permission, default-launcher setup, home-screen customization, swipe-shortcut setup, and quick gesture tips.
+On first launch, Mindful Launcher walks you through welcome, optional location permission, default-launcher setup, home-screen customization, swipe-shortcut setup, and quick gesture tips.
 
 <b>Permissions</b>
 
-Fokus asks only for what it uses.
+Mindful Launcher asks only for what it uses.
 
 That covers uninstall flows from the launcher, internet access for weather and dot search, optional coarse location for local weather, and hidden-profile access for Private Space on supported versions. It also covers expanding the notification shade from swipe-down gestures, battery-optimization prompts for optional long-lock behavior, and applying wallpapers you choose in settings.

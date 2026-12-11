@@ -9,8 +9,8 @@
     <string name="configuration_import_confirm">Replace your current launcher configuration with this backup? Existing Android widgets and permissions will be kept. Apps and shortcuts must still be available on this device.</string>
     <string name="configuration_export_success">Configuration exported</string>
     <string name="configuration_import_success">Configuration restored</string>
-    <string name="configuration_backup_failed">Could not save or restore the configuration. Choose a valid Fokus backup and check file access.</string>
-    <string name="app_name" translatable="false">Fokus</string>
+    <string name="configuration_backup_failed">Could not save or restore the configuration. Choose a valid Mindful Launcher backup and check file access.</string>
+    <string name="app_name" translatable="false">Mindful Launcher</string>
 
     <!-- Special drawer categories: English keys live in ReservedCategoryNames.kt; translate these for UI. -->
     <string name="drawer_filter_all_apps">All apps</string>
@@ -180,7 +180,7 @@
     <string name="settings_drawer_behavior_title">Drawer behavior</string>
     <string name="settings_drawer_behavior_subtitle">Sidebar, app order, auto launch, and search keyboard</string>
     <string name="settings_section_apps">Apps</string>
-    <string name="settings_apps_management_title">Hidden, renamed &amp; archived</string>
+    <string name="settings_apps_management_title">Hidden &amp; renamed</string>
     <string name="settings_apps_management_subtitle_empty">No managed apps yet</string>
     <plurals name="settings_apps_management_count">
         <item quantity="one">%d managed app</item>
@@ -205,7 +205,7 @@
     <string name="settings_accessibility_subtitle">Manage features that need accessibility access</string>
     <string name="settings_accessibility_page_title">Device Control</string>
     <string name="settings_accessibility_permission">Accessibility permission</string>
-    <string name="settings_accessibility_permission_enabled">Granted for Fokus Launcher</string>
+    <string name="settings_accessibility_permission_enabled">Granted for Mindful Launcher</string>
     <string name="settings_accessibility_permission_disabled">Required for double tap to lock and return home after long lock</string>
     <string name="settings_home_widgets">Configure widgets</string>
     <string name="settings_home_widgets_subtitle">Choose which widgets to show and which apps to open when you tap them</string>
@@ -268,7 +268,7 @@
     <string name="pomodoro_pause">Pause Pomodoro</string>
     <string name="pomodoro_increase">Add one minute</string>
     <string name="pomodoro_decrease">Subtract one minute</string>
-    <string name="pomodoro_mode_focus" translatable="false">Fokus</string>
+    <string name="pomodoro_mode_focus" translatable="false">Focus</string>
     <string name="pomodoro_mode_break">Break</string>
     <string name="settings_notification_indicators">Show notification indicators</string>
     <string name="settings_notification_indicators_subtitle">Highlight apps with active notifications on home and in the drawer</string>
@@ -299,7 +299,7 @@
     <!-- Use the English fallback until these opt-in controls have community translations. -->
     <string name="home_note_clear" tools:ignore="MissingTranslation">Clear note</string>
     <string name="settings_home_note_folder" tools:ignore="MissingTranslation">Notes folder</string>
-    <string name="settings_home_note_folder_local" tools:ignore="MissingTranslation">Only in Fokus. Choose a folder to save Markdown files.</string>
+    <string name="settings_home_note_folder_local" tools:ignore="MissingTranslation">Only in Mindful Launcher. Choose a folder to save Markdown files.</string>
     <string name="home_note_storage_error" tools:ignore="MissingTranslation">Could not save the note file. Your draft is kept. Choose the notes folder again or turn off file saving.</string>
     <string name="home_note_edit_title">Note</string>
     <string name="home_note_edit_hint">One item per line...</string>
@@ -330,7 +330,7 @@
     <string name="settings_other_widget_already_added">Already added</string>
     <string name="home_countdown_now">Now</string>
     <string name="home_countdown_past">Passed</string>
-    <string name="media_notification_listener_label">Fokus now playing</string>
+    <string name="media_notification_listener_label">Mindful Launcher now playing</string>
     <!-- Media widget content descriptions -->
     <string name="media_previous_track">Previous track</string>
     <string name="media_play">Play</string>
@@ -348,12 +348,12 @@
     <string name="settings_return_home_after_long_lock">Return home after long lock</string>
     <string name="settings_return_home_after_long_lock_subtitle">After unlock, show the launcher if the device stayed locked long enough</string>
     <string name="settings_long_lock_duration">Long lock duration</string>
-    <string name="settings_long_lock_duration_subtitle">How long the device must stay locked before Fokus returns to your home screen on unlock.</string>
-    <string name="accessibility_lock_service_label">Fokus device control</string>
-    <string name="accessibility_lock_service_description">Supports optional double-tap lock on the Fokus home screen and returning to this launcher after a long lock when you enable that in the app. Does not read screen content from other apps or collect their data.</string>
+    <string name="settings_long_lock_duration_subtitle">How long the device must stay locked before Mindful Launcher returns to your home screen on unlock.</string>
+    <string name="accessibility_lock_service_label">Mindful Launcher device control</string>
+    <string name="accessibility_lock_service_description">Supports optional double-tap lock on the Mindful Launcher home screen and returning to this launcher after a long lock when you enable that in the app. Does not read screen content from other apps or collect their data.</string>
     <!-- Stand-alone AccessibilityService prominent disclosure (Play User Data policy); do not merge with other privacy copy -->
     <string name="accessibility_prominent_disclosure_title">Accessibility service</string>
-    <string name="accessibility_prominent_disclosure_body">Fokus uses AccessibilityService only for optional double-tap lock and return home after a long lock (if you turn that on). It does not read other apps’ screens. Processing stays on your device; we do not sell it, upload it, or use it for ads or analytics. You enable or disable the service in Android settings.</string>
+    <string name="accessibility_prominent_disclosure_body">Mindful Launcher uses AccessibilityService only for optional double-tap lock and return home after a long lock (if you turn that on). It does not read other apps’ screens. Processing stays on your device; we do not sell it, upload it, or use it for ads or analytics. You enable or disable the service in Android settings.</string>
     <string name="accessibility_prominent_disclosure_checkbox">I have read the above and agree.</string>
     <string name="accessibility_prominent_disclosure_continue">Continue</string>
     <string name="accessibility_prominent_disclosure_not_now">Not now</string>
@@ -440,7 +440,7 @@
     <string name="settings_export_logs_title">Export app logs</string>
     <string name="settings_export_logs_subtitle">Share a diagnostic file for bug reports</string>
     <string name="settings_export_logs_share_chooser">Share diagnostic log</string>
-    <string name="settings_export_logs_share_subject">Fokus Launcher diagnostic log</string>
+    <string name="settings_export_logs_share_subject">Mindful Launcher diagnostic log</string>
     <string name="toast_export_logs_failed">Could not prepare log export</string>
     <string name="settings_reset_all_data">Reset all data</string>
     <string name="settings_reset_confirm_title">Reset all data?</string>
@@ -469,7 +469,7 @@
     <string name="settings_arcticons_drawer_icons_subtitle">Show Arcticons in the drawer and choose a home app icon style below</string>
     <string name="settings_arcticons_drawer_icons_subtitle_missing">Requires Arcticons — turn on to install</string>
     <string name="settings_arcticons_install_title">Install Arcticons?</string>
-    <string name="settings_arcticons_install_message">Fokus Launcher uses the Arcticons icon pack for drawer and home app icons. Install Arcticons from F-Droid or the Play Store, then enable this option again.</string>
+    <string name="settings_arcticons_install_message">Mindful Launcher uses the Arcticons icon pack for drawer and home app icons. Install Arcticons from F-Droid or the Play Store, then enable this option again.</string>
     <string name="settings_arcticons_install_fdroid">Open F-Droid</string>
     <string name="settings_arcticons_install_play">Open Play Store</string>
     <string name="cd_app_icon">App icon</string>
@@ -506,7 +506,7 @@
     </plurals>
 
     <!-- Onboarding -->
-    <string name="onboarding_welcome_title">Fokus Launcher</string>
+    <string name="onboarding_welcome_title">Mindful Launcher</string>
     <string name="onboarding_welcome_subtitle">A minimal home screen</string>
     <string name="onboarding_get_started">Get started</string>
     <string name="onboarding_background_title">Choose your background</string>
@@ -518,7 +518,7 @@
     <string name="onboarding_location_allow">Allow</string>
     <string name="onboarding_location_skip">Skip</string>
     <string name="onboarding_set_default_title">Set as default</string>
-    <string name="onboarding_set_default_subtitle">Set Fokus as your default to use it every time you go home</string>
+    <string name="onboarding_set_default_subtitle">Set Mindful Launcher as your default to use it every time you go home</string>
     <string name="onboarding_set_default_button">Set as default</string>
     <string name="onboarding_customize_title">Customize home screen</string>
     <string name="onboarding_customize_subtitle">Pick the apps that appear on your home screen</string>
@@ -561,8 +561,13 @@
     <string name="settings_section_drawer_shortcuts">App drawer shortcuts</string>
     <string name="settings_no_drawer_shortcuts">No added shortcuts. Use the + button beside an app action in the drawer long-press menu.</string>
     <string name="cd_remove_drawer_shortcut">Remove shortcut from app drawer</string>
-    <string name="discord_invitation_title">Help shape Fokus</string>
+    <string name="discord_invitation_title">Help shape Mindful Launcher</string>
     <string name="discord_invitation_body">Join our Discord community to share ideas, get help, and see what’s coming next.</string>
     <string name="discord_invitation_join">Join Discord</string>
     <string name="discord_invitation_decline">No thanks</string>
+
+    <!-- RSS Feed -->
+    <string name="rss_feed_shortcut_label">RSS Feed</string>
+    <string name="rss_feed_settings_title">RSS Feed</string>
+    <string name="rss_feed_settings_subtitle">Subscribe to blogs and news feeds, open from gestures</string>
 </resources>

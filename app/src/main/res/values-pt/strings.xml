@@ -134,7 +134,7 @@
     <string name="settings_accessibility_subtitle">Gerir recursos que exigem acesso de permissões de acessibilidade</string>
     <string name="settings_accessibility_page_title">Controlo do Dispositivo</string>
     <string name="settings_accessibility_permission">Permissão de acessibilidade</string>
-    <string name="settings_accessibility_permission_enabled">Concedida para Fokus Launcher</string>
+    <string name="settings_accessibility_permission_enabled">Concedida para Mindful Launcher</string>
     <string name="settings_accessibility_permission_disabled">Necessária para bloquear com toque duplo e retornar para casa após bloqueio longo</string>
     <string name="settings_home_widgets">Configurar widgets</string>
     <string name="settings_home_widgets_subtitle">Escolha quais widgets mostrar e quais app abrir quando você os tocar</string>
@@ -160,10 +160,10 @@
     <string name="settings_return_home_after_long_lock">Retornar para o ecrã inicial após bloqueio prolongado</string>
     <string name="settings_return_home_after_long_lock_subtitle">Após desbloquear, mostre o launcher se o dispositivo permaneceu bloqueado por tempo suficiente</string>
     <string name="settings_long_lock_duration">Duração de bloqueio prolongado</string>
-    <string name="settings_long_lock_duration_subtitle">Quanto tempo o dispositivo deve ficar bloqueado antes que Fokus volte para o seu ecrã inicial ao desbloquear.</string>
-    <string name="accessibility_lock_service_description">Apoia o bloqueio opcional com dois toques no ecrã inicial do Fokus e o retorno a este launcher após um bloqueio prolongado quando esta função é ativada na app. Não lê o conteúdo do ecrã de outras apps nem coleta os seus dados.</string>
+    <string name="settings_long_lock_duration_subtitle">Quanto tempo o dispositivo deve ficar bloqueado antes que Mindful Launcher volte para o seu ecrã inicial ao desbloquear.</string>
+    <string name="accessibility_lock_service_description">Apoia o bloqueio opcional com dois toques no ecrã inicial do Mindful Launcher e o retorno a este launcher após um bloqueio prolongado quando esta função é ativada na app. Não lê o conteúdo do ecrã de outras apps nem coleta os seus dados.</string>
     <string name="accessibility_prominent_disclosure_title">Serviço de acessibilidade</string>
-    <string name="accessibility_prominent_disclosure_body">Fokus usa AccessibilityService apenas para bloqueio opcional com dois toques no ecrã inicial e para retornar o ecrã inicial após um bloqueio prolongado quando essa função é ativada na app. Não lê o conteúdo do ecrã de outras apps. O processamento ocorre no seu dispositivo; não vendemos, enviamos nem usamos esses dados para fins publicitários ou analíticos. Pode ativar ou desativar o serviço nas configurações do Android.</string>
+    <string name="accessibility_prominent_disclosure_body">Mindful Launcher usa AccessibilityService apenas para bloqueio opcional com dois toques no ecrã inicial e para retornar o ecrã inicial após um bloqueio prolongado quando essa função é ativada na app. Não lê o conteúdo do ecrã de outras apps. O processamento ocorre no seu dispositivo; não vendemos, enviamos nem usamos esses dados para fins publicitários ou analíticos. Pode ativar ou desativar o serviço nas configurações do Android.</string>
     <string name="accessibility_prominent_disclosure_checkbox">Li o texto acima e concordo.</string>
     <string name="accessibility_prominent_disclosure_continue">Continuar</string>
     <string name="accessibility_prominent_disclosure_not_now">Agora não</string>
@@ -212,7 +212,7 @@
     <string name="settings_export_logs_title">Exportar registos da app</string>
     <string name="settings_export_logs_subtitle">Partilhe um ficheiro de diagnóstico para relatórios de bugs</string>
     <string name="settings_export_logs_share_chooser">Partilhar o registo de diagnóstico</string>
-    <string name="settings_export_logs_share_subject">Registo de diagnóstico do Fokus Launcher</string>
+    <string name="settings_export_logs_share_subject">Registo de diagnóstico do Mindful Launcher</string>
     <string name="toast_export_logs_failed">Não foi possível preparar a exportação do registo</string>
     <string name="settings_reset_all_data">Reiniciar todos os dados</string>
     <string name="settings_reset_confirm_title">Reiniciar todos os dados?</string>
@@ -262,7 +262,7 @@
     <string name="onboarding_location_subtitle">Usamos a sua localização para mostrar a previsão do tempo atual no seu ecrã inicial. Se pular esta etapa, o widget do tempo ficará oculto.</string>
     <string name="onboarding_location_skip">Pular</string>
     <string name="onboarding_set_default_title">Definir como padrão</string>
-    <string name="onboarding_set_default_subtitle">Defina Fokus como o seu launcher padrão para usá-lo toda vez que ir para o ecrã inicial</string>
+    <string name="onboarding_set_default_subtitle">Defina Mindful Launcher como o seu launcher padrão para usá-lo toda vez que ir para o ecrã inicial</string>
     <string name="onboarding_set_default_button">Definir como padrão</string>
     <string name="onboarding_customize_title">Personalizar o ecrã inicial</string>
     <string name="onboarding_customize_subtitle">Escolha as apps que aparecem no seu ecrã inicial</string>

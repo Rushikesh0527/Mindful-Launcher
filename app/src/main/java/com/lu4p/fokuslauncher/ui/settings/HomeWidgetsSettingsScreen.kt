@@ -70,11 +70,13 @@ import com.lu4p.fokuslauncher.usage.UsageStatsHelper
 @Composable
 fun HomeWidgetsSettingsScreen(
         viewModel: SettingsViewModel = hiltViewModel(),
+        globalSearchViewModel: GlobalSearchSettingsViewModel = hiltViewModel(),
         onNavigateBack: () -> Unit = {},
         onOpenPomodoroSettings: () -> Unit = {},
         backgroundScrim: Color = FokusBackdrop.ScrimColorWithoutBlur
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val globalSearchState by globalSearchViewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val resources = LocalResources.current
     val noteFolder by viewModel.homeNoteFolderFlow.collectAsStateWithLifecycle(initialValue = "")
@@ -437,6 +439,16 @@ fun HomeWidgetsSettingsScreen(
                         onClick = { showAddOtherWidget = true },
                 )
             }
+            if (globalSearchState.showAtAGlance) {
+                item {
+                    SettingsToggleRow(
+                            label = "At a Glance",
+                            subtitle = "Show quick day & status summary under the date",
+                            checked = globalSearchState.showAtAGlance,
+                            onCheckedChange = globalSearchViewModel::setShowAtAGlance,
+                    )
+                }
+            }
             item { SettingsDivider() }
             item {
                 WeatherAppSettingRow(
@@ -535,6 +547,15 @@ fun HomeWidgetsSettingsScreen(
                                     },
                             )
                         }
+                        SettingsRow(
+                                label = "At a Glance",
+                                subtitle = "Quick day, weather & status summary under the date",
+                                horizontalPadding = 0.dp,
+                                onClick = {
+                                    globalSearchViewModel.setShowAtAGlance(true)
+                                    showAddOtherWidget = false
+                                },
+                        )
                     }
                 },
                 confirmButton = {},

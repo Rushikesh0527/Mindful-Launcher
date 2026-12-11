@@ -65,28 +65,9 @@ fun DrawerBehaviorSettingsScreen(
                 )
             }
             item {
-                SettingsToggleRow(
-                        label = stringResource(R.string.settings_drawer_sidebar_categories),
-                        subtitle =
-                                stringResource(
-                                        R.string.settings_drawer_sidebar_categories_subtitle
-                                ),
-                        checked = uiState.drawerSidebarCategories,
-                        onCheckedChange = viewModel::setDrawerSidebarCategories,
-                )
-            }
-            if (uiState.drawerSidebarCategories) {
-                item {
-                    DrawerCategoryRailSideRow(
-                            railOnLeft = uiState.drawerCategorySidebarOnLeft,
-                            onRailOnLeftChanged = viewModel::setDrawerCategorySidebarOnLeft,
-                    )
-                }
-            }
-            item {
                 DrawerAppSortRow(
                         currentMode = uiState.drawerAppSortMode,
-                        showCustomSortOption = uiState.drawerSidebarCategories,
+                        showCustomSortOption = false,
                         onModeChanged = viewModel::setDrawerAppSortMode,
                 )
             }

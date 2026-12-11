@@ -75,6 +75,13 @@ class ShortcutTargetTest {
     }
 
     @Test
+    fun `encode and decode rss feed internal token`() {
+        val target = ShortcutTarget.RssFeed
+        assertEquals("internal:rss_feed", ShortcutTarget.encode(target))
+        assertEquals(target, ShortcutTarget.decode("internal:rss_feed"))
+    }
+
+    @Test
     fun `decode unknown internal token returns null`() {
         assertNull(ShortcutTarget.decode("internal:unknown"))
     }

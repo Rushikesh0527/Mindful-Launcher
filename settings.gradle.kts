@@ -38,6 +38,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Fokus Launcher"
+rootProject.name = "Mindful Launcher"
 include(":app")
  

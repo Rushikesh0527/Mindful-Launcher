@@ -26,7 +26,7 @@
     <string name="add_widget">Widget hozzáadása</string>
     <string name="drawer_section_work_profile">Munkahelyi profil</string>
     <string name="inferred_category_productivity">Produktivitás</string>
-    <string name="settings_accessibility_permission_enabled">Megadva a Fokus Launcher számára</string>
+    <string name="settings_accessibility_permission_enabled">Megadva a Mindful Launcher számára</string>
     <string name="action_change">Változtatás</string>
     <string name="inferred_category_media">Média</string>
     <string name="drawer_reorder">Újrarendezés</string>
@@ -166,13 +166,13 @@
     <string name="settings_return_home_after_long_lock">Visszalépés a kezdőképernyőre hosszú zár után</string>
     <string name="settings_return_home_after_long_lock_subtitle">Feloldás után megjeleníti az indítót, ha a készülék egy bizonyos ideig le volt zárva</string>
     <string name="settings_long_lock_duration">Hosszú zár tartama</string>
-    <string name="settings_long_lock_duration_subtitle">Mennyi ideig kell a készüléknek zárva maradnia hogy a Fokus visszatérjen a kezdőképernyőre feloldáskor.</string>
-    <string name="accessibility_lock_service_label">Fokus eszközkezelő</string>
+    <string name="settings_long_lock_duration_subtitle">Mennyi ideig kell a készüléknek zárva maradnia hogy a Mindful Launcher visszatérjen a kezdőképernyőre feloldáskor.</string>
+    <string name="accessibility_lock_service_label">Mindful Launcher eszközkezelő</string>
     <string name="settings_swipe_left">Balra csúsztatás</string>
     <string name="settings_swipe_right">Jobbra csúsztatás</string>
-    <string name="accessibility_lock_service_description">Támogatja a Fokus kezdőképernyőn az opcionális dupla koppintásos zárolást, valamint hogy hosszú zárolás után visszatérjen ehhez az indítóhoz, ha ezt az alkalmazásban engedélyezi. Nem olvassa ki más alkalmazások képernyőjének tartalmát, és nem gyűjt adatokat róluk.</string>
+    <string name="accessibility_lock_service_description">Támogatja a Mindful Launcher kezdőképernyőn az opcionális dupla koppintásos zárolást, valamint hogy hosszú zárolás után visszatérjen ehhez az indítóhoz, ha ezt az alkalmazásban engedélyezi. Nem olvassa ki más alkalmazások képernyőjének tartalmát, és nem gyűjt adatokat róluk.</string>
     <string name="accessibility_prominent_disclosure_title">Különálló AccessibilityService tájékoztatás (Play Adatkezelési Tájékoztató); ne keverje össze más adatvédelmi szövegekkel</string>
-    <string name="accessibility_prominent_disclosure_body">A Fokus az AccessibilityService szolgáltatást kizárólag az opcionális dupla koppintásos zároláshoz és a hosszú zár utáni kezdőképernyőre való visszatéréshez használja (ha ezt bekapcsolja). Nem olvassa más alkalmazások képernyőjét. Az adatok feldolgozása a készüléken marad; nem adjuk el, töltjük fel, vagy használjuk fel sem hirdetési sem elemzési célokra. A szolgáltatást az Android beállításaiban be- és kikapcsolhatja.</string>
+    <string name="accessibility_prominent_disclosure_body">A Mindful Launcher az AccessibilityService szolgáltatást kizárólag az opcionális dupla koppintásos zároláshoz és a hosszú zár utáni kezdőképernyőre való visszatéréshez használja (ha ezt bekapcsolja). Nem olvassa más alkalmazások képernyőjét. Az adatok feldolgozása a készüléken marad; nem adjuk el, töltjük fel, vagy használjuk fel sem hirdetési sem elemzési célokra. A szolgáltatást az Android beállításaiban be- és kikapcsolhatja.</string>
     <string name="accessibility_prominent_disclosure_checkbox">A fenntieket elolvastam és elfogadom.</string>
     <string name="accessibility_prominent_disclosure_continue">Tovább</string>
     <string name="accessibility_prominent_disclosure_not_now">Most nem</string>
@@ -240,7 +240,7 @@
     <string name="onboarding_location_skip">Kihagyás</string>
     <string name="settings_dot_search_add_search_target_help">Írjon `.x query`-t egy lekérdezés indításához egy keresőalkalmazás számára.</string>
     <string name="onboarding_tips_title">Tippek</string>
-    <string name="settings_export_logs_share_subject">Fokus Launcher diagnosztikai naplója</string>
+    <string name="settings_export_logs_share_subject">Mindful Launcher diagnosztikai naplója</string>
     <string name="widget_initial_height">%1$ddp</string>
     <string name="settings_dot_search_alias_taken">Ez a karakter már foglalt.</string>
     <string name="settings_font_import_failed_io">Nem sikerült elmenteni a betűtípus fájlt</string>
@@ -292,7 +292,7 @@
     <string name="visual_style_neon_amber">Korall</string>
     <string name="onboarding_location_allow">Engedélyezés</string>
     <string name="settings_export_logs_subtitle">Diagnosztikai fájl küldése hibajelentésekhez</string>
-    <string name="onboarding_welcome_title">Fokus Launcher</string>
+    <string name="onboarding_welcome_title">Mindful Launcher</string>
     <string name="cd_open_subpage">Új képernyő megnyitása</string>
     <string name="settings_app_picker_title">Alkalmazás kiválasztása</string>
     <string name="settings_weather_location_enable_button">Engedélyezés</string>
@@ -323,7 +323,7 @@
     <string name="settings_weblate_title">Segítsen a fordításokban</string>
     <string name="settings_connect_section">Kapcsolat</string>
     <string name="settings_dot_search_pick_default_app">Válasszon `. query`alkalmazást</string>
-    <string name="onboarding_set_default_subtitle">Állítsa be a Fokus-t alapértelmezettként hogy minden kezdőképernyőre történő visszatérésnél elinduljon</string>
+    <string name="onboarding_set_default_subtitle">Állítsa be a Mindful Launcher-t alapértelmezettként hogy minden kezdőképernyőre történő visszatérésnél elinduljon</string>
     <string name="visual_style_rose">Rózsa</string>
     <string name="visual_style_sky">Égkék</string>
     <string name="settings_matrix_title">Csatlakozzon a beszélgetéshez</string>
@@ -346,7 +346,7 @@
     <string name="settings_show_home_screen_time_subtitle_grant_access">Használati hozzáférés szükséges — kapcsolja be hogy engedélyezze a rendszerbeállításokban</string>
     <string name="visual_style_gold">Arany</string>
     <string name="media_like">Tetszik</string>
-    <string name="media_notification_listener_label">Fokus lejátszó</string>
+    <string name="media_notification_listener_label">Mindful Launcher lejátszó</string>
     <string name="media_save">Mentés a könyvtárba</string>
     <string name="settings_section_archived_apps">Archivált alkalmazások</string>
     <string name="media_buffering">Pufferelés</string>
@@ -366,7 +366,7 @@
     <string name="configuration_import_confirm">Felülírja a jelenlegi beállításokat ezzel a biztonsági mentéssel? A meglévő Android widgetek és engedélyek megmaradnak. Az alkalmazásoknak és a parancsikonoknak továbbra is elérhetőnek kell lenniük ezen az eszközön.</string>
     <string name="configuration_export_success">Beállítások exportálva</string>
     <string name="configuration_import_success">Beállítások visszaállítva</string>
-    <string name="configuration_backup_failed">Mentés vagy visszaállítás sikertelen. Kérjük válasszon egy érvényes Fokus mentést, és ellenőrize a fájlhozzáférést.</string>
+    <string name="configuration_backup_failed">Mentés vagy visszaállítás sikertelen. Kérjük válasszon egy érvényes Mindful Launcher mentést, és ellenőrize a fájlhozzáférést.</string>
     <string name="settings_look_and_feel_title">Kinézet</string>
     <string name="settings_look_and_feel_subtitle">Nyelvek, betűtípusok, színek, fény, háttérkép és értesítésjelző</string>
     <string name="settings_look_section_display">Kijelző</string>

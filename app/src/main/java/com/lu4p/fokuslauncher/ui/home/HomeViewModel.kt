@@ -817,13 +817,9 @@ class HomeViewModel @Inject constructor(
 
     fun saveEditedRightShortcuts() {
         val toSave = _editRightShortcuts.value
+        isEditingRightShortcuts = false
         viewModelScope.launch {
-            try {
-                preferencesManager.setRightSideShortcuts(toSave)
-            } finally {
-                // Keep the session until persist finishes so a quick re-entry cannot reload stale prefs.
-                isEditingRightShortcuts = false
-            }
+            preferencesManager.setRightSideShortcuts(toSave)
         }
     }
 
@@ -1651,6 +1647,8 @@ class HomeViewModel @Inject constructor(
                 true
             }
             is ShortcutTarget.WidgetPage -> false
+            is ShortcutTarget.GlobalSearch -> false
+            is ShortcutTarget.RssFeed -> false
             is ShortcutTarget.UnlockPrivateSpace -> privateSpaceManager.requestUnlock()
             is ShortcutTarget.DeepLink -> {
                 launchDeepLink(target.intentUri)
@@ -1925,6 +1923,8 @@ class HomeViewModel @Inject constructor(
                 is ShortcutTarget.DeepLink,
                 is ShortcutTarget.PhoneDial,
                 is ShortcutTarget.WidgetPage,
+                is ShortcutTarget.GlobalSearch,
+                is ShortcutTarget.RssFeed,
                 is ShortcutTarget.UnlockPrivateSpace -> null
             }
 

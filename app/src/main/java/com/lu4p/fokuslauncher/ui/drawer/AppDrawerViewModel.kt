@@ -1052,19 +1052,7 @@ constructor(
                 }
     }
 
-    private fun tryLaunchImmediateDotShortcut(query: String): Boolean {
-        val trimmed = query.trimStart()
-        if (trimmed.length != 2) return false
-        val parsed = DotSearchSyntax.parse(trimmed) as? DotSearchParsed.Alias ?: return false
-        val pref = drawerDotSearchAliases[parsed.aliasChar] ?: return false
-        if (pref.mode != DotSearchTargetMode.SHORTCUT) return false
-        return if (launchDotSearchWithPreference(pref, parsed.searchText)) {
-            resetSearchState()
-            true
-        } else {
-            false
-        }
-    }
+    private fun tryLaunchImmediateDotShortcut(query: String): Boolean = false
 
     /**
      * Launches the first visible search hit in drawer list order (profile sections, then private
@@ -1078,22 +1066,6 @@ constructor(
         if (raw.startsWith(" ")) return false
         val trimmed = raw.trimStart()
         if (trimmed.isBlank()) return false
-
-        when (val parsed = DotSearchSyntax.parse(trimmed)) {
-            is DotSearchParsed.Default ->
-                    if (launchDotSearchWithPreference(drawerDotSearchDefault, parsed.searchText)) {
-                        resetSearchState()
-                        return true
-                    } else return false
-            is DotSearchParsed.Alias -> {
-                val pref = drawerDotSearchAliases[parsed.aliasChar] ?: return false
-                return if (launchDotSearchWithPreference(pref, parsed.searchText)) {
-                    resetSearchState()
-                    true
-                } else false
-            }
-            null -> {}
-        }
 
         val firstMain = state.filteredProfileSections.flatMap { it.apps }.firstOrNull()
         if (firstMain != null) {
@@ -1902,15 +1874,9 @@ constructor(
             useSidebarCategoryDrawer: Boolean,
     ): FilteredDrawerContent {
         val trimmed = rawSearchQuery.trimStart()
-        val filterQuery =
-                if (DotSearchSyntax.isPossibleDotSearchPrefix(trimmed)) "" else trimmed
-        val searchActive = filterQuery.isNotBlank()
-        // Issue #150: sidebar layout has no "All apps" — search all apps (incl. hidden) there only.
-        val globalSearch = searchActive && useSidebarCategoryDrawer
-        val appsForFilter = if (globalSearch) latestSearchableApps else allApps
-        val effectiveCategory =
-                if (globalSearch) ReservedCategoryNames.ALL_APPS else category
-        val sections = buildProfileSectionsSuspend(appsForFilter)
+        val filterQuery = trimmed
+        val effectiveCategory = ReservedCategoryNames.ALL_APPS
+        val sections = buildProfileSectionsSuspend(allApps)
         return withContext(drawerComputationDispatcher) {
             FilteredDrawerContent(
                     filteredProfileSections =

@@ -161,7 +161,7 @@
     <string name="settings_return_home_after_long_lock">Revenir à l\'écran d\'accueil après un long verrouillage</string>
     <string name="settings_return_home_after_long_lock_subtitle">Après le déverrouillage, afficher l\'écran d\'accueil si le périphérique est resté longtemps verrouillé</string>
     <string name="settings_long_lock_duration">Durée du verrouillage long</string>
-    <string name="settings_long_lock_duration_subtitle">Durée durant laquelle le périphérique doit rester verrouillé, suite à laquelle Fokus revient à l\'écran d\'accueil après le déverrouillage.</string>
+    <string name="settings_long_lock_duration_subtitle">Durée durant laquelle le périphérique doit rester verrouillé, suite à laquelle Mindful Launcher revient à l\'écran d\'accueil après le déverrouillage.</string>
     <string name="settings_matrix_title">Rejoindre la discussion</string>
     <string name="settings_weblate_subtitle">Contribuer à la traduction sur Weblate</string>
     <string name="settings_github_title">Mettre une étoile sur GitHub</string>
@@ -183,7 +183,7 @@
     <string name="settings_drawer_rail_position_left">Gauche</string>
     <string name="settings_drawer_rail_position_right">Droite</string>
     <string name="accessibility_prominent_disclosure_title">Service d\'accessibilité</string>
-    <string name="accessibility_prominent_disclosure_body">Fokus utilise le service d\'accessibilité uniquement pour les fonctionnalités de verrouillage par double appui, et de retour à l\'écran d\'accueil après un verrouillage long (si vous les avez activées). L\'application ne lit pas les écrans des autres applications. Les données demeurent sur votre périphérique ; nous ne les vendons pas, ne les uploadons pas, ni ne les utilisons à des fins publicitaires ou d\'analyse. Vous pouvez activer ou désactiver le service dans les paramètres d\'Android.</string>
+    <string name="accessibility_prominent_disclosure_body">Mindful Launcher utilise le service d\'accessibilité uniquement pour les fonctionnalités de verrouillage par double appui, et de retour à l\'écran d\'accueil après un verrouillage long (si vous les avez activées). L\'application ne lit pas les écrans des autres applications. Les données demeurent sur votre périphérique ; nous ne les vendons pas, ne les uploadons pas, ni ne les utilisons à des fins publicitaires ou d\'analyse. Vous pouvez activer ou désactiver le service dans les paramètres d\'Android.</string>
     <string name="accessibility_prominent_disclosure_checkbox">J\'ai lu les conditions et les accepte.</string>
     <string name="accessibility_prominent_disclosure_continue">Poursuivre</string>
     <string name="accessibility_prominent_disclosure_not_now">Pas maintenant</string>
@@ -218,7 +218,7 @@
     <string name="settings_dot_search_url_template">Modèle d\'URL</string>
     <string name="icon_cat_household">Domicile</string>
     <string name="icon_cat_privacy">Vie privée</string>
-    <string name="settings_accessibility_permission_enabled">Accordé à Fokus Launcher</string>
+    <string name="settings_accessibility_permission_enabled">Accordé à Mindful Launcher</string>
     <plurals name="settings_long_lock_duration_minutes">
         <item quantity="one">%d minute</item>
         <item quantity="many">%d minutes</item>
@@ -229,7 +229,7 @@
         <item quantity="many">%d catégories</item>
         <item quantity="other">%d catégories</item>
     </plurals>
-    <string name="onboarding_welcome_title">Fokus Launcher</string>
+    <string name="onboarding_welcome_title">Mindful Launcher</string>
     <string name="onboarding_welcome_subtitle">Lanceur minimaliste</string>
     <string name="onboarding_get_started">Démarrez</string>
     <string name="onboarding_background_title">Choisissez votre fond d\'écran</string>
@@ -241,7 +241,7 @@
     <string name="onboarding_location_allow">Autoriser</string>
     <string name="onboarding_location_skip">Passer</string>
     <string name="onboarding_set_default_title">Définir par défaut</string>
-    <string name="onboarding_set_default_subtitle">Paramétrer Fokus comme lanceur par défaut pour l\'utiliser dès que vous revenez à l\'accueil</string>
+    <string name="onboarding_set_default_subtitle">Paramétrer Mindful Launcher comme lanceur par défaut pour l\'utiliser dès que vous revenez à l\'accueil</string>
     <string name="onboarding_set_default_button">Définir par défaut</string>
     <string name="onboarding_customize_title">Personnaliser l\'écran d\'accueil</string>
     <string name="onboarding_customize_subtitle">Sélectionnez les applications à afficher sur l\'écran d\'accueil</string>
@@ -276,7 +276,7 @@
     <string name="settings_export_logs_title">Exporter les logs</string>
     <string name="settings_export_logs_subtitle">Partager un fichier de diagnostic pour signaler un bug</string>
     <string name="settings_export_logs_share_chooser">Partager les logs de diagnostic</string>
-    <string name="settings_export_logs_share_subject">Logs de diagnostic de Fokus Launcher</string>
+    <string name="settings_export_logs_share_subject">Logs de diagnostic de Mindful Launcher</string>
     <string name="toast_export_logs_failed">Impossible de générer les logs d\'export</string>
     <string name="settings_reset_all_data">Réinitialiser toutes les données</string>
     <string name="settings_reset_confirm_title">Réinitialiser toutes les données ?</string>
@@ -314,8 +314,8 @@
     <string name="settings_photo_drawer_overlay_label">Intensité de l\'assombrissement du tiroir d\'applications</string>
     <string name="settings_photo_drawer_overlay_subtitle">Augmente l’assombrissement de l’arrière-plan du tiroir d’applications.</string>
     <string name="settings_home_date_format_system">Automatique (local)</string>
-    <string name="accessibility_lock_service_label">Contrôle du périphérique par Fokus</string>
-    <string name="accessibility_lock_service_description">En option, prend en charge le verrouillage par double appui sur l\'écran d\'accueil de Fokus, et le retour au lanceur après un long verrouillage lorsque vous l\'activez dans l\'application. Ne lit pas le contenu de l\'écran à partir d\'autres applications et ne collecte pas leurs données.</string>
+    <string name="accessibility_lock_service_label">Contrôle du périphérique par Mindful Launcher</string>
+    <string name="accessibility_lock_service_description">En option, prend en charge le verrouillage par double appui sur l\'écran d\'accueil de Mindful Launcher, et le retour au lanceur après un long verrouillage lorsque vous l\'activez dans l\'application. Ne lit pas le contenu de l\'écran à partir d\'autres applications et ne collecte pas leurs données.</string>
     <string name="settings_profile_names_subtitle">Renommer les sections de profils personnels, professionnels et autres dans le tiroir d\'applications et l\'écran d\'accueil</string>
     <string name="settings_dot_search_no_web_search_apps">Aucune application installée ne permet de rechercher sur le web, ni ne permet d\'effectuer une recherche interne.</string>
     <string name="settings_profile_names_field_label">Nom à afficher</string>
@@ -356,7 +356,7 @@
     <string name="settings_show_home_media_subtitle_grant_access">Nécessite l\'autorisation d\'accès aux notifications. Veuillez l\'accorder dans les paramètres système</string>
     <string name="settings_show_home_screen_time">Afficher le temps d\'écran</string>
     <string name="settings_show_home_screen_time_subtitle">Durée durant laquelle l\'écran est resté allumé, les dernièrs 24 heures</string>
-    <string name="media_notification_listener_label">Fokus joue actuellement</string>
+    <string name="media_notification_listener_label">Mindful Launcher joue actuellement</string>
     <string name="media_previous_track">Description du contenu du widget Média</string>
     <string name="media_play">Lecture</string>
     <string name="media_buffering">Tampon</string>
@@ -458,7 +458,7 @@
     <string name="settings_arcticons_drawer_icons_subtitle_missing">Arcticons exigés — Activez les pour les installer</string>
     <string name="settings_arcticons_install_fdroid">Ouvrir F-Droid</string>
     <string name="settings_countdown_event">Décompte</string>
-    <string name="settings_arcticons_install_message">Fokus Launcher utilise le pack d\'icônes Arcticons pour des icônes simplifiées dans le tiroir. Installez Arcticons de F-Droid ou le Play Store, puis activez cette paramètre à nouveau.</string>
+    <string name="settings_arcticons_install_message">Mindful Launcher utilise le pack d\'icônes Arcticons pour des icônes simplifiées dans le tiroir. Installez Arcticons de F-Droid ou le Play Store, puis activez cette paramètre à nouveau.</string>
     <string name="settings_arcticons_install_play">Ouvrir Play Store</string>
     <string name="settings_paypal_title">Acheter moi une pause</string>
     <string name="settings_countdown_clear">Réinitialiser le décompte</string>

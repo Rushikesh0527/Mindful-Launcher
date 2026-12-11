@@ -125,7 +125,7 @@
     <string name="settings_accessibility_subtitle">Funktionen verwalten, die Zugriff auf Bedienungshilfen benötigen</string>
     <string name="settings_accessibility_page_title">Gerätesteuerung</string>
     <string name="settings_accessibility_permission">Bedienungshilfen-Berechtigung</string>
-    <string name="settings_accessibility_permission_enabled">Für Fokus Launcher gewährt</string>
+    <string name="settings_accessibility_permission_enabled">Für Mindful Launcher gewährt</string>
     <string name="settings_accessibility_permission_disabled">Erforderlich für Doppeltipp zum Sperren und Rückkehr nach langer Sperre</string>
     <string name="settings_home_widgets">Widgets konfigurieren</string>
     <string name="settings_home_widgets_subtitle">Wähle, welche Widgets angezeigt werden und welche Apps sich beim Antippen öffnen</string>
@@ -140,8 +140,8 @@
     <string name="settings_return_home_after_long_lock">Nach langer Sperre zum Startbildschirm zurückkehren</string>
     <string name="settings_return_home_after_long_lock_subtitle">Zeigt nach dem Entsperren den Launcher an, wenn das Gerät lange genug gesperrt war</string>
     <string name="settings_long_lock_duration">Dauer der langen Sperre</string>
-    <string name="settings_long_lock_duration_subtitle">Wie lange das Gerät gesperrt sein muss, bevor Fokus nach dem Entsperren zum Startbildschirm zurückkehrt.</string>
-    <string name="accessibility_lock_service_description">Erlaubt Fokus Launcher, den Bildschirm zu sperren und nach langen Sperren zum Launcher zurückzukehren.</string>
+    <string name="settings_long_lock_duration_subtitle">Wie lange das Gerät gesperrt sein muss, bevor Mindful Launcher nach dem Entsperren zum Startbildschirm zurückkehrt.</string>
+    <string name="accessibility_lock_service_description">Erlaubt Mindful Launcher, den Bildschirm zu sperren und nach langen Sperren zum Launcher zurückzukehren.</string>
     <string name="double_tap_lock_failed">Gerät konnte nicht gesperrt werden</string>
     <string name="settings_edit_home_screen">Startbildschirm bearbeiten</string>
     <string name="settings_edit_shortcuts">Schnellzugriffe bearbeiten</string>
@@ -168,7 +168,7 @@
     <string name="settings_export_logs_title">App-Logs exportieren</string>
     <string name="settings_export_logs_subtitle">Diagnosedatei für Fehlerberichte teilen</string>
     <string name="settings_export_logs_share_chooser">Diagnoseprotokoll teilen</string>
-    <string name="settings_export_logs_share_subject">Fokus Launcher Diagnoseprotokoll</string>
+    <string name="settings_export_logs_share_subject">Mindful Launcher Diagnoseprotokoll</string>
     <string name="toast_export_logs_failed">Logexport konnte nicht vorbereitet werden</string>
     <string name="settings_reset_all_data">Alle Daten zurücksetzen</string>
     <string name="settings_reset_confirm_title">Alle Daten zurücksetzen?</string>
@@ -188,7 +188,7 @@
         <item quantity="other">%d Kategorien</item>
     </plurals>
     <!-- Onboarding -->
-    <string name="onboarding_welcome_title">Fokus Launcher</string>
+    <string name="onboarding_welcome_title">Mindful Launcher</string>
     <string name="onboarding_welcome_subtitle">Ein minimalistischer Startbildschirm</string>
     <string name="onboarding_get_started">Loslegen</string>
     <string name="onboarding_background_title">Wähle deinen Hintergrund</string>
@@ -200,7 +200,7 @@
     <string name="onboarding_location_allow">Erlauben</string>
     <string name="onboarding_location_skip">Überspringen</string>
     <string name="onboarding_set_default_title">Als Standard festlegen</string>
-    <string name="onboarding_set_default_subtitle">Lege Fokus als Standard fest, damit es jedes Mal verwendet wird, wenn du zum Startbildschirm gehst</string>
+    <string name="onboarding_set_default_subtitle">Lege Mindful Launcher als Standard fest, damit es jedes Mal verwendet wird, wenn du zum Startbildschirm gehst</string>
     <string name="onboarding_set_default_button">Als Standard festlegen</string>
     <string name="onboarding_customize_title">Startbildschirm anpassen</string>
     <string name="onboarding_customize_subtitle">Wähle die Apps aus, die auf deinem Startbildschirm erscheinen sollen</string>
@@ -322,7 +322,7 @@
     <string name="settings_world_clock_city_zone">Zeitzone</string>
     <string name="resize_widget">Widgetgröße anpassen</string>
     <string name="edit_home_section_all_apps" translatable="false">\@string/drawer_filter_all_apps</string>
-    <string name="app_name" translatable="false">Fokus Launcher</string>
+    <string name="app_name" translatable="false">Mindful Launcher</string>
     <string name="settings_notification_indicator_color_green">Grün</string>
     <string name="settings_notification_indicator_color_yellow">Gelb</string>
     <string name="settings_notification_indicator_color_white">Weiß</string>
@@ -353,7 +353,7 @@
     <string name="configuration_import_confirm">Aktuelle Launcher-Konfiguration durch diese Sicherungskopie ersetzen? Vorhandene Android-Widgets und Berechtigungen bleiben erhalten. Apps und Verknüpfungen müssen auch weiterhin auf diesem Gerät verfügbar sein.</string>
     <string name="configuration_export_success">Einstellungen wurden exportiert</string>
     <string name="configuration_import_success">Einstellungen wiederhergestellt</string>
-    <string name="configuration_backup_failed">Die Einstellungen konnten nicht gespeichert oder wiederhergestellt werden. Wählen Sie ein gültiges Fokus-Backup aus und überprüfen Sie ggf. die Zugriffsberechtigungen.</string>
+    <string name="configuration_backup_failed">Die Einstellungen konnten nicht gespeichert oder wiederhergestellt werden. Wählen Sie ein gültiges Mindful Launcher-Backup aus und überprüfen Sie ggf. die Zugriffsberechtigungen.</string>
     <string name="visual_style_gold">Gold</string>
     <string name="visual_style_neon_pink">Knalliges Pink</string>
     <string name="visual_style_lavender">Lavendel</string>

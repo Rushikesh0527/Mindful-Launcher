@@ -139,7 +139,7 @@
     <string name="onboarding_location_allow">Izinkan</string>
     <string name="onboarding_location_skip">Lewati</string>
     <string name="onboarding_set_default_title">Tetapkan sebagai default</string>
-    <string name="onboarding_set_default_subtitle">Tetapkan Fokus sebagai default agar digunakan setiap kali Anda kembali ke beranda</string>
+    <string name="onboarding_set_default_subtitle">Tetapkan Mindful Launcher sebagai default agar digunakan setiap kali Anda kembali ke beranda</string>
     <string name="action_remove_shortcut">Hapus pintasan</string>
     <string name="category_add_error_reserved_all_apps">\"Semua aplikasi\" adalah filter laci bawaan, bukan kategori kustom. Pilih nama lain.</string>
     <string name="category_add_error_reserved_uncategorized">\"Tanpa kategori\" adalah daftar bawaan untuk aplikasi tanpa kategori. Pilih nama lain.</string>
@@ -173,7 +173,7 @@
     <string name="settings_photo_outline_width_dp_value">Level %1$d</string>
     <string name="settings_photo_drawer_overlay_label">Kekuatan peredupan laci aplikasi</string>
     <string name="settings_photo_drawer_overlay_subtitle">Meningkatkan tingkat gelap peredupan layar penuh di belakang laci aplikasi.</string>
-    <string name="settings_accessibility_permission_enabled">Diberikan untuk Fokus Launcher</string>
+    <string name="settings_accessibility_permission_enabled">Diberikan untuk Mindful Launcher</string>
     <string name="settings_accessibility_permission_disabled">Diperlukan untuk ketuk ganda guna mengunci dan kembali ke beranda setelah terkunci lama</string>
     <string name="settings_home_widgets">Konfigurasikan widget</string>
     <string name="settings_home_widgets_subtitle">Pilih widget mana yang ditampilkan dan aplikasi mana yang dibuka saat Anda mengetuknya</string>
@@ -199,11 +199,11 @@
     <string name="settings_return_home_after_long_lock">Kembali ke beranda setelah terkunci lama</string>
     <string name="settings_return_home_after_long_lock_subtitle">Setelah dibuka kuncinya, tampilkan peluncur jika perangkat tetap terkunci cukup lama</string>
     <string name="settings_long_lock_duration">Durasi terkunci lama</string>
-    <string name="settings_long_lock_duration_subtitle">Berapa lama perangkat harus tetap terkunci sebelum Fokus kembali ke layar utama Anda saat dibuka kuncinya.</string>
-    <string name="accessibility_lock_service_label">Kontrol perangkat Fokus</string>
-    <string name="accessibility_lock_service_description">Mendukung penguncian opsional dengan ketuk ganda pada layar utama Fokus dan kembali ke peluncur ini setelah terkunci lama jika Anda mengaktifkannya di aplikasi. Tidak membaca konten layar dari aplikasi lain atau mengumpulkan datanya.</string>
+    <string name="settings_long_lock_duration_subtitle">Berapa lama perangkat harus tetap terkunci sebelum Mindful Launcher kembali ke layar utama Anda saat dibuka kuncinya.</string>
+    <string name="accessibility_lock_service_label">Kontrol perangkat Mindful Launcher</string>
+    <string name="accessibility_lock_service_description">Mendukung penguncian opsional dengan ketuk ganda pada layar utama Mindful Launcher dan kembali ke peluncur ini setelah terkunci lama jika Anda mengaktifkannya di aplikasi. Tidak membaca konten layar dari aplikasi lain atau mengumpulkan datanya.</string>
     <string name="accessibility_prominent_disclosure_title">Layanan aksesibilitas</string>
-    <string name="accessibility_prominent_disclosure_body">Fokus menggunakan AccessibilityService hanya untuk penguncian opsional dengan ketuk ganda dan kembali ke beranda setelah terkunci lama (jika Anda mengaktifkannya). Fokus tidak membaca layar aplikasi lain. Pemrosesan tetap berada di perangkat Anda; kami tidak menjualnya, mengunggahnya, atau menggunakannya untuk iklan maupun analitik. Anda dapat mengaktifkan atau menonaktifkan layanan ini di setelan Android.</string>
+    <string name="accessibility_prominent_disclosure_body">Mindful Launcher menggunakan AccessibilityService hanya untuk penguncian opsional dengan ketuk ganda dan kembali ke beranda setelah terkunci lama (jika Anda mengaktifkannya). Mindful Launcher tidak membaca layar aplikasi lain. Pemrosesan tetap berada di perangkat Anda; kami tidak menjualnya, mengunggahnya, atau menggunakannya untuk iklan maupun analitik. Anda dapat mengaktifkan atau menonaktifkan layanan ini di setelan Android.</string>
     <string name="accessibility_prominent_disclosure_checkbox">Saya telah membaca penjelasan di atas dan setuju.</string>
     <string name="accessibility_prominent_disclosure_continue">Lanjutkan</string>
     <string name="accessibility_prominent_disclosure_not_now">Nanti saja</string>
@@ -275,7 +275,7 @@
     <string name="settings_export_logs_title">Ekspor log aplikasi</string>
     <string name="settings_export_logs_subtitle">Bagikan file diagnostik untuk laporan bug</string>
     <string name="settings_export_logs_share_chooser">Bagikan log diagnostik</string>
-    <string name="settings_export_logs_share_subject">Log diagnostik Fokus Launcher</string>
+    <string name="settings_export_logs_share_subject">Log diagnostik Mindful Launcher</string>
     <string name="toast_export_logs_failed">Tidak dapat menyiapkan ekspor log</string>
     <string name="settings_reset_all_data">Atur ulang semua data</string>
     <string name="settings_reset_confirm_title">Atur ulang semua data?</string>
@@ -311,7 +311,7 @@
     <plurals name="settings_categories_count">
         <item quantity="other">%d kategori</item>
     </plurals>
-    <string name="onboarding_welcome_title">Fokus Launcher</string>
+    <string name="onboarding_welcome_title">Mindful Launcher</string>
     <string name="onboarding_set_default_button">Tetapkan sebagai default</string>
     <string name="onboarding_customize_title">Sesuaikan layar utama</string>
     <string name="onboarding_customize_subtitle">Pilih aplikasi yang muncul di layar utama Anda</string>
@@ -337,7 +337,7 @@
     <string name="settings_font_import_failed_io">Tidak dapat menyimpan file font</string>
     <string name="settings_font_import_ttf_subtitle">Gunakan file font TrueType atau OpenType dari perangkat Anda</string>
     <string name="media_like">Sukai</string>
-    <string name="media_notification_listener_label">Fokus sedang diputar</string>
+    <string name="media_notification_listener_label">Mindful Launcher sedang diputar</string>
     <string name="media_save">Simpan ke pustaka</string>
     <string name="settings_font_clear_custom">Hapus font yang diimpor</string>
     <string name="settings_section_archived_apps">Aplikasi yang diarsipkan</string>
@@ -453,7 +453,7 @@
     <string name="settings_arcticons_drawer_icons_subtitle">Tampilkan Arcticons di laci aplikasi dan pilih gaya ikon aplikasi layar utama di bawah</string>
     <string name="settings_arcticons_drawer_icons_subtitle_missing">Memerlukan Arcticons—aktifkan untuk menginstal</string>
     <string name="settings_arcticons_install_title">Instal Arcticons?</string>
-    <string name="settings_arcticons_install_message">Fokus Launcher menggunakan paket ikon Arcticons untuk ikon aplikasi di laci aplikasi dan layar utama. Instal Arcticons dari F-Droid atau Play Store, lalu aktifkan kembali opsi ini.</string>
+    <string name="settings_arcticons_install_message">Mindful Launcher menggunakan paket ikon Arcticons untuk ikon aplikasi di laci aplikasi dan layar utama. Instal Arcticons dari F-Droid atau Play Store, lalu aktifkan kembali opsi ini.</string>
     <string name="settings_arcticons_install_fdroid">Buka F-Droid</string>
     <string name="settings_arcticons_install_play">Buka Play Store</string>
     <string name="cd_app_icon">Ikon aplikasi</string>
@@ -468,7 +468,7 @@
     <string name="configuration_import_confirm">Ganti konfigurasi peluncur saat ini dengan cadangan ini? Widget Android dan izin yang ada akan dipertahankan. Aplikasi dan pintasan harus tetap tersedia di perangkat ini.</string>
     <string name="configuration_export_success">Konfigurasi diekspor</string>
     <string name="configuration_import_success">Konfigurasi dipulihkan</string>
-    <string name="configuration_backup_failed">Tidak dapat menyimpan atau memulihkan konfigurasi. Pilih cadangan Fokus yang valid dan periksa akses file.</string>
+    <string name="configuration_backup_failed">Tidak dapat menyimpan atau memulihkan konfigurasi. Pilih cadangan Mindful Launcher yang valid dan periksa akses file.</string>
     <string name="settings_show_home_note">Tampilkan catatan</string>
     <string name="settings_show_home_note_subtitle">Catatan di layar utama. Ketuk tugas untuk menandainya sebagai selesai, tekan lama untuk mengedit.</string>
     <string name="home_note_edit_action">Edit catatan</string>
@@ -477,7 +477,7 @@
     <string name="home_note_placeholder">Ketuk untuk menambahkan catatan</string>
     <string name="home_note_clear" tools:ignore="MissingTranslation">Hapus catatan</string>
     <string name="settings_home_note_folder" tools:ignore="MissingTranslation">Folder catatan</string>
-    <string name="settings_home_note_folder_local" tools:ignore="MissingTranslation">Hanya di Fokus. Pilih folder untuk menyimpan file Markdown.</string>
+    <string name="settings_home_note_folder_local" tools:ignore="MissingTranslation">Hanya di Mindful Launcher. Pilih folder untuk menyimpan file Markdown.</string>
     <string name="home_note_storage_error" tools:ignore="MissingTranslation">Tidak dapat menyimpan file catatan. Draf Anda tetap tersimpan. Pilih kembali folder catatan atau nonaktifkan penyimpanan file.</string>
     <string name="home_note_edit_title">Catatan</string>
     <string name="home_note_edit_hint">Satu item per baris...</string>

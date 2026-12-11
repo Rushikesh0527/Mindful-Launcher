@@ -88,7 +88,7 @@
     <string name="settings_section_home_screen">Домашний экран</string>
     <string name="settings_accessibility">Управление устройством</string>
     <string name="settings_accessibility_page_title">Управление устройством</string>
-    <string name="settings_accessibility_permission_enabled">Разрешено для Fokus Launcher</string>
+    <string name="settings_accessibility_permission_enabled">Разрешено для Mindful Launcher</string>
     <string name="settings_home_widgets">Настроить виджеты</string>
     <string name="settings_home_widgets_subtitle">Выберите, какие виджеты показывать и какие приложения открывать по нажатию</string>
     <string name="settings_show_home_clock">Показать часы</string>
@@ -121,7 +121,7 @@
     <string name="icon_cat_ui_actions">UI действия</string>
     <string name="category_add_error_reserved_work">\"Работа\" — встроенное имя фильтра. Выберите другое имя.</string>
     <string name="settings_drawer_app_sort">Сортировка приложений</string>
-    <string name="accessibility_lock_service_label">Fokus: Управление устройством</string>
+    <string name="accessibility_lock_service_label">Mindful Launcher: Управление устройством</string>
     <string name="icon_cat_hardware">Железо</string>
     <string name="settings_section_app_drawer">Список приложений</string>
     <string name="drawer_section_private_space">Приватное пространство</string>
@@ -186,7 +186,7 @@
     <string name="settings_temperature_unit_system">Автоматическая (регион)</string>
     <string name="settings_temperature_unit_celsius">Цельсий (°C)</string>
     <string name="settings_temperature_unit_fahrenheit">Фаренгейта (°F)</string>
-    <string name="accessibility_lock_service_description">Поддерживает необязательную функцию блокировки двойным касанием на главном экране Fokus и возврата к нему после долгой блокировки, если она включена в приложении. Не читает содержимое экрана других приложений и не собирает их данные.</string>
+    <string name="accessibility_lock_service_description">Поддерживает необязательную функцию блокировки двойным касанием на главном экране Mindful Launcher и возврата к нему после долгой блокировки, если она включена в приложении. Не читает содержимое экрана других приложений и не собирает их данные.</string>
     <string name="accessibility_prominent_disclosure_checkbox">Я прочитал вышеуказанное и согласен с ним.</string>
     <string name="accessibility_prominent_disclosure_continue">Продолжить</string>
     <string name="accessibility_prominent_disclosure_not_now">Не сейчас</string>
@@ -211,7 +211,7 @@
     <string name="settings_photo_outline_width_dp_value">Уровень %1$d</string>
     <string name="settings_photo_drawer_overlay_label">Уровень затемнения списка приложений</string>
     <string name="settings_photo_drawer_overlay_subtitle">Увеличивает, насколько затемняется экран за списком приложений.</string>
-    <string name="accessibility_prominent_disclosure_body">Fokus использует службу специальных возможностей только для необязательных опций блокировки экрана двойным касанием и возврата на главный экран после долгой блокировки (если они включены). Не читает экраны других приложений. Обработка остаётся на вашем устройстве; мы не продаём, не отправляем и не используем её для рекламы или аналитики. Вы можете включить или выключить службу в настройках Android.</string>
+    <string name="accessibility_prominent_disclosure_body">Mindful Launcher использует службу специальных возможностей только для необязательных опций блокировки экрана двойным касанием и возврата на главный экран после долгой блокировки (если они включены). Не читает экраны других приложений. Обработка остаётся на вашем устройстве; мы не продаём, не отправляем и не используем её для рекламы или аналитики. Вы можете включить или выключить службу в настройках Android.</string>
     <string name="onboarding_set_default_title">Сделать домашним экраном по умолчанию</string>
     <string name="onboarding_next">Далее</string>
     <string name="onboarding_background_subtitle">Чёрный фон помогает сосредоточиться и экономит батарею на OLED-экранах</string>
@@ -245,10 +245,10 @@
     <string name="onboarding_location_skip">Пропустить</string>
     <string name="onboarding_location_subtitle">Мы используем ваше местоположение, чтобы показывать актуальную погоду на домашнем экране. Если вы пропустите этот шаг, виджет погоды будет скрыт.</string>
     <string name="onboarding_set_default_button">Сделать по умолчанию</string>
-    <string name="onboarding_set_default_subtitle">Установить Fokus как домашний экран по умолчанию, чтобы использовать его каждый раз при переходе на главный экран</string>
+    <string name="onboarding_set_default_subtitle">Установить Mindful Launcher как домашний экран по умолчанию, чтобы использовать его каждый раз при переходе на главный экран</string>
     <string name="onboarding_skip">Пропустить</string>
     <string name="onboarding_swipe_change">Изменить</string>
-    <string name="onboarding_welcome_title">Fokus Launcher</string>
+    <string name="onboarding_welcome_title">Mindful Launcher</string>
     <string name="onboarding_swipe_left">Свайп влево</string>
     <string name="onboarding_swipe_not_set">Не задано</string>
     <string name="onboarding_swipe_right">Свайп вправо</string>
@@ -315,7 +315,7 @@
     <string name="settings_dot_search_pick_alias_app">Выберите приложение для этого ярлыка</string>
     <string name="settings_dot_search_pick_alias_search_app">Выберите приложение поиска для этого ярлыка</string>
     <string name="settings_dot_search_shortcut_mode_label">Открывается сразу</string>
-    <string name="settings_export_logs_share_subject">Лог диагностики Fokus Launcher</string>
+    <string name="settings_export_logs_share_subject">Лог диагностики Mindful Launcher</string>
     <string name="toast_export_logs_failed">Не удалось подготовить экспорт логов</string>
     <string name="settings_reset_confirm_message">Это очистит ваши избранные, ярлыки, скрытые приложения, переименованные приложения и все остальные настройки. Приложение вернётся к исходному состоянию.</string>
     <string name="settings_font_import_ttf_subtitle">Используйте файл шрифта TrueType с вашего устройства</string>
@@ -342,7 +342,7 @@
     <string name="visual_style_sage">Шалфейный</string>
     <string name="settings_github_subtitle">Посмотреть исходный код и внести вклад</string>
     <string name="media_like">Нравится</string>
-    <string name="media_notification_listener_label">Fokus: Сейчас воспроизводится</string>
+    <string name="media_notification_listener_label">Mindful Launcher: Сейчас воспроизводится</string>
     <string name="media_save">Сохранить в библиотеке</string>
     <string name="settings_section_archived_apps">Архивированные приложения</string>
     <string name="visual_style_lavender">Лавандовый</string>
@@ -442,7 +442,7 @@
         <item quantity="many">%d минут</item>
         <item quantity="other">%d минут</item>
     </plurals>
-    <string name="settings_arcticons_install_message">Fokus Launcher использует набор значков Arcticons для значков приложений в меню и на главном экране. Установите Arcticons из F-Droid или Play Store, затем снова включите эту опцию.</string>
+    <string name="settings_arcticons_install_message">Mindful Launcher использует набор значков Arcticons для значков приложений в меню и на главном экране. Установите Arcticons из F-Droid или Play Store, затем снова включите эту опцию.</string>
     <string name="settings_look_section_wallpaper">Обои</string>
     <string name="pomodoro_play">Запустить Pomodoro</string>
     <string name="settings_arcticons_install_play">Открыть Play Store</string>

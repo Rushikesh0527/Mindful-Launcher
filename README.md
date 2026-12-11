@@ -1,168 +1,117 @@
-# Fokus Launcher
+# Mindful Launcher
 
-[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
-[![Join Discord](https://img.shields.io/badge/Join-Discord-5865F2?logo=discord&logoColor=white)](https://discord.gg/DHVPC9Ty7g)
-<a href="https://hosted.weblate.org/engage/fokus-launcher/">
-<img src="https://hosted.weblate.org/widget/fokus-launcher/fokus-launcher-app/svg-badge.svg" alt="Translation status" />
-</a>
+A calm, minimal, fast Android launcher designed to reduce screen distractions while giving you instant access to apps, contacts, files, instant tools, AI answers, and your favorite RSS feeds.
 
-Fokus Launcher is an Android launcher for people who want a simpler, cleaner
-default experience. It focuses on fast access to time, weather, and core apps,
-with minimal visual noise.
+![Android](https://img.shields.io/badge/Android-API%2026%2B-3DDC84?logo=android&logoColor=white)
+![Kotlin](https://img.shields.io/badge/Kotlin-2.4-7F52FF?logo=kotlin&logoColor=white)
+![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?logo=jetpackcompose&logoColor=white)
+![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)
 
-[<img src="https://f-droid.org/badge/get-it-on.png"
-    alt="Get it on F-Droid"
-    height="80">](https://f-droid.org/packages/io.github.luantak.fokuslauncher/)
+---
 
-## Screenshots
+## Features
 
-<p align="center">
-  <a href="fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot-1.png">
-    <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot-1.png" alt="Screenshot 1" width="30%" />
-  </a>
-  <a href="fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot-2.png">
-    <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot-2.png" alt="Screenshot 2" width="30%" />
-  </a>
-</p>
+### 1. Minimal Home Screen
+- **Distraction-Free Typography & Layout**: Large clock, date, battery status, optional weather (via Open-Meteo, no API key required), favorite apps, and customizable alignments/fonts.
+- **Centered Bottom Shortcut Bar**: Quick-launch icons pinned at the bottom center (Dialer, Global Search, RSS Feed, Widget Page, or any app/shortcut).
+- **At a Glance & Built-in Widgets**: Optional greeting and live weather summary right under the date, plus built-in **World Clocks**, **Countdown**, **Notes** (Markdown-capable), **Pomodoro**, **Media Controls**, **Screen Time**, and a swipeable **Widget Page** for any Android home-screen widget.
+- **Appearance & Icon Packs**: AMOLED black or photo wallpaper modes, custom `.ttf`/`.otf` font import, glow & color styles, and optional [Arcticons](https://arcticons.com/) icon pack integration.
 
-<p align="center">
-  <a href="fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot-3.png">
-    <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot-3.png" alt="Screenshot 3" width="30%" />
-  </a>
-  <a href="fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot-4.png">
-    <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot-4.png" alt="Screenshot 4" width="30%" />
-  </a>
-</p>
+### 2. Global Search (Swipe Down)
+Swipe **down** on the Home screen (or bind it to any gesture in **Settings → Gestures**) to open **Global Search** with a fresh input every time:
+- **Apps**: Instant fuzzy/prefix matching across installed apps, Work Profile, and Private Space.
+- **Contacts**: Search contacts and tap to **Call**, **SMS**, or **WhatsApp**.
+- **Files**: Search documents, images, audio, and downloads on your device.
+- **Device Settings**: Toggle **Setting search** in **Settings → Global Search** to jump straight to Wi-Fi, Bluetooth, Display, Battery, Developer Options, etc.
+- **Websites & Web Search**: Type any domain (`github.com`) to open directly, or search with Google, DuckDuckGo, Perplexity, Brave, or YouTube.
+- **AI Answers**: Ask any question and tap **Ask AI** for a concise inline answer (supports **Google Gemini** and **OpenAI-compatible** endpoints).
+- **Instant Tools**:
+  - **Calculator**: `250 * 1.18`, `(12 + 8) / 4`
+  - **Unit Converter**: `10 km to miles`, `72 kg to lbs`, `100 f to c`
+  - **Currency Converter**: `100 usd to inr` (live rates, no API key required)
+  - **Date & Time**: `45 days from today`, `today + 2 weeks`, `now`
+  - **Color Visualizer**: `#FF5733`, `rgb(255, 87, 51)`
+  - **Alarms & Timers**: `alarm 7:30 am`, `timer 15 min`
+  - **Dictionary**: `define lucid`
 
-<p align="center">
-  <a href="fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot-5.png">
-    <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot-5.png" alt="Screenshot 5" width="30%" />
-  </a>
-  <a href="fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot-6.png">
-    <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot-6.png" alt="Screenshot 6" width="30%" />
-  </a>
-</p>
+### 3. RSS Feed (Gesture-Activated)
+Stay informed without algorithmic feeds:
+- **Bind to Any Gesture**: Open **Settings → Gestures** and assign **RSS Feed** to **Swipe Left**, **Swipe Right** (slides in smoothly as a side page), or any **Two-Finger Swipe** (Up / Down / Left / Right), or pin it to a bottom shortcut.
+- **RSS 2.0, Atom & Auto-Discovery**: Paste a feed URL or any website URL — Mindful Launcher automatically discovers `<link rel="alternate">` RSS/Atom feeds.
+- **OPML Import / Export**: Bring existing subscriptions in or export them as `mindful-feeds.opml` in **Settings → RSS Feed**.
+- **Distraction-Free Reading**: Filter by source or **Saved** bookmarks, search headlines, toggle plain-text summaries, hide read articles, or preview articles in an in-app bottom sheet before opening in your browser.
+- **Offline Cache**: Cached articles load instantly when you open the feed.
 
-## Current Feature Set
+### 4. Mindful Pause (Take a Breath)
+Break habitual app opening on distracting apps (inspired by *One Sec*):
+1. Go to **Settings → Mindful Pause**.
+2. Enable **Mindful Pause** and choose a pause duration (`3s`–`30s`).
+3. Select distracting apps (e.g., Instagram, YouTube, X).
+4. Whenever you launch those apps from Home, the App Drawer, Global Search, or a gesture, a calm breathing screen with a countdown appears before letting you continue or return.
 
-### Home screen and gestures
+### 5. App Drawer, Profiles & Backups
+- **App Drawer**: Instant keyboard/dot search, custom categories, alphabetical or usage sorting, hide/rename apps, Work Profile and Android 15+ **Private Space** support.
+- **Configuration Backup & Restore**: Export/import your setup (preferences, favorites, shortcuts, categories, custom fonts) as `mindful-launcher-configuration.json` in **Settings**.
 
-The home screen stays minimal: large clock and date, battery status, weather,
-favorite app labels, and a right-side shortcut rail. Tapping the clock, date, or
-weather opens the apps you configure for those widgets in settings. Swipe up for
-the drawer, swipe down for the notification shade, swipe left/right for shortcut
-targets.
+---
 
-### App drawer
+## Default & Customizable Gestures
 
-Search and categories narrow the list quickly, and you can define and assign
-categories in settings. A single matching app can launch on search. **Category
-sidebar** (Settings → **Use category sidebar**) swaps the bar for a vertical
-category rail. Use the search icon for text search, pick left or right
-placement, long-press a category to change its icon. **Dot search** sends the
-search field to the web or an app: `. query` for the default target,
-`.<letter> query` for a shortcut (for example `.a coffee`). Configure targets
-under Settings → Dot search (search-capable apps or URL templates with a query
-placeholder). Long-press an app for add to home, rename, hide, or uninstall.
+| Gesture | Action |
+| :--- | :--- |
+| **Swipe Up** | Open App Drawer |
+| **Swipe Down** | Open Global Search |
+| **Swipe Left / Right** | Customizable in **Settings → Gestures** (App, Shortcut, Widget Page, Global Search, or **RSS Feed**) |
+| **Two-Finger Swipe (Up / Down / Left / Right)** | Customizable in **Settings → Gestures** |
+| **Double-Tap Empty Space** | Optional Screen Lock (via Accessibility Service) or launch an app |
+| **Long-Press Home** | Edit Home screen & open Launcher Settings |
 
-### Customization and profiles
+---
 
-Edit home apps and shortcuts (including launcher shortcut actions), hide or
-rename apps, and manage launcher data from settings. Choose a custom font.
-Weather uses Open-Meteo (no API key) with a 30-minute cache. On Android 15+ (API
-35+), Private Space adds lock/unlock and a separate private-apps section in the
-drawer. Work profile apps appear with personal apps when a work profile is
-active.
+## Tech Stack
 
-### Device controls (optional)
+- **Language & UI**: Kotlin, Jetpack Compose, Material 3
+- **Architecture & DI**: MVVM + Hilt (`@HiltAndroidApp`, `@HiltViewModel`, `@Singleton`)
+- **Persistence**: Jetpack DataStore (Preferences) & Room (`AppDatabase`)
+- **Zero Heavy Network Bloat**: Weather, Currency, Dictionary, AI Answers, and RSS/Atom parsing run directly on `HttpURLConnection`, `org.json`, and standard XML DOM parsing on `Dispatchers.IO`.
+- **SDK Targets**: `minSdk = 26` (Android 8.0), `targetSdk = 36`, `compileSdk = 37`
 
-These features need Android's accessibility service.
-
-**Double tap to lock** locks the screen from a double-tap on empty home space.
-**Return home after long lock** notices when the device stayed locked with the
-screen off longer than a threshold you set (default 15 minutes) and brings Fokus
-to the foreground on unlock so you start on the home screen.
-
-## First-Run Experience
-
-On first launch, Fokus walks through onboarding with welcome, optional location
-permission for weather, default-launcher setup (only when needed), home-screen
-customization, swipe-shortcut setup, and quick gesture tips.
+---
 
 ## Build From Source
 
-Fokus Launcher targets Android 8.0+ (API 26). It currently builds with compile
-SDK / target SDK `36`, Gradle `9.1.0`, AGP `9.0.0`, and JDK toolchain `21` (the
-project code is compiled with Java 11 compatibility).
+### Prerequisites
+- **JDK 21** (required by `gradle/gradle-daemon-jvm.properties`)
+- **Android SDK** with Platform 37 (`platforms;android-37.0`) and Build-Tools 37 (`build-tools;37.0.0`)
 
-### Development Environment
-
-- JDK 21 installed and available via `JAVA_HOME`
-- Android SDK with platform-tools, `platforms;android-36`, and
-  `build-tools;36.0.0`
-- Gradle wrapper (included in this repository)
-
-Android Studio is optional. The Gradle commands below are sufficient for builds
-and tests; use Android Studio only if you want the emulator, layout inspector,
-or Compose previews.
+### Commands
 
 ```bash
-./gradlew assembleDebug
+# Run unit tests
+./gradlew testDebugUnitTest --no-daemon
+
+# Build debug APK
+./gradlew assembleDebug --no-daemon
+
+# Install & launch on a connected USB debugging device
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb shell am start -n io.github.luantak.fokuslauncher.debug/com.lu4p.fokuslauncher.MainActivity
 ```
 
-To install directly on a connected device:
+---
 
-```bash
-./gradlew installDebug
-```
+## Permissions & Privacy
 
-To run unit tests:
+Mindful Launcher asks only for permissions needed by the features you turn on:
+- **Internet**: Weather (Open-Meteo), Currency/Dictionary tools, optional AI Answers, and subscribed RSS feeds.
+- **Location (Optional)**: Local weather on the home screen.
+- **Contacts / Storage (Optional)**: Only requested if you enable Contacts or Files in **Global Search**.
+- **Accessibility Service (Optional)**: Only used for double-tap screen lock and returning home after a long lock; never reads other apps' screen content.
 
-```bash
-./gradlew testDebugUnitTest
-```
+---
 
-The debug APK is generated at `app/build/outputs/apk/debug/`.
+## Attribution & License
 
-## Project Stack
+Mindful Launcher is built upon [Fokus Launcher](https://github.com/luantak/FokusLauncher) by Paul Scheduikat and contributors (see [AUTHORS](AUTHORS)).
 
-The app is written in Kotlin with Jetpack Compose and Material 3 for UI, Hilt
-for dependency injection, Room for local structured data, DataStore for
-preferences, and Navigation Compose for screen flow.
-
-## Permissions
-
-| Permission                | Purpose                                          |
-| ------------------------- | ------------------------------------------------ |
-| `REQUEST_DELETE_PACKAGES` | Trigger uninstall flow from launcher actions     |
-| `INTERNET`                | Fetch weather data                               |
-| `ACCESS_COARSE_LOCATION`  | Show location-based weather (runtime prompt)     |
-| `ACCESS_HIDDEN_PROFILES`  | Private Space apps in the drawer when unlocked   |
-| `EXPAND_STATUS_BAR`       | Open notification shade from swipe-down gestures |
-| `SET_WALLPAPER`           | Set image or solid black wallpaper from settings |
-
-**Double tap to lock** and **return home after long lock** require the optional
-accessibility service.
-
-## Contributing
-
-If you want to improve Fokus, open an issue or send a pull request with a clear
-problem statement and reproduction details when relevant. Focused changes,
-thoughtful UX decisions, and good test coverage are always appreciated. For bug
-reports, **Settings → Export app logs** can attach a diagnostic file to your
-message.
-
-### Translations
-
-All UI strings can be translated in your language through
-[Weblate](https://hosted.weblate.org/engage/fokus-launcher/).
-
-### Community
-
-If you want to chat about Fokus feel free to join us on Discord
-[here](https://discord.gg/DHVPC9Ty7g).
-
-## License
-
-Fokus Launcher is licensed under the GNU General Public License v3.0. See
-[LICENSE](LICENSE).
+Licensed under the **GNU General Public License v3.0 (GPL-3.0)** — see [LICENSE](LICENSE) for details.
