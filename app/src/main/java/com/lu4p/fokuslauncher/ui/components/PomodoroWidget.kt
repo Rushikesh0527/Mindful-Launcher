@@ -48,7 +48,11 @@ fun PomodoroWidget(
         onSelectMode: (PomodoroMode) -> Unit = {},
 ) {
     val color = MaterialTheme.colorScheme.onBackground
-    val titleStyle = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
+    val titleStyle =
+            MaterialTheme.typography.titleMedium.copy(
+                    fontWeight = FontWeight.SemiBold,
+                    fontFeatureSettings = "tnum",
+            )
     val modeStyle = MaterialTheme.typography.bodyMedium
     val iconSize = WidgetControlIconBaseSizeDp.dp
     val muted = color.copy(alpha = 0.38f)

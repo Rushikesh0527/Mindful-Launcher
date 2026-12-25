@@ -54,6 +54,7 @@ import com.lu4p.fokuslauncher.ui.rss.RssFeedViewModel
 import com.lu4p.fokuslauncher.ui.settings.components.SectionHeader
 import com.lu4p.fokuslauncher.ui.settings.components.SettingsDivider
 import com.lu4p.fokuslauncher.ui.settings.components.SettingsRow
+import com.lu4p.fokuslauncher.ui.settings.components.SettingsSwitch
 import com.lu4p.fokuslauncher.ui.settings.components.SettingsToggleRow
 import com.lu4p.fokuslauncher.ui.settings.components.SubpageChevron
 import com.lu4p.fokuslauncher.ui.theme.FokusBackdrop
@@ -257,7 +258,7 @@ fun RssSettingsScreen(
                         )
                     }
                     Spacer(Modifier.width(4.dp))
-                    Switch(
+                    SettingsSwitch(
                         checked = feed.enabled,
                         onCheckedChange = { checked -> viewModel.toggleFeedEnabled(feed, checked) },
                     )

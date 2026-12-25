@@ -48,13 +48,10 @@ import kotlinx.coroutines.launch
 @Composable
 fun SettingsScreen(
         viewModel: SettingsViewModel = hiltViewModel(),
-        discordInvitationViewModel: DiscordInvitationViewModel = hiltViewModel(),
         onNavigateBack: () -> Unit = {},
         onEditHomeScreen: () -> Unit = {},
         onEditRightShortcuts: () -> Unit = {},
         onOpenDeviceControlSettings: () -> Unit = {},
-        onEditCategories: () -> Unit = {},
-        onDrawerDotSearchSettings: () -> Unit = {},
         onOpenHomeWidgetsSettings: () -> Unit = {},
         onOpenAppearanceSettings: () -> Unit = {},
         onOpenDrawerBehaviorSettings: () -> Unit = {},
@@ -85,7 +82,6 @@ fun SettingsScreen(
 
         SettingsHubContent(
                 viewModel = viewModel,
-                discordInvitationViewModel = discordInvitationViewModel,
                 uiState = uiState,
                 context = context,
                 onOpenAppearanceSettings = onOpenAppearanceSettings,
@@ -93,8 +89,6 @@ fun SettingsScreen(
                 onOpenDeviceControlSettings = onOpenDeviceControlSettings,
                 onEditHomeScreen = onEditHomeScreen,
                 onEditRightShortcuts = onEditRightShortcuts,
-                onEditCategories = onEditCategories,
-                onDrawerDotSearchSettings = onDrawerDotSearchSettings,
                 onOpenDrawerBehaviorSettings = onOpenDrawerBehaviorSettings,
                 onOpenAppsManagementSettings = onOpenAppsManagementSettings,
                 onOpenGesturesSettings = onOpenGesturesSettings,
@@ -118,7 +112,6 @@ fun SettingsScreen(
 @Composable
 private fun SettingsHubContent(
         viewModel: SettingsViewModel,
-        discordInvitationViewModel: DiscordInvitationViewModel,
         uiState: SettingsUiState,
         context: Context,
         onOpenAppearanceSettings: () -> Unit,
@@ -126,8 +119,6 @@ private fun SettingsHubContent(
         onOpenDeviceControlSettings: () -> Unit,
         onEditHomeScreen: () -> Unit,
         onEditRightShortcuts: () -> Unit,
-        onEditCategories: () -> Unit,
-        onDrawerDotSearchSettings: () -> Unit,
         onOpenDrawerBehaviorSettings: () -> Unit,
         onOpenAppsManagementSettings: () -> Unit,
         onOpenGesturesSettings: () -> Unit,
@@ -308,6 +299,36 @@ private fun SettingsHubContent(
                         )
                     },
                     onClick = onShowResetConfirm,
+            )
+        }
+        item { SettingsDivider() }
+        item { SectionHeader(stringResource(R.string.settings_support_section)) }
+        items(supportLinks, key = { it.titleRes }) { link ->
+            SettingsRow(
+                    label = stringResource(link.titleRes),
+                    subtitle = stringResource(link.subtitleRes),
+                    verticalPadding = 14.dp,
+                    leading = {
+                        LauncherIcon(
+                                link.icon,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onBackground,
+                                iconSize = 24.dp,
+                        )
+                    },
+                    trailing = {
+                        LauncherIcon(
+                                Icons.AutoMirrored.Filled.OpenInNew,
+                                contentDescription = stringResource(R.string.cd_open_link),
+                                tint = MaterialTheme.colorScheme.secondary,
+                                iconSize = 20.dp,
+                        )
+                    },
+                    onClick = {
+                        runCatching {
+                            context.startActivity(Intent(Intent.ACTION_VIEW, link.url.toUri()))
+                        }
+                    },
             )
         }
         item { Spacer(Modifier.height(32.dp)) }

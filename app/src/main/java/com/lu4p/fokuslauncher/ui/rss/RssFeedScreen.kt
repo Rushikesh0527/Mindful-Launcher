@@ -6,7 +6,6 @@ import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -44,6 +43,7 @@ import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -265,12 +265,8 @@ fun RssFeedScreen(
                 }
                 item(key = "filter_add") {
                     Surface(
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.45f),
-                        border = BorderStroke(
-                            1.dp,
-                            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
-                        ),
+                        shape = RoundedCornerShape(10.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainer,
                         modifier = Modifier.clickable { showAddDialog = true },
                     ) {
                         Row(
@@ -287,7 +283,7 @@ fun RssFeedScreen(
                             Text(
                                 text = "Add",
                                 style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.85f),
+                                color = MaterialTheme.colorScheme.onSurface,
                             )
                         }
                     }
@@ -408,9 +404,9 @@ private fun RssPillSearchBar(
     onClear: () -> Unit,
 ) {
     Surface(
-        shape = RoundedCornerShape(26.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.85f),
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).height(46.dp),
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).height(44.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxSize().padding(horizontal = 14.dp),
@@ -465,26 +461,19 @@ private fun RssPillChip(
 ) {
     val bgColor =
         if (selected) {
-            MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)
+            MaterialTheme.colorScheme.primary
         } else {
-            MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.55f)
-        }
-    val borderColor =
-        if (selected) {
-            MaterialTheme.colorScheme.primary.copy(alpha = 0.65f)
-        } else {
-            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f)
+            MaterialTheme.colorScheme.surfaceContainer
         }
     val textColor =
         if (selected) {
-            MaterialTheme.colorScheme.primary
+            MaterialTheme.colorScheme.onPrimary
         } else {
-            MaterialTheme.colorScheme.onBackground.copy(alpha = 0.82f)
+            MaterialTheme.colorScheme.onSurfaceVariant
         }
     Surface(
-        shape = CircleShape,
+        shape = RoundedCornerShape(10.dp),
         color = bgColor,
-        border = BorderStroke(1.dp, borderColor),
         modifier = Modifier.clickable(onClick = onClick),
     ) {
         Text(
@@ -495,7 +484,7 @@ private fun RssPillChip(
             color = textColor,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
         )
     }
 }
@@ -509,25 +498,12 @@ private fun RssArticleCard(
     onClick: () -> Unit,
     onToggleBookmark: () -> Unit,
 ) {
-    val cardAlpha = if (isRead) 0.55f else 1f
-    val containerColor =
-        if (isRead) {
-            MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.34f)
-        } else {
-            MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.65f)
-        }
-
-    Surface(
-        shape = RoundedCornerShape(18.dp),
-        color = containerColor,
-        border = BorderStroke(
-            0.5.dp,
-            MaterialTheme.colorScheme.outlineVariant.copy(alpha = if (isRead) 0.14f else 0.28f),
-        ),
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).clickable(onClick = onClick),
+    val cardAlpha = if (isRead) 0.5f else 1f
+    Column(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp).alpha(cardAlpha),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 12.dp).alpha(cardAlpha),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -622,6 +598,10 @@ private fun RssArticleCard(
                 }
             }
         }
+        HorizontalDivider(
+            thickness = 0.5.dp,
+            color = MaterialTheme.colorScheme.outline,
+        )
     }
 }
 
@@ -639,12 +619,8 @@ private fun RssEmptyState(
     ) {
         item {
             Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.6f),
-                border = BorderStroke(
-                    0.5.dp,
-                    MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.28f),
-                ),
+                shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.surfaceContainer,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(modifier = Modifier.padding(18.dp)) {
@@ -715,16 +691,12 @@ private fun RssEmptyState(
         }
         items(RssPresetFeeds.suggested, key = { it.url }) { preset ->
             Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.55f),
-                border = BorderStroke(
-                    0.5.dp,
-                    MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f),
-                ),
+                shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.surfaceContainer,
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(RoundedCornerShape(12.dp))
                         .clickable(enabled = !isAddingFeed) { onAddPreset(preset) },
             ) {
                 Row(

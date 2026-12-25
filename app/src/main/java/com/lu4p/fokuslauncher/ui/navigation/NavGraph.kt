@@ -21,6 +21,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
@@ -55,6 +57,7 @@ import androidx.core.net.toUri
 import androidx.compose.animation.AnimatedContentScope
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.lu4p.fokuslauncher.ui.util.FokusMotion
 import com.lu4p.fokuslauncher.ui.util.OnResumeEffect
 import com.lu4p.fokuslauncher.ui.util.rememberSystemAnimationsEnabled
 import androidx.navigation.NamedNavArgument
@@ -78,14 +81,10 @@ import com.lu4p.fokuslauncher.ui.onboarding.OnboardingScreen
 import com.lu4p.fokuslauncher.ui.settings.AppearanceSettingsScreen
 import com.lu4p.fokuslauncher.ui.settings.GesturesSettingsScreen
 import com.lu4p.fokuslauncher.ui.settings.AppsManagementSettingsScreen
-import com.lu4p.fokuslauncher.ui.settings.CategoryAppsScreen
-import com.lu4p.fokuslauncher.ui.settings.CategoryIconPickerScreen
-import com.lu4p.fokuslauncher.ui.settings.CategorySettingsScreen
 import com.lu4p.fokuslauncher.ui.settings.EditHomeAppsScreen
 import com.lu4p.fokuslauncher.ui.settings.EditShortcutsScreen
 import com.lu4p.fokuslauncher.ui.settings.DeviceControlSettingsScreen
 import com.lu4p.fokuslauncher.ui.settings.DrawerBehaviorSettingsScreen
-import com.lu4p.fokuslauncher.ui.settings.DrawerDotSearchSettingsScreen
 import com.lu4p.fokuslauncher.ui.settings.HomeWidgetsSettingsScreen
 import com.lu4p.fokuslauncher.ui.settings.PomodoroSettingsScreen
 import com.lu4p.fokuslauncher.ui.settings.IconPickerScreen
@@ -113,15 +112,11 @@ object Routes {
     const val SETTINGS = "settings"
     const val SETTINGS_GESTURES = "settings_gestures"
     const val SETTINGS_DEVICE_CONTROL = "settings_device_control"
-    const val SETTINGS_CATEGORIES = "settings_categories"
-    const val SETTINGS_CATEGORY_APPS = "settings_category_apps"
     const val SETTINGS_EDIT_HOME_APPS = "settings_edit_home_apps"
     const val SETTINGS_EDIT_SHORTCUTS = "settings_edit_shortcuts"
     const val SETTINGS_ICON_PICKER_SHORTCUT = "settings_icon_picker/shortcut/{index}"
-    const val SETTINGS_ICON_PICKER_CATEGORY = "settings_icon_picker/category/{category}"
     const val SETTINGS_HOME_WIDGETS = "settings_home_widgets"
     const val SETTINGS_POMODORO = "settings_pomodoro"
-    const val SETTINGS_DRAWER_DOT_SEARCH = "settings_drawer_dot_search"
     const val SETTINGS_PROFILE_NAMES = "settings_profile_names"
     const val SETTINGS_APPEARANCE = "settings_appearance"
     const val SETTINGS_DRAWER_BEHAVIOR = "settings_drawer_behavior"
@@ -131,9 +126,6 @@ object Routes {
     const val SETTINGS_RSS = "settings_rss"
 
     fun iconPickerShortcut(index: Int): String = "settings_icon_picker/shortcut/$index"
-
-    fun iconPickerCategory(category: String): String =
-            "settings_icon_picker/category/${Uri.encode(category)}"
 }
 
 private const val SWIPE_THRESHOLD = 100f
@@ -161,13 +153,10 @@ private fun snapBackAnimationSpec() = spring<Float>(
     stiffness = Spring.StiffnessHigh
 )
 
-/** Drawer slide: medium spring, no bounce. */
-private fun <T> drawerSlideSpec() = spring<T>(
-    dampingRatio = Spring.DampingRatioNoBouncy,
-    stiffness = Spring.StiffnessMedium,
-)
+/** Drawer slide: snappy no-bounce spring. */
+private fun <T> drawerSlideSpec() = FokusMotion.snappySpring<T>()
 
-private fun <T> drawerFadeSpec() = tween<T>(durationMillis = 100)
+private fun <T> drawerFadeSpec() = FokusMotion.emphasizedTween<T>(140)
 
 /** Animates [from] → [to], or snaps instantly when system animations are disabled. */
 private suspend fun animateHorizontalOffset(
@@ -202,10 +191,22 @@ private fun NavGraphBuilder.fokusSettingsComposable(
             route = route,
             arguments = arguments,
             deepLinks = deepLinks,
-            enterTransition = { slideInHorizontally(tween(ANIM_DURATION)) { it } },
-            exitTransition = { slideOutHorizontally(tween(ANIM_DURATION)) { -it } },
-            popEnterTransition = { slideInHorizontally(tween(ANIM_DURATION)) { -it } },
-            popExitTransition = { slideOutHorizontally(tween(ANIM_DURATION)) { it } },
+            enterTransition = {
+                slideInHorizontally(FokusMotion.emphasizedTween()) { it / 4 } +
+                        fadeIn(FokusMotion.emphasizedTween())
+            },
+            exitTransition = {
+                slideOutHorizontally(FokusMotion.emphasizedTween(180)) { -it / 6 } +
+                        fadeOut(tween(160))
+            },
+            popEnterTransition = {
+                slideInHorizontally(FokusMotion.emphasizedTween()) { -it / 6 } +
+                        fadeIn(FokusMotion.emphasizedTween())
+            },
+            popExitTransition = {
+                slideOutHorizontally(FokusMotion.emphasizedTween(180)) { it / 4 } +
+                        fadeOut(tween(160))
+            },
             content = content,
     )
 }
@@ -731,11 +732,19 @@ fun FokusNavGraph(
                                 }
                             }
                         }
+                        val homeOverlayActive =
+                            showDrawer || showGlobalSearch || showRssFeed || activeSidePage != null
                         val homeAlpha by animateFloatAsState(
                             targetValue = if (showDrawer) 0f else 1f,
                             animationSpec =
                                 if (systemAnimationsEnabled) drawerFadeSpec() else snap(),
                             label = "homeDrawerAlpha",
+                        )
+                        val homeScale by animateFloatAsState(
+                            targetValue = if (homeOverlayActive) 0.96f else 1f,
+                            animationSpec =
+                                if (systemAnimationsEnabled) FokusMotion.snappySpring() else snap(),
+                            label = "homeOverlayScale",
                         )
                         Box(
                             modifier = Modifier
@@ -743,6 +752,8 @@ fun FokusNavGraph(
                                 .graphicsLayer {
                                     translationX = displayedHorizontalOffsetPx
                                     alpha = homeAlpha
+                                    scaleX = homeScale
+                                    scaleY = homeScale
                                 }
                         ) {
                             HomeScreen(
@@ -761,6 +772,10 @@ fun FokusNavGraph(
                                 },
                                 onOpenRssFeed = {
                                     showRssFeed = true
+                                },
+                                onOpenWidgetPage = {
+                                    activeSidePage = SidePageSlot(SwipeSide.RIGHT, SidePageKind.WIDGET_PAGE)
+                                    horizontalOffsetPx = pageWidthPx
                                 },
                                 modifier = Modifier.fillMaxSize()
                             )
@@ -818,18 +833,29 @@ fun FokusNavGraph(
                         onSettingsClick = {
                             navController.navigateSingleTop(Routes.SETTINGS)
                         },
-                        onEditCategoryApps = { category ->
-                            navController.navigateSingleTop(
-                                    "${Routes.SETTINGS_CATEGORY_APPS}/${Uri.encode(category)}"
-                            )
-                        },
                         onClose = { showDrawer = false }
                     )
                 }
                 AnimatedVisibility(
                     visible = showGlobalSearch,
-                    enter = if (systemAnimationsEnabled) fadeIn(tween(100)) else EnterTransition.None,
-                    exit = if (systemAnimationsEnabled) fadeOut(tween(80)) else ExitTransition.None,
+                    enter = if (systemAnimationsEnabled) {
+                        fadeIn(FokusMotion.emphasizedTween(FokusMotion.OVERLAY_ENTER_DURATION_MS)) +
+                            scaleIn(
+                                initialScale = 0.96f,
+                                animationSpec = FokusMotion.snappySpring(),
+                            ) +
+                            slideInVertically(
+                                animationSpec = FokusMotion.snappySpring(),
+                                initialOffsetY = { -it / 14 },
+                            )
+                    } else EnterTransition.None,
+                    exit = if (systemAnimationsEnabled) {
+                        fadeOut(tween(FokusMotion.OVERLAY_EXIT_DURATION_MS)) +
+                            scaleOut(
+                                targetScale = 0.97f,
+                                animationSpec = tween(FokusMotion.OVERLAY_EXIT_DURATION_MS),
+                            )
+                    } else ExitTransition.None,
                 ) {
                     GlobalSearchScreen(
                         onClose = { showGlobalSearch = false },
@@ -841,8 +867,16 @@ fun FokusNavGraph(
                 }
                 AnimatedVisibility(
                     visible = showRssFeed,
-                    enter = if (systemAnimationsEnabled) fadeIn(tween(120)) else EnterTransition.None,
-                    exit = if (systemAnimationsEnabled) fadeOut(tween(80)) else ExitTransition.None,
+                    enter = if (systemAnimationsEnabled) {
+                        fadeIn(FokusMotion.emphasizedTween(FokusMotion.OVERLAY_ENTER_DURATION_MS)) +
+                            scaleIn(
+                                initialScale = 0.97f,
+                                animationSpec = FokusMotion.snappySpring(),
+                            )
+                    } else EnterTransition.None,
+                    exit = if (systemAnimationsEnabled) {
+                        fadeOut(tween(FokusMotion.OVERLAY_EXIT_DURATION_MS))
+                    } else ExitTransition.None,
                 ) {
                     RssFeedScreen(
                         onClose = { showRssFeed = false },
@@ -868,12 +902,6 @@ fun FokusNavGraph(
                     },
                     onOpenDeviceControlSettings = {
                         navController.navigateSingleTop(Routes.SETTINGS_DEVICE_CONTROL)
-                    },
-                    onEditCategories = {
-                        navController.navigateSingleTop(Routes.SETTINGS_CATEGORIES)
-                    },
-                    onDrawerDotSearchSettings = {
-                        navController.navigateSingleTop(Routes.SETTINGS_DRAWER_DOT_SEARCH)
                     },
                     onOpenHomeWidgetsSettings = {
                         navController.navigateSingleTop(Routes.SETTINGS_HOME_WIDGETS)
@@ -987,13 +1015,6 @@ fun FokusNavGraph(
                 )
             }
 
-            fokusSettingsComposable(Routes.SETTINGS_DRAWER_DOT_SEARCH) {
-                DrawerDotSearchSettingsScreen(
-                        onNavigateBack = { navController.popBackStack() },
-                        backgroundScrim = Color.Black
-                )
-            }
-
             fokusSettingsComposable(Routes.SETTINGS_PROFILE_NAMES) {
                 ProfileNamesSettingsScreen(
                         viewModel = settingsViewModel(componentActivity),
@@ -1004,52 +1025,6 @@ fun FokusNavGraph(
 
             fokusSettingsComposable(Routes.SETTINGS_DEVICE_CONTROL) {
                 DeviceControlSettingsScreen(
-                        viewModel = settingsViewModel(componentActivity),
-                        onNavigateBack = { navController.popBackStack() },
-                        backgroundScrim = Color.Black
-                )
-            }
-
-            fokusSettingsComposable(Routes.SETTINGS_CATEGORIES) {
-                CategorySettingsScreen(
-                        viewModel = settingsViewModel(componentActivity),
-                        onNavigateBack = { navController.popBackStack() },
-                        onEditCategoryApps = { category ->
-                            navController.navigateSingleTop(
-                                    "${Routes.SETTINGS_CATEGORY_APPS}/${Uri.encode(category)}"
-                            )
-                        },
-                        onOpenCategoryIconPicker = { category ->
-                            navController.navigateSingleTop(Routes.iconPickerCategory(category))
-                        },
-                        onOpenProfileNamesSettings = {
-                            navController.navigateSingleTop(Routes.SETTINGS_PROFILE_NAMES)
-                        },
-                        backgroundScrim = Color.Black
-                )
-            }
-
-            fokusSettingsComposable(Routes.SETTINGS_ICON_PICKER_CATEGORY) { entry ->
-                val category =
-                        Uri.decode(entry.arguments?.getString("category").orEmpty())
-                val settingsVm = settingsViewModel(componentActivity)
-                val uiState by settingsVm.uiState.collectAsStateWithLifecycle()
-                CategoryIconPickerScreen(
-                        category = category,
-                        iconOverrides = uiState.categoryDrawerIconOverrides,
-                        onSelect = { name ->
-                            settingsVm.setCategoryDrawerIcon(category, name)
-                            navController.popBackStack()
-                        },
-                        onNavigateBack = { navController.popBackStack() },
-                        backgroundScrim = Color.Black,
-                )
-            }
-
-            fokusSettingsComposable("${Routes.SETTINGS_CATEGORY_APPS}/{category}") { entry ->
-                CategoryAppsScreen(
-                        category =
-                                Uri.decode(entry.arguments?.getString("category").orEmpty()),
                         viewModel = settingsViewModel(componentActivity),
                         onNavigateBack = { navController.popBackStack() },
                         backgroundScrim = Color.Black

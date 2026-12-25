@@ -110,7 +110,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "io.github.luantak.fokuslauncher"
+        applicationId = "com.mindfullauncher.app"
         minSdk = 26
         targetSdk = 36
         versionCode = 55

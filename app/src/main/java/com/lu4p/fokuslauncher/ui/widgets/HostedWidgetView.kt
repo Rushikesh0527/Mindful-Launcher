@@ -9,24 +9,30 @@ import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -59,8 +65,10 @@ fun HostedWidgetView(
         editMode: Boolean,
         canMoveUp: Boolean,
         canMoveDown: Boolean,
+        canConfigure: Boolean = false,
         createView: (Int) -> android.view.View?,
         onLongPress: () -> Unit,
+        onConfigure: () -> Unit = {},
         onRemove: () -> Unit,
         onMoveUp: () -> Unit,
         onMoveDown: () -> Unit,
@@ -80,10 +88,30 @@ fun HostedWidgetView(
     Column(
             modifier = modifier.fillMaxWidth(),
     ) {
+        val containerShape = RoundedCornerShape(14.dp)
         Box(
                 modifier =
                         Modifier.fillMaxWidth()
                                 .height(localHeightDp.dp)
+                                .then(
+                                        if (editMode) {
+                                            Modifier.clip(containerShape)
+                                                    .background(
+                                                            MaterialTheme.colorScheme.primary.copy(
+                                                                    alpha = 0.06f
+                                                            )
+                                                    )
+                                                    .border(
+                                                            width = 1.dp,
+                                                            color =
+                                                                    MaterialTheme.colorScheme.primary
+                                                                            .copy(alpha = 0.65f),
+                                                            shape = containerShape,
+                                                    )
+                                        } else {
+                                            Modifier
+                                        }
+                                )
                                 .onSizeChanged { size ->
                                     widthDp = with(density) { size.width.toDp().value.toInt() }
                                 }
@@ -92,20 +120,7 @@ fun HostedWidgetView(
                                         timeoutMillis = viewConfiguration.longPressTimeoutMillis,
                                         touchSlop = viewConfiguration.touchSlop,
                                         onLongPress = onLongPress,
-                                )
-                                .then(
-                                        if (editMode) {
-                                            Modifier.clip(RoundedCornerShape(8.dp))
-                                                    .background(
-                                                            MaterialTheme.colorScheme.primary.copy(
-                                                                    alpha = 0.14f
-                                                            )
-                                                    )
-                                                    .padding(2.dp)
-                                        } else {
-                                            Modifier
-                                        }
-                                )
+                                ),
         ) {
             AndroidView(
                     factory = {
@@ -150,13 +165,12 @@ fun HostedWidgetView(
 
         if (editMode) {
             Surface(
-                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     contentColor = MaterialTheme.colorScheme.onSurface,
-                    shape = RoundedCornerShape(18.dp),
+                    shape = RoundedCornerShape(12.dp),
                     modifier =
                             Modifier.fillMaxWidth()
-                                    .padding(horizontal = 10.dp)
-                                    .padding(top = 8.dp),
+                                    .padding(top = 6.dp),
             ) {
                 Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -169,12 +183,21 @@ fun HostedWidgetView(
                                 tint = MaterialTheme.colorScheme.error,
                         )
                     }
-                    Box(
-                            contentAlignment = Alignment.Center,
+                    if (canConfigure) {
+                        EditBarIconButton(onClick = onConfigure, enabled = true) {
+                            Icon(
+                                    Icons.Outlined.Settings,
+                                    contentDescription = stringResource(R.string.settings_title),
+                            )
+                        }
+                    }
+                    Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center,
                             modifier =
                                     Modifier.weight(1f)
                                             .height(44.dp)
-                                            .pointerInput(widget.id) {
+                                            .pointerInput(widget.id, widget.heightDp) {
                                                 var dragHeightDp = widget.heightDp.toFloat()
                                                 detectVerticalDragGestures(
                                                         onDragStart = {
@@ -202,6 +225,12 @@ fun HostedWidgetView(
                         Icon(
                                 Icons.Default.DragHandle,
                                 contentDescription = stringResource(R.string.resize_widget),
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                                text = "${localHeightDp}dp",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.secondary,
                         )
                     }
                     EditBarIconButton(onClick = onMoveUp, enabled = canMoveUp) {

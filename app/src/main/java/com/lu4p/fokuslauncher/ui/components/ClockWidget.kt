@@ -111,7 +111,11 @@ fun ClockWidget(
         outlined: Boolean = false,
         onClick: () -> Unit = {}
 ) {
-    val clockStyle = MaterialTheme.typography.displayLarge.copy(fontWeight = FontWeight.SemiBold)
+    val clockStyle =
+            MaterialTheme.typography.displayLarge.copy(
+                    fontWeight = FontWeight.SemiBold,
+                    fontFeatureSettings = "tnum",
+            )
     val color = MaterialTheme.colorScheme.onBackground
     val split =
             remember(time, is24HourFormat) {

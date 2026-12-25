@@ -43,6 +43,7 @@ constructor(@param:ApplicationContext private val context: Context) {
         val info = getAppWidgetInfo(appWidgetId) ?: return null
         return appWidgetHost.createView(context, appWidgetId, info).apply {
             setAppWidget(appWidgetId, info)
+            setBackgroundColor(android.graphics.Color.TRANSPARENT)
         }
     }
 

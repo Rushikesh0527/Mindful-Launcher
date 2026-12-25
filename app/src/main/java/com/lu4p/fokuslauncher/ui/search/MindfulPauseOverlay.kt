@@ -1,11 +1,8 @@
 package com.lu4p.fokuslauncher.ui.search
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -19,9 +16,10 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -33,8 +31,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -59,24 +57,22 @@ fun MindfulPauseOverlay(
 
     BackHandler(onBack = onDismiss)
 
-    val infiniteTransition = rememberInfiniteTransition(label = "breath")
-    val breathScale by
-        infiniteTransition.animateFloat(
-            initialValue = 0.72f,
-            targetValue = 1.08f,
-            animationSpec =
-                infiniteRepeatable(
-                    animation = tween(durationMillis = 3200, easing = FastOutSlowInEasing),
-                    repeatMode = RepeatMode.Reverse,
-                ),
-            label = "breath_scale",
+    val totalSeconds = request.durationSeconds.coerceAtLeast(1)
+    val progressTarget = (totalSeconds - remainingSeconds).toFloat() / totalSeconds.toFloat()
+    val animatedProgress by
+        animateFloatAsState(
+            targetValue = progressTarget.coerceIn(0f, 1f),
+            animationSpec = tween(durationMillis = 900, easing = LinearEasing),
+            label = "pause_progress",
         )
+
+    val accentColor = MaterialTheme.colorScheme.primary
 
     Box(
         modifier =
             Modifier
                 .fillMaxSize()
-                .background(Color(0xFF0A1315))
+                .background(Color(0xFF09090B))
                 .statusBarsPadding()
                 .navigationBarsPadding()
                 .padding(horizontal = 28.dp, vertical = 32.dp),
@@ -87,16 +83,16 @@ fun MindfulPauseOverlay(
             verticalArrangement = Arrangement.Center,
         ) {
             Text(
-                text = "Take a breath",
+                text = "Pause",
                 style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = Color.White,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onBackground,
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = "Do you really want to open ${request.appLabel}?",
                 style = MaterialTheme.typography.bodyLarge,
-                color = Color.White.copy(alpha = 0.72f),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
 
@@ -104,33 +100,24 @@ fun MindfulPauseOverlay(
 
             Box(
                 contentAlignment = Alignment.Center,
-                modifier = Modifier.size(180.dp),
+                modifier = Modifier.size(144.dp),
             ) {
-                Box(
-                    modifier =
-                        Modifier
-                            .size(160.dp)
-                            .scale(breathScale)
-                            .background(
-                                Color(0xFF4ADE80).copy(alpha = 0.18f),
-                                CircleShape,
-                            ),
-                )
-                Box(
-                    modifier =
-                        Modifier
-                            .size(104.dp)
-                            .scale(breathScale)
-                            .background(
-                                Color(0xFF4ADE80).copy(alpha = 0.35f),
-                                CircleShape,
-                            ),
+                CircularProgressIndicator(
+                    progress = { animatedProgress },
+                    modifier = Modifier.fillMaxSize(),
+                    color = accentColor,
+                    trackColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    strokeWidth = 2.dp,
+                    strokeCap = StrokeCap.Round,
                 )
                 Text(
                     text = if (remainingSeconds > 0) "${remainingSeconds}s" else "Ready",
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White,
+                    style =
+                        MaterialTheme.typography.headlineLarge.copy(
+                            fontFeatureSettings = "tnum",
+                        ),
+                    fontWeight = FontWeight.Light,
+                    color = MaterialTheme.colorScheme.onBackground,
                 )
             }
 
@@ -138,15 +125,17 @@ fun MindfulPauseOverlay(
 
             Button(
                 onClick = onDismiss,
+                shape = RoundedCornerShape(12.dp),
                 colors =
                     ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF4ADE80),
-                        contentColor = Color(0xFF0A1315),
+                        containerColor = accentColor,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
                     ),
                 modifier = Modifier.fillMaxWidth().height(50.dp),
             ) {
                 Text(
                     text = "Stay Mindful (Go Back)",
+                    color = MaterialTheme.colorScheme.onPrimary,
                     fontWeight = FontWeight.SemiBold,
                 )
             }
@@ -156,6 +145,7 @@ fun MindfulPauseOverlay(
             OutlinedButton(
                 onClick = onProceed,
                 enabled = remainingSeconds == 0,
+                shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.fillMaxWidth().height(48.dp),
             ) {
                 Text(
@@ -167,9 +157,9 @@ fun MindfulPauseOverlay(
                         },
                     color =
                         if (remainingSeconds == 0) {
-                            Color.White
+                            MaterialTheme.colorScheme.onBackground
                         } else {
-                            Color.White.copy(alpha = 0.4f)
+                            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
                         },
                 )
             }

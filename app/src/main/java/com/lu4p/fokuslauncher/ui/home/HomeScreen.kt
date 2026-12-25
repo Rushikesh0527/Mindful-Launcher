@@ -2,6 +2,8 @@ package com.lu4p.fokuslauncher.ui.home
 
 import android.widget.Toast
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.LocalIndication
@@ -29,15 +31,20 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -86,6 +93,7 @@ import com.lu4p.fokuslauncher.ui.components.PomodoroWidget
 import com.lu4p.fokuslauncher.pomodoro.PomodoroUiState
 import com.lu4p.fokuslauncher.data.model.PomodoroMode
 import com.lu4p.fokuslauncher.ui.components.ScreenTimeWidget
+import com.lu4p.fokuslauncher.ui.components.FokusIconButton
 import com.lu4p.fokuslauncher.ui.components.FokusOutlinedButton
 import com.lu4p.fokuslauncher.ui.components.LauncherIcon
 import com.lu4p.fokuslauncher.ui.components.MinimalIcons
@@ -98,7 +106,14 @@ import com.lu4p.fokuslauncher.ui.util.OnResumeEffect
 import com.lu4p.fokuslauncher.ui.util.appOptionsAccessibilityAction
 import com.lu4p.fokuslauncher.ui.util.clickableNoRippleWithSystemSound
 import com.lu4p.fokuslauncher.ui.util.combinedClickableWithSystemSound
+import com.lu4p.fokuslauncher.ui.util.pressScaleCombinedClickable
 import com.lu4p.fokuslauncher.ui.util.LocalSystemClickSound
+import com.lu4p.fokuslauncher.ui.widgets.HostedWidgetView
+import com.lu4p.fokuslauncher.ui.widgets.WidgetHostEventHandler
+import com.lu4p.fokuslauncher.ui.widgets.WidgetPageViewModel
+import com.lu4p.fokuslauncher.ui.widgets.WidgetProviderPickerDialog
+import com.lu4p.fokuslauncher.data.model.HostedWidget
+import com.lu4p.fokuslauncher.data.model.WidgetPlacement
 import com.lu4p.fokuslauncher.utils.LockScreenHelper
 
 private val LocalHomeIconLoader = compositionLocalOf<suspend (AppInfo) -> android.graphics.drawable.Drawable?> { { null } }
@@ -109,11 +124,13 @@ fun HomeScreen(
     viewModel: HomeViewModel = hiltViewModel(),
     globalSearchSettingsViewModel: com.lu4p.fokuslauncher.ui.settings.GlobalSearchSettingsViewModel = hiltViewModel(),
     mindfulPauseViewModel: com.lu4p.fokuslauncher.ui.settings.MindfulPauseSettingsViewModel = hiltViewModel(),
+    widgetPageViewModel: WidgetPageViewModel = hiltViewModel(),
     onOpenSettings: () -> Unit = {},
     onOpenEditHomeApps: () -> Unit = {},
     onOpenEditShortcuts: () -> Unit = {},
     onOpenGlobalSearch: () -> Unit = {},
     onOpenRssFeed: () -> Unit = {},
+    onOpenWidgetPage: () -> Unit = {},
 ) {
     val lifecycleOwner = LocalLifecycleOwner.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -141,7 +158,22 @@ fun HomeScreen(
     val appMenuTarget by viewModel.appMenuTarget.collectAsStateWithLifecycle()
     val appMenuShortcuts by viewModel.appMenuShortcuts.collectAsStateWithLifecycle()
     val showHomeScreenMenu by viewModel.showHomeScreenMenu.collectAsStateWithLifecycle()
+    val widgetPageUiState by widgetPageViewModel.uiState.collectAsStateWithLifecycle()
+    val homeHostedWidgets = widgetPageUiState.homeWidgets
     val context = LocalContext.current
+
+    WidgetHostEventHandler(widgetPageViewModel)
+
+    DisposableEffect(widgetPageViewModel, homeHostedWidgets.isNotEmpty()) {
+        if (homeHostedWidgets.isNotEmpty()) {
+            widgetPageViewModel.startListening()
+        }
+        onDispose { }
+    }
+
+    BackHandler(enabled = widgetPageUiState.homeManageMode) {
+        widgetPageViewModel.exitHomeManageMode()
+    }
     val onFavoriteClick = viewModel::launchFavorite
     LaunchedEffect(viewModel, context) {
         viewModel.noteStorageErrors.collect {
@@ -154,6 +186,7 @@ fun HomeScreen(
         when (shortcut.target) {
             is com.lu4p.fokuslauncher.data.model.ShortcutTarget.GlobalSearch -> onOpenGlobalSearch()
             is com.lu4p.fokuslauncher.data.model.ShortcutTarget.RssFeed -> onOpenRssFeed()
+            is com.lu4p.fokuslauncher.data.model.ShortcutTarget.WidgetPage -> onOpenWidgetPage()
             else -> viewModel.launchShortcut(shortcut)
         }
     }
@@ -203,6 +236,16 @@ fun HomeScreen(
             worldClockUiState = worldClockUiState,
             countdownUiState = countdownUiState,
             homeExtraWidgets = homeExtraWidgets,
+            hostedHomeWidgets = homeHostedWidgets,
+            hostedHomeManageMode = widgetPageUiState.homeManageMode,
+            createHostedWidgetView = widgetPageViewModel::createWidgetView,
+            canConfigureHostedWidget = widgetPageViewModel::canConfigureWidget,
+            onEnterHostedWidgetEdit = widgetPageViewModel::enterHomeManageMode,
+            onExitHostedWidgetEdit = widgetPageViewModel::exitHomeManageMode,
+            onConfigureHostedWidget = widgetPageViewModel::configureWidget,
+            onRemoveHostedWidget = widgetPageViewModel::removeWidget,
+            onMoveHostedWidget = widgetPageViewModel::moveWidget,
+            onResizeHostedWidget = widgetPageViewModel::resizeWidget,
             notificationIndicatorUiState = notificationIndicatorUiState,
             favorites = favorites,
             installedApps = allInstalledApps,
@@ -263,7 +306,16 @@ fun HomeScreen(
 
     if (showHomeScreenMenu) {
         HomeScreenLongPressSheet(
+            hasHostedWidgets = homeHostedWidgets.isNotEmpty(),
             onDismiss = { viewModel.dismissHomeScreenMenu() },
+            onAddWidget = {
+                viewModel.dismissHomeScreenMenu()
+                widgetPageViewModel.openProviderPicker(WidgetPlacement.HOME)
+            },
+            onManageWidgets = {
+                viewModel.dismissHomeScreenMenu()
+                widgetPageViewModel.enterHomeManageMode()
+            },
             onEditHomeScreen = {
                 viewModel.dismissHomeScreenMenu()
                 onOpenEditHomeApps()
@@ -276,6 +328,14 @@ fun HomeScreen(
                 viewModel.dismissHomeScreenMenu()
                 onOpenSettings()
             }
+        )
+    }
+
+    if (widgetPageUiState.showProviderPicker) {
+        WidgetProviderPickerDialog(
+            providers = widgetPageUiState.providers,
+            onSelect = widgetPageViewModel::addProvider,
+            onDismiss = widgetPageViewModel::dismissProviderPicker,
         )
     }
 
@@ -321,6 +381,16 @@ fun HomeScreenContent(
     worldClockUiState: HomeWorldClockUiState = HomeWorldClockUiState(),
     countdownUiState: HomeCountdownUiState = HomeCountdownUiState(),
     homeExtraWidgets: List<HomeExtraWidgetEntry> = emptyList(),
+    hostedHomeWidgets: List<HostedWidget> = emptyList(),
+    hostedHomeManageMode: Boolean = false,
+    createHostedWidgetView: (Int) -> android.view.View? = { null },
+    canConfigureHostedWidget: (Int) -> Boolean = { false },
+    onEnterHostedWidgetEdit: () -> Unit = {},
+    onExitHostedWidgetEdit: () -> Unit = {},
+    onConfigureHostedWidget: (Int) -> Unit = {},
+    onRemoveHostedWidget: (HostedWidget) -> Unit = {},
+    onMoveHostedWidget: (String, Int) -> Unit = { _, _ -> },
+    onResizeHostedWidget: (String, Int) -> Unit = { _, _ -> },
     notificationIndicatorUiState: HomeNotificationIndicatorUiState =
         HomeNotificationIndicatorUiState(),
     installedApps: List<AppInfo> = emptyList(),
@@ -372,7 +442,7 @@ fun HomeScreenContent(
             HomeContentLayout(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 32.dp)
+                    .padding(horizontal = 20.dp)
                     .windowInsetsPadding(WindowInsets.statusBarsIgnoringVisibility)
                     .padding(top = 48.dp)
                     .navigationBarsPadding()
@@ -389,6 +459,16 @@ fun HomeScreenContent(
                     worldClockUiState = worldClockUiState,
                     countdownUiState = countdownUiState,
                     homeExtraWidgets = homeExtraWidgets,
+                    hostedHomeWidgets = hostedHomeWidgets,
+                    hostedHomeManageMode = hostedHomeManageMode,
+                    createHostedWidgetView = createHostedWidgetView,
+                    canConfigureHostedWidget = canConfigureHostedWidget,
+                    onEnterHostedWidgetEdit = onEnterHostedWidgetEdit,
+                    onExitHostedWidgetEdit = onExitHostedWidgetEdit,
+                    onConfigureHostedWidget = onConfigureHostedWidget,
+                    onRemoveHostedWidget = onRemoveHostedWidget,
+                    onMoveHostedWidget = onMoveHostedWidget,
+                    onResizeHostedWidget = onResizeHostedWidget,
                     showAtAGlance = showAtAGlance,
                     onClockClick = onClockClick,
                     onDateClick = onDateClick,
@@ -528,6 +608,16 @@ private fun HomeWidgetsSection(
     worldClockUiState: HomeWorldClockUiState,
     countdownUiState: HomeCountdownUiState,
     homeExtraWidgets: List<HomeExtraWidgetEntry>,
+    hostedHomeWidgets: List<HostedWidget> = emptyList(),
+    hostedHomeManageMode: Boolean = false,
+    createHostedWidgetView: (Int) -> android.view.View? = { null },
+    canConfigureHostedWidget: (Int) -> Boolean = { false },
+    onEnterHostedWidgetEdit: () -> Unit = {},
+    onExitHostedWidgetEdit: () -> Unit = {},
+    onConfigureHostedWidget: (Int) -> Unit = {},
+    onRemoveHostedWidget: (HostedWidget) -> Unit = {},
+    onMoveHostedWidget: (String, Int) -> Unit = { _, _ -> },
+    onResizeHostedWidget: (String, Int) -> Unit = { _, _ -> },
     showAtAGlance: Boolean = false,
     onClockClick: () -> Unit,
     onDateClick: () -> Unit,
@@ -758,6 +848,58 @@ private fun HomeWidgetsSection(
             }
         }
     }
+
+    if (hostedHomeWidgets.isNotEmpty()) {
+        val hostedTopPad =
+            if (pomodoroUiState.showWidget || (mediaUiState.showWidget && mediaUiState.playback != null)) {
+                16.dp
+            } else {
+                nextTopPad
+            }
+        Column(
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier =
+                Modifier.fillMaxWidth()
+                    .padding(top = hostedTopPad)
+                    .animateContentSize(),
+        ) {
+            if (hostedHomeManageMode) {
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    Surface(
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        contentColor = MaterialTheme.colorScheme.primary,
+                        shape = RoundedCornerShape(18.dp),
+                        modifier = Modifier.align(Alignment.CenterEnd),
+                    ) {
+                        FokusIconButton(onClick = onExitHostedWidgetEdit) {
+                            LauncherIcon(
+                                Icons.Default.Check,
+                                stringResource(R.string.action_done),
+                                tint = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+                    }
+                }
+            }
+            hostedHomeWidgets.forEachIndexed { index, widget ->
+                HostedWidgetView(
+                    widget = widget,
+                    editMode = hostedHomeManageMode,
+                    canMoveUp = index > 0,
+                    canMoveDown = index < hostedHomeWidgets.lastIndex,
+                    canConfigure = canConfigureHostedWidget(widget.appWidgetId),
+                    createView = createHostedWidgetView,
+                    onLongPress = onEnterHostedWidgetEdit,
+                    onConfigure = { onConfigureHostedWidget(widget.appWidgetId) },
+                    onRemove = { onRemoveHostedWidget(widget) },
+                    onMoveUp = { onMoveHostedWidget(widget.id, -1) },
+                    onMoveDown = { onMoveHostedWidget(widget.id, 1) },
+                    onResize = { height -> onResizeHostedWidget(widget.id, height) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
+    }
 }
 
 @Composable
@@ -954,7 +1096,7 @@ private fun RightShortcutIcons(
         Box(
             modifier =
                 Modifier.size(touchTargetSize)
-                    .clickableNoRippleWithSystemSound { onIconClick(shortcut) }
+                    .pressScaleCombinedClickable(onClick = { onIconClick(shortcut) })
                     .testTag("right_shortcut_icon_$index"),
             contentAlignment = iconAlignment,
         ) {
@@ -1048,9 +1190,8 @@ private fun FavoriteAppItem(
         horizontalAlignment = horizontalAlignment,
         modifier =
             Modifier.fillMaxWidth()
-                .combinedClickableWithSystemSound(
-                    indication = LocalIndication.current,
-                    interactionSource = remember { MutableInteractionSource() },
+                .pressScaleCombinedClickable(
+                    pressedScale = 0.97f,
                     onClick = onClick,
                     onLongClick = onLongPress,
                 )
@@ -1144,12 +1285,29 @@ private fun NotificationIndicatorDot(color: Color, modifier: Modifier = Modifier
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun HomeScreenLongPressSheet(
+    hasHostedWidgets: Boolean,
     onDismiss: () -> Unit,
+    onAddWidget: () -> Unit,
+    onManageWidgets: () -> Unit,
     onEditHomeScreen: () -> Unit,
     onEditShortcuts: () -> Unit,
     onOpenSettings: () -> Unit
 ) {
     FokusBottomSheet(onDismissRequest = onDismiss) {
+        SheetActionRow(
+            label = stringResource(R.string.add_widget),
+            onClick = onAddWidget,
+            icon = Icons.Default.Add,
+            iconContentDescription = stringResource(R.string.add_widget),
+        )
+        if (hasHostedWidgets) {
+            SheetActionRow(
+                label = stringResource(R.string.manage_widgets),
+                onClick = onManageWidgets,
+                icon = Icons.Default.Edit,
+                iconContentDescription = stringResource(R.string.manage_widgets),
+            )
+        }
         SheetActionRow(
             label = stringResource(R.string.settings_edit_home_screen),
             onClick = onEditHomeScreen,

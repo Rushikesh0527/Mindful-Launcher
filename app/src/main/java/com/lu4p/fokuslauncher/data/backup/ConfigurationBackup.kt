@@ -93,7 +93,8 @@ class ConfigurationBackup @Inject constructor(
     fun parse(text: String): Snapshot {
         require(text.toByteArray(Charsets.UTF_8).size <= MAX_BYTES)
         val root = JSONObject(text)
-        require(root.get("format") == FORMAT && root.get("version") == 1)
+        val format = root.optString("format")
+        require((format == FORMAT || format == LEGACY_FORMAT) && root.get("version") == 1)
         val rawPreferences = root.getJSONObject("preferences")
         // Older backups may still include the retired drawer keyboard setting.
         rawPreferences.remove("drawer_scroll_to_top_auto_keyboard")
@@ -232,7 +233,8 @@ class ConfigurationBackup @Inject constructor(
     companion object {
         const val MAX_BYTES = 16 * 1024 * 1024
         private const val MAX_FONT_BYTES = 8 * 1024 * 1024
-        private const val FORMAT = "fokus-launcher-configuration"
+        private const val FORMAT = "mindful-launcher-configuration"
+        private const val LEGACY_FORMAT = "fokus-launcher-configuration"
 
         private val preferenceTypes = buildMap {
             listOf(
@@ -245,6 +247,7 @@ class ConfigurationBackup @Inject constructor(
                 "profile_display_names", "home_alignment", "launcher_visual_style", "home_app_icon_mode",
                 "launcher_font_family", "launcher_custom_font_display_name", "app_locale_tag",
                 "two_finger_swipe_up", "two_finger_swipe_down", "two_finger_swipe_left", "two_finger_swipe_right",
+                "configuration_export_destination",
             ).forEach { put(it, Type.STRING) }
             listOf(
                 "show_status_bar", "show_home_clock", "show_home_date", "show_home_weather",

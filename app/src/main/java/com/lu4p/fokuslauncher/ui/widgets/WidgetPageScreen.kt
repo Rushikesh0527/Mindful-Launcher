@@ -1,12 +1,6 @@
 package com.lu4p.fokuslauncher.ui.widgets
 
-import android.app.Activity
-import android.appwidget.AppWidgetManager
-import android.content.Intent
-import android.widget.Toast
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -17,35 +11,42 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.outlined.Widgets
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.zIndex
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lu4p.fokuslauncher.R
-import com.lu4p.fokuslauncher.WidgetConfigurationActivity
+import com.lu4p.fokuslauncher.data.model.WidgetPlacement
 import com.lu4p.fokuslauncher.ui.components.FokusBottomSheet
 import com.lu4p.fokuslauncher.ui.components.FokusIconButton
 import com.lu4p.fokuslauncher.ui.components.SheetActionRow
@@ -56,46 +57,14 @@ fun WidgetPageScreen(
         modifier: Modifier = Modifier,
         viewModel: WidgetPageViewModel = hiltViewModel(),
 ) {
-    val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-
-    val bindLauncher =
-            rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-                    result ->
-                viewModel.onBindResult(result.resultCode == Activity.RESULT_OK)
-            }
-    val configureLauncher =
-            rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-                    result ->
-                viewModel.onConfigureResult(result.resultCode == Activity.RESULT_OK)
-            }
 
     DisposableEffect(viewModel) {
         viewModel.startListening()
         onDispose { viewModel.leaveWidgetPage() }
     }
 
-    LaunchedEffect(viewModel, context) {
-        viewModel.events.collect { event ->
-            when (event) {
-                is WidgetPageEvent.RequestBind -> {
-                    bindLauncher.launch(
-                            Intent(AppWidgetManager.ACTION_APPWIDGET_BIND).apply {
-                                putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, event.appWidgetId)
-                                putExtra(AppWidgetManager.EXTRA_APPWIDGET_PROVIDER, event.provider)
-                            }
-                    )
-                }
-                is WidgetPageEvent.RequestConfigure -> {
-                    configureLauncher.launch(
-                            WidgetConfigurationActivity.createIntent(context, event.appWidgetId)
-                    )
-                }
-                is WidgetPageEvent.ShowToast ->
-                        Toast.makeText(context, event.messageRes, Toast.LENGTH_SHORT).show()
-            }
-        }
-    }
+    WidgetHostEventHandler(viewModel)
 
     val leavePage = {
         viewModel.exitManageMode()
@@ -107,12 +76,14 @@ fun WidgetPageScreen(
     WidgetPageContent(
             uiState = uiState,
             createWidgetView = viewModel::createWidgetView,
+            canConfigureWidget = viewModel::canConfigureWidget,
             onLongPress = viewModel::openActions,
             onEditWidgets = viewModel::editWidgets,
-            onAddWidget = viewModel::openProviderPicker,
+            onAddWidget = { viewModel.openProviderPicker(WidgetPlacement.WIDGET_PAGE) },
             onDismissActions = viewModel::dismissActions,
             onDismissPicker = viewModel::dismissProviderPicker,
             onSelectProvider = viewModel::addProvider,
+            onConfigureWidget = { widget -> viewModel.configureWidget(widget.appWidgetId) },
             onRemoveWidget = viewModel::removeWidget,
             onMoveWidget = viewModel::moveWidget,
             onResizeWidget = viewModel::resizeWidget,
@@ -126,12 +97,14 @@ fun WidgetPageScreen(
 fun WidgetPageContent(
         uiState: WidgetPageUiState,
         createWidgetView: (Int) -> android.view.View?,
+        canConfigureWidget: (Int) -> Boolean = { false },
         onLongPress: () -> Unit,
         onEditWidgets: () -> Unit,
         onAddWidget: () -> Unit,
         onDismissActions: () -> Unit,
         onDismissPicker: () -> Unit,
         onSelectProvider: (com.lu4p.fokuslauncher.data.widget.WidgetProviderInfo) -> Unit,
+        onConfigureWidget: (com.lu4p.fokuslauncher.data.model.HostedWidget) -> Unit = {},
         onRemoveWidget: (com.lu4p.fokuslauncher.data.model.HostedWidget) -> Unit,
         onMoveWidget: (String, Int) -> Unit,
         onResizeWidget: (String, Int) -> Unit,
@@ -143,7 +116,7 @@ fun WidgetPageContent(
             modifier =
                     modifier
                             .fillMaxSize()
-                            .background(Color.Black.copy(alpha = 0.86f))
+                            .background(Color(0xFF09090B).copy(alpha = 0.88f))
                             .combinedClickable(
                                     interactionSource = interactionSource,
                                     indication = null,
@@ -152,7 +125,8 @@ fun WidgetPageContent(
                             )
                             .testTag("widget_page")
     ) {
-        if (uiState.widgets.isEmpty() && uiState.widgetsLoaded) {
+        val pageWidgets = uiState.pageWidgets
+        if (pageWidgets.isEmpty() && uiState.widgetsLoaded) {
             Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
@@ -162,21 +136,33 @@ fun WidgetPageContent(
                                     .navigationBarsPadding()
                                     .padding(32.dp),
             ) {
+                Icon(
+                        imageVector = Icons.Outlined.Widgets,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.secondary,
+                        modifier = Modifier.size(32.dp),
+                )
+                Spacer(Modifier.height(12.dp))
                 Text(
                         text = stringResource(R.string.no_widgets),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.secondary,
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Medium),
+                        color = MaterialTheme.colorScheme.onBackground,
                 )
-                Spacer(Modifier.padding(top = 12.dp))
-                FokusIconButton(onClick = onAddWidget) {
-                    com.lu4p.fokuslauncher.ui.components.LauncherIcon(
-                            Icons.Default.Add,
-                            stringResource(R.string.add_widget),
-                            tint = MaterialTheme.colorScheme.primary,
+                Spacer(Modifier.height(16.dp))
+                FilledTonalButton(
+                        onClick = onAddWidget,
+                        shape = RoundedCornerShape(12.dp),
+                ) {
+                    Icon(
+                            imageVector = Icons.Default.Add,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
                     )
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.add_widget))
                 }
             }
-        } else if (uiState.widgets.isNotEmpty()) {
+        } else if (pageWidgets.isNotEmpty()) {
             LazyColumn(
                     verticalArrangement = Arrangement.spacedBy(18.dp),
                     modifier =
@@ -211,15 +197,17 @@ fun WidgetPageContent(
                         }
                     }
                 }
-                items(uiState.widgets, key = { it.id }) { widget ->
-                    val index = uiState.widgets.indexOf(widget)
+                items(pageWidgets, key = { it.id }) { widget ->
+                    val index = pageWidgets.indexOf(widget)
                     HostedWidgetView(
                             widget = widget,
                             editMode = uiState.manageMode,
                             canMoveUp = index > 0,
-                            canMoveDown = index < uiState.widgets.lastIndex,
+                            canMoveDown = index < pageWidgets.lastIndex,
+                            canConfigure = canConfigureWidget(widget.appWidgetId),
                             createView = createWidgetView,
                             onLongPress = onEditWidgets,
+                            onConfigure = { onConfigureWidget(widget) },
                             onRemove = { onRemoveWidget(widget) },
                             onMoveUp = { onMoveWidget(widget.id, -1) },
                             onMoveDown = { onMoveWidget(widget.id, 1) },

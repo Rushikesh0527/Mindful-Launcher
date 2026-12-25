@@ -64,6 +64,10 @@ import com.lu4p.fokuslauncher.ui.util.OnResumeEffect
 import com.lu4p.fokuslauncher.ui.util.clickableWithSystemSound
 import com.lu4p.fokuslauncher.ui.util.rememberLocallyReorderedList
 import com.lu4p.fokuslauncher.ui.util.rememberVerticalSlotReorderState
+import com.lu4p.fokuslauncher.data.model.WidgetPlacement
+import com.lu4p.fokuslauncher.ui.widgets.WidgetHostEventHandler
+import com.lu4p.fokuslauncher.ui.widgets.WidgetPageViewModel
+import com.lu4p.fokuslauncher.ui.widgets.WidgetProviderPickerDialog
 import com.lu4p.fokuslauncher.usage.UsageStatsHelper
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -71,12 +75,15 @@ import com.lu4p.fokuslauncher.usage.UsageStatsHelper
 fun HomeWidgetsSettingsScreen(
         viewModel: SettingsViewModel = hiltViewModel(),
         globalSearchViewModel: GlobalSearchSettingsViewModel = hiltViewModel(),
+        widgetPageViewModel: WidgetPageViewModel = hiltViewModel(),
         onNavigateBack: () -> Unit = {},
         onOpenPomodoroSettings: () -> Unit = {},
         backgroundScrim: Color = FokusBackdrop.ScrimColorWithoutBlur
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val globalSearchState by globalSearchViewModel.uiState.collectAsStateWithLifecycle()
+    val widgetPageState by widgetPageViewModel.uiState.collectAsStateWithLifecycle()
+    WidgetHostEventHandler(widgetPageViewModel)
     val context = LocalContext.current
     val resources = LocalResources.current
     val noteFolder by viewModel.homeNoteFolderFlow.collectAsStateWithLifecycle(initialValue = "")
@@ -106,29 +113,13 @@ fun HomeWidgetsSettingsScreen(
             }
         }
     }
-    val activity = LocalActivity.current
     val showAppPickerFor = remember { mutableStateOf<String?>(null) }
-
-    val (hasCoarseLocationPermission, requestCoarseLocation) =
-            rememberCoarseLocationPermission(context, activity)
 
     var mediaNotificationAccessTick by remember { mutableIntStateOf(0) }
     var pendingMediaEnable by remember { mutableStateOf(false) }
     var usageAccessTick by remember { mutableIntStateOf(0) }
     var pendingScreenTimeEnable by remember { mutableStateOf(false) }
-    var showAddOtherWidget by remember { mutableStateOf(false) }
-    var editingCityId by remember { mutableStateOf<String?>(null) }
-    var pendingEditNewestCity by remember { mutableStateOf(false) }
-    var editingCountdownId by remember { mutableStateOf<String?>(null) }
-    var pendingEditNewestCountdown by remember { mutableStateOf(false) }
     val lifecycleOwner = LocalLifecycleOwner.current
-    val extraWidgetsSource = uiState.homeExtraWidgets
-    val citiesById = remember(uiState.worldClockCities) { uiState.worldClockCities.associateBy { it.id } }
-    val eventsById = remember(uiState.countdownEvents) { uiState.countdownEvents.associateBy { it.id } }
-    val localExtras = rememberLocallyReorderedList(extraWidgetsSource)
-    val extraWidgets = localExtras.items
-    val reorderState = rememberVerticalSlotReorderState()
-    val onExtraCommit by rememberUpdatedState(viewModel::setHomeExtraWidgets)
     OnResumeEffect(lifecycleOwner) {
         mediaNotificationAccessTick++
         usageAccessTick++
@@ -170,6 +161,44 @@ fun HomeWidgetsSettingsScreen(
         )
 
         LazyColumn(modifier = Modifier.fillMaxSize()) {
+            item {
+                SettingsRow(
+                        label = stringResource(R.string.add_widget),
+                        subtitle =
+                                if (widgetPageState.homeWidgets.isEmpty()) {
+                                    "Add TickTick or other Android widgets directly to Home"
+                                } else {
+                                    "${widgetPageState.homeWidgets.size} widget(s) on Home"
+                                },
+                        onClick = { widgetPageViewModel.openProviderPicker(WidgetPlacement.HOME) },
+                )
+            }
+            items(
+                    widgetPageState.homeWidgets,
+                    key = { "home_app_widget_${it.id}" },
+            ) { hosted ->
+                Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 6.dp),
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                                text = hosted.label.ifBlank { hosted.providerPackageName },
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onBackground,
+                        )
+                        Text(
+                                text = "${hosted.heightDp}dp",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.secondary,
+                        )
+                    }
+                    FokusTextButton(onClick = { widgetPageViewModel.removeWidget(hosted) }) {
+                        Text(stringResource(R.string.settings_remove_other_widget))
+                    }
+                }
+            }
+            item { SettingsDivider() }
             items(
                     listOf(
                             Triple(R.string.settings_show_home_clock, uiState.showHomeClock, viewModel::setShowHomeClock),
@@ -188,51 +217,6 @@ fun HomeWidgetsSettingsScreen(
                         currentStyle = uiState.homeDateFormatStyle,
                         enabled = uiState.showHomeDate,
                         onStyleSelected = viewModel::setHomeDateFormatStyle,
-                )
-            }
-            items(
-                    listOf(
-                            Triple(R.string.settings_show_home_weather, uiState.showHomeWeather, viewModel::setShowHomeWeather),
-                    ),
-                    key = { it.first },
-            ) { (labelRes, checked, onChange) ->
-                SettingsToggleRow(
-                        label = stringResource(labelRes),
-                        checked = checked,
-                        onCheckedChange = onChange,
-                )
-            }
-            item {
-                SettingsToggleRow(
-                        label = stringResource(R.string.settings_show_home_air_quality),
-                        subtitle =
-                                stringResource(R.string.settings_show_home_air_quality_subtitle),
-                        checked = uiState.showHomeAirQuality,
-                        enabled = uiState.showHomeWeather,
-                        onCheckedChange = viewModel::setShowHomeAirQuality,
-                )
-            }
-            item {
-                AirQualityScaleDropdown(
-                        currentScale = uiState.airQualityScale,
-                        enabled = uiState.showHomeWeather && uiState.showHomeAirQuality,
-                        onScaleSelected = viewModel::setAirQualityScale,
-                )
-            }
-            item {
-                SettingsToggleRow(
-                        label = stringResource(R.string.settings_show_world_clock_weather),
-                        subtitle =
-                                stringResource(R.string.settings_show_world_clock_weather_subtitle),
-                        checked = uiState.showWorldClockWeather,
-                        onCheckedChange = viewModel::setShowWorldClockWeather,
-                )
-            }
-            item {
-                TemperatureUnitDropdown(
-                        currentUnit = uiState.temperatureUnit,
-                        enabled = uiState.showHomeWeather || uiState.showWorldClockWeather,
-                        onUnitSelected = viewModel::setTemperatureUnit,
                 )
             }
             item {
@@ -299,19 +283,12 @@ fun HomeWidgetsSettingsScreen(
                 SettingsToggleRow(
                         label = stringResource(R.string.settings_show_home_media),
                         subtitle =
-                                when {
-                                    !mediaNotificationAccessEnabled ->
-                                            stringResource(
-                                                    R.string
-                                                            .settings_show_home_media_subtitle_grant_access
-                                            )
-                                    uiState.showHomePomodoro ->
-                                            stringResource(
-                                                    R.string
-                                                            .settings_show_home_media_or_pomodoro_exclusive
-                                            )
-                                    else ->
-                                            stringResource(R.string.settings_show_home_media_subtitle)
+                                if (!mediaNotificationAccessEnabled) {
+                                    stringResource(
+                                            R.string.settings_show_home_media_subtitle_grant_access
+                                    )
+                                } else {
+                                    stringResource(R.string.settings_show_home_media_subtitle)
                                 },
                         checked = uiState.showHomeMedia,
                         onCheckedChange = { checked ->
@@ -329,116 +306,6 @@ fun HomeWidgetsSettingsScreen(
                         },
                 )
             }
-            item {
-                SettingsRow(
-                        label = stringResource(R.string.settings_pomodoro_title),
-                        subtitle =
-                                stringResource(
-                                        R.string.settings_pomodoro_configure_subtitle,
-                                        stringResource(R.string.pomodoro_mode_focus),
-                                ),
-                        onClick = onOpenPomodoroSettings,
-                )
-            }
-            item { SettingsDivider() }
-            item {
-                SettingsRow(
-                        label = stringResource(R.string.settings_home_extra_widgets),
-                        subtitle =
-                                if (extraWidgets.isEmpty()) {
-                                    stringResource(R.string.settings_home_extra_widgets_empty)
-                                } else {
-                                    null
-                                },
-                )
-            }
-            items(
-                    count = extraWidgets.size,
-                    key = { extraWidgets[it].stableKey },
-            ) { index ->
-                val entry = extraWidgets[index]
-                val title: String
-                val subtitle: String
-                when (entry) {
-                    is HomeExtraWidgetEntry.WorldClock -> {
-                        val city = citiesById[entry.cityId]
-                        title = city?.label ?: stringResource(R.string.settings_world_clock_cities)
-                        subtitle =
-                                if (city == null) {
-                                    stringResource(R.string.settings_world_clock_cities_empty)
-                                } else {
-                                    val zone = displayNameForTimeZoneId(city.timeZoneId)
-                                    val offset = formatUtcOffsetLabel(city.timeZoneId)
-                                    "$zone · $offset"
-                                }
-                    }
-                    is HomeExtraWidgetEntry.Countdown -> {
-                        val event = eventsById[entry.eventId]
-                        title = event?.title ?: stringResource(R.string.settings_countdown_event)
-                        subtitle =
-                                if (event == null) {
-                                    stringResource(R.string.settings_countdown_event_empty)
-                                } else {
-                                    formatCountdownDateTimeLabel(context, event)
-                                }
-                    }
-                }
-                Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier =
-                                Modifier.fillMaxWidth()
-                                        .heightIn(min = 56.dp)
-                                        .graphicsLayer {
-                                            translationY = reorderState.translationYForIndex(index)
-                                        }
-                                        .clickableWithSystemSound {
-                                            when (entry) {
-                                                is HomeExtraWidgetEntry.WorldClock ->
-                                                        editingCityId = entry.cityId
-                                                is HomeExtraWidgetEntry.Countdown ->
-                                                        editingCountdownId = entry.eventId
-                                            }
-                                        }
-                                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                ) {
-                    EditorDragHandleReorderIcon(
-                            reorderState = reorderState,
-                            index = index,
-                            lastIndex = extraWidgets.lastIndex,
-                            onReorder = localExtras::reorder,
-                            onReset = {
-                                reorderState.reset {
-                                    localExtras.onDragEnd(onExtraCommit)
-                                }
-                            },
-                            entry.stableKey,
-                            extraWidgets.size,
-                            onDragGestureStart = localExtras::onDragStart,
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                                text = title,
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onBackground,
-                        )
-                        Text(
-                                text = subtitle,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.secondary,
-                        )
-                    }
-                    FokusTextButton(onClick = { viewModel.removeHomeExtraWidget(entry) }) {
-                        Text(stringResource(R.string.settings_remove_other_widget))
-                    }
-                }
-            }
-            item {
-                SettingsRow(
-                        label = stringResource(R.string.settings_add_other_widget),
-                        onClick = { showAddOtherWidget = true },
-                )
-            }
             if (globalSearchState.showAtAGlance) {
                 item {
                     SettingsToggleRow(
@@ -450,19 +317,6 @@ fun HomeWidgetsSettingsScreen(
                 }
             }
             item { SettingsDivider() }
-            item {
-                WeatherAppSettingRow(
-                        hasCoarseLocationPermission = hasCoarseLocationPermission,
-                        onRequestLocationPermission = requestCoarseLocation,
-                        context = context,
-                        resources = resources,
-                        preferredWeatherTap = uiState.preferredWeatherTap,
-                        allApps = uiState.allApps,
-                        allShortcutActions = uiState.allShortcutActions,
-                        onPickApp = { showAppPickerFor.value = "weather" },
-                        onClear = { viewModel.setPreferredWeatherTap(null) },
-                )
-            }
             items(
                     listOf(
                             WidgetTapPickerRow(
@@ -505,7 +359,6 @@ fun HomeWidgetsSettingsScreen(
                 title = stringResource(R.string.edit_shortcuts_section_all_actions),
                 onSelect = { action ->
                     when (pickerTarget) {
-                        "weather" -> viewModel.setPreferredWeatherTap(action)
                         "clock" -> viewModel.setPreferredClockTap(action)
                         "calendar" -> viewModel.setPreferredCalendarTap(action)
                     }
@@ -516,108 +369,11 @@ fun HomeWidgetsSettingsScreen(
         )
     }
 
-    if (showAddOtherWidget) {
-        FokusAlertDialog(
-                onDismissRequest = { showAddOtherWidget = false },
-                title = { Text(stringResource(R.string.settings_add_other_widget_title)) },
-                text = {
-                    Column {
-                        HomeExtraWidgetAddType.entries.forEach { type ->
-                            SettingsRow(
-                                    label = stringResource(type.labelRes),
-                                    subtitle =
-                                            stringResource(
-                                                    when (type) {
-                                                        HomeExtraWidgetAddType.WORLD_CLOCK ->
-                                                                R.string.settings_show_home_world_clock_subtitle
-                                                        HomeExtraWidgetAddType.COUNTDOWN ->
-                                                                R.string.settings_show_home_countdown_subtitle
-                                                    }
-                                            ),
-                                    horizontalPadding = 0.dp,
-                                    onClick = {
-                                        viewModel.addHomeExtraWidget(type)
-                                        showAddOtherWidget = false
-                                        when (type) {
-                                            HomeExtraWidgetAddType.WORLD_CLOCK ->
-                                                    pendingEditNewestCity = true
-                                            HomeExtraWidgetAddType.COUNTDOWN ->
-                                                    pendingEditNewestCountdown = true
-                                        }
-                                    },
-                            )
-                        }
-                        SettingsRow(
-                                label = "At a Glance",
-                                subtitle = "Quick day, weather & status summary under the date",
-                                horizontalPadding = 0.dp,
-                                onClick = {
-                                    globalSearchViewModel.setShowAtAGlance(true)
-                                    showAddOtherWidget = false
-                                },
-                        )
-                    }
-                },
-                confirmButton = {},
-                dismissButton = {
-                    FokusTextButton(onClick = { showAddOtherWidget = false }) {
-                        Text(stringResource(R.string.action_cancel))
-                    }
-                },
+    if (widgetPageState.showProviderPicker) {
+        WidgetProviderPickerDialog(
+                providers = widgetPageState.providers,
+                onSelect = widgetPageViewModel::addProvider,
+                onDismiss = widgetPageViewModel::dismissProviderPicker,
         )
-    }
-
-    // After adding a world clock, open the newest city for editing.
-    LaunchedEffect(uiState.worldClockCities, pendingEditNewestCity) {
-        if (pendingEditNewestCity) {
-            val newest = uiState.worldClockCities.maxByOrNull { it.position }
-            if (newest != null) {
-                editingCityId = newest.id
-                pendingEditNewestCity = false
-            }
-        }
-    }
-
-    LaunchedEffect(uiState.countdownEvents, pendingEditNewestCountdown) {
-        if (pendingEditNewestCountdown) {
-            val newest = uiState.countdownEvents.lastOrNull()
-            if (newest != null) {
-                editingCountdownId = newest.id
-                pendingEditNewestCountdown = false
-            }
-        }
-    }
-
-    editingCityId?.let { cityId ->
-        val city = citiesById[cityId]
-        if (city != null) {
-            WorldClockCityEditDialog(
-                    title = stringResource(R.string.settings_world_clock_edit_city),
-                    initialLabel = city.label,
-                    initialTimeZoneId = city.timeZoneId,
-                    onDismiss = { editingCityId = null },
-                    onSave = { label, zone ->
-                        if (viewModel.updateWorldClockCity(city.id, label, zone)) {
-                            editingCityId = null
-                        }
-                    },
-            )
-        }
-    }
-
-    editingCountdownId?.let { eventId ->
-        val event = eventsById[eventId]
-        if (event != null) {
-            CountdownEditDialog(
-                    initialTitle = event.title,
-                    initialEpochMillis = event.targetEpochMillis,
-                    onDismiss = { editingCountdownId = null },
-                    onSave = { title, epochMillis ->
-                        if (viewModel.saveCountdownEvent(event.id, title, epochMillis)) {
-                            editingCountdownId = null
-                        }
-                    },
-            )
-        }
     }
 }

@@ -17,6 +17,9 @@ import javax.inject.Singleton
 class ContactsSearchRepository @Inject constructor(
     @ApplicationContext private val context: Context,
 ) {
+    @Volatile
+    private var cachedWhatsAppInstalled: Boolean? = null
+
     fun hasPermission(): Boolean =
         ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS) ==
             PackageManager.PERMISSION_GRANTED
@@ -34,20 +37,20 @@ class ContactsSearchRepository @Inject constructor(
                     ContactsContract.CommonDataKinds.Phone.NUMBER,
                     ContactsContract.CommonDataKinds.Phone.PHOTO_THUMBNAIL_URI,
                 )
-            val pattern = "%$trimmed%"
-            val selection =
-                "${ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME} LIKE ? OR " +
-                    "${ContactsContract.CommonDataKinds.Phone.NUMBER} LIKE ?"
-            val args = arrayOf(pattern, pattern)
+            val filterUri =
+                Uri.withAppendedPath(
+                    ContactsContract.CommonDataKinds.Phone.CONTENT_FILTER_URI,
+                    Uri.encode(trimmed),
+                )
 
             val grouped = LinkedHashMap<Long, MutableContact>()
             runCatching {
                 context.contentResolver
                     .query(
-                        ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+                        filterUri,
                         projection,
-                        selection,
-                        args,
+                        null,
+                        null,
                         "${ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME} ASC",
                     )?.use { cursor ->
                         val idIdx = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.CONTACT_ID)
@@ -70,8 +73,8 @@ class ContactsSearchRepository @Inject constructor(
                                         photoUri = photo,
                                     )
                                 }
-                            val normalized = rawNum.replace(Regex("""[\s\-()]"""), "")
-                            if (entry.numbers.none { it.replace(Regex("""[\s\-()]"""), "") == normalized }) {
+                            val normalized = rawNum.replace(PHONE_STRIP_REGEX, "")
+                            if (entry.numbers.none { it.replace(PHONE_STRIP_REGEX, "") == normalized }) {
                                 entry.numbers.add(rawNum)
                             }
                         }
@@ -105,11 +108,16 @@ class ContactsSearchRepository @Inject constructor(
         runCatching { context.startActivity(intent) }
     }
 
-    fun isWhatsAppInstalled(): Boolean =
-        runCatching {
-            context.packageManager.getPackageInfo("com.whatsapp", 0)
-            true
-        }.getOrDefault(false)
+    fun isWhatsAppInstalled(): Boolean {
+        cachedWhatsAppInstalled?.let { return it }
+        val installed =
+            runCatching {
+                context.packageManager.getPackageInfo("com.whatsapp", 0)
+                true
+            }.getOrDefault(false)
+        cachedWhatsAppInstalled = installed
+        return installed
+    }
 
     fun openWhatsApp(number: String) {
         val digits = number.filter { it.isDigit() || it == '+' }
@@ -134,4 +142,8 @@ class ContactsSearchRepository @Inject constructor(
         val photoUri: String?,
         val numbers: MutableList<String> = mutableListOf(),
     )
+
+    private companion object {
+        val PHONE_STRIP_REGEX = Regex("""[\s\-()]""")
+    }
 }

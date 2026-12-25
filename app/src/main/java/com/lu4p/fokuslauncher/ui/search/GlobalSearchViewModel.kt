@@ -32,6 +32,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
@@ -80,12 +81,17 @@ class GlobalSearchViewModel @Inject constructor(
     }
 
     fun refreshPermissions() {
-        _uiState.update {
-            it.copy(
-                hasContactsPermission = contactsRepo.hasPermission(),
-                hasFilesPermission = filesRepo.hasPermission(),
-                isWhatsAppInstalled = contactsRepo.isWhatsAppInstalled(),
-            )
+        viewModelScope.launch {
+            val contactsPerm = contactsRepo.hasPermission()
+            val filesPerm = filesRepo.hasPermission()
+            val whatsApp = withContext(Dispatchers.IO) { contactsRepo.isWhatsAppInstalled() }
+            _uiState.update {
+                it.copy(
+                    hasContactsPermission = contactsPerm,
+                    hasFilesPermission = filesPerm,
+                    isWhatsAppInstalled = whatsApp,
+                )
+            }
         }
     }
 
@@ -153,38 +159,45 @@ class GlobalSearchViewModel @Inject constructor(
 
         searchJob =
             viewModelScope.launch {
-                delay(120)
-                val contacts =
-                    if (settings.contactsEnabled && contactsRepo.hasPermission()) {
-                        contactsRepo.searchContacts(trimmed, limit = 6)
-                    } else {
-                        emptyList()
+                supervisorScope {
+                    launch {
+                        val contacts =
+                            if (settings.contactsEnabled && contactsRepo.hasPermission()) {
+                                contactsRepo.searchContacts(trimmed, limit = 6)
+                            } else {
+                                emptyList()
+                            }
+                        _uiState.update { it.copy(matchingContacts = contacts) }
                     }
-                val files =
-                    if (settings.filesEnabled && filesRepo.hasPermission() && trimmed.length >= 2) {
-                        filesRepo.searchFiles(trimmed, limit = 8)
-                    } else {
-                        emptyList()
-                    }
-                _uiState.update {
-                    it.copy(
-                        matchingContacts = contacts,
-                        matchingFiles = files,
-                    )
-                }
-
-                // Network tools: Currency & Dictionary (only if no local instant tool matched)
-                if (settings.toolsEnabled && localTool == null) {
-                    val networkTool =
-                        when {
-                            networkToolsRepo.isCurrencyQuery(trimmed) ->
-                                networkToolsRepo.evaluateCurrency(trimmed)
-                            networkToolsRepo.isDefineQuery(trimmed) ->
-                                networkToolsRepo.lookupDefinition(trimmed)
-                            else -> null
+                    launch {
+                        if (settings.filesEnabled && filesRepo.hasPermission() && trimmed.length >= 2) {
+                            delay(35)
+                            val files = filesRepo.searchFiles(trimmed, limit = 8)
+                            _uiState.update { it.copy(matchingFiles = files) }
+                        } else {
+                            _uiState.update { it.copy(matchingFiles = emptyList()) }
                         }
-                    if (networkTool != null) {
-                        _uiState.update { it.copy(instantTool = networkTool) }
+                    }
+                    if (settings.toolsEnabled && localTool == null) {
+                        val isNetworkTool =
+                            networkToolsRepo.isCurrencyQuery(trimmed) ||
+                                networkToolsRepo.isDefineQuery(trimmed)
+                        if (isNetworkTool) {
+                            launch {
+                                delay(120)
+                                val networkTool =
+                                    when {
+                                        networkToolsRepo.isCurrencyQuery(trimmed) ->
+                                            networkToolsRepo.evaluateCurrency(trimmed)
+                                        networkToolsRepo.isDefineQuery(trimmed) ->
+                                            networkToolsRepo.lookupDefinition(trimmed)
+                                        else -> null
+                                    }
+                                if (networkTool != null) {
+                                    _uiState.update { it.copy(instantTool = networkTool) }
+                                }
+                            }
+                        }
                     }
                 }
             }

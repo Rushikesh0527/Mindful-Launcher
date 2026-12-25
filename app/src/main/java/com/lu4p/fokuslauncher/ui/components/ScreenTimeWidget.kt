@@ -25,7 +25,10 @@ fun ScreenTimeWidget(
     onClick: () -> Unit = {},
 ) {
     val textStyle =
-            MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
+            MaterialTheme.typography.titleMedium.copy(
+                    fontWeight = FontWeight.SemiBold,
+                    fontFeatureSettings = "tnum",
+            )
     val textColor = MaterialTheme.colorScheme.onBackground
     val backdropStrength = LocalPhotoWallpaperOutlineWidthDp.current
     val useSharedBackdrop = outlined && backdropStrength > 0f

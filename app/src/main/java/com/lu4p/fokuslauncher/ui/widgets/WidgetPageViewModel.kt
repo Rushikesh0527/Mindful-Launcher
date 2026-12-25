@@ -8,6 +8,7 @@ import com.lu4p.fokuslauncher.R
 import com.lu4p.fokuslauncher.data.local.PreferencesManager
 import com.lu4p.fokuslauncher.data.model.HOSTED_WIDGET_DEFAULT_HEIGHT_DP
 import com.lu4p.fokuslauncher.data.model.HostedWidget
+import com.lu4p.fokuslauncher.data.model.WidgetPlacement
 import com.lu4p.fokuslauncher.data.model.clampHostedWidgetHeightDp
 import com.lu4p.fokuslauncher.data.widget.WidgetHostManager
 import com.lu4p.fokuslauncher.data.widget.WidgetProviderInfo
@@ -16,14 +17,14 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import java.util.UUID
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 
 data class WidgetPageUiState(
@@ -32,8 +33,16 @@ data class WidgetPageUiState(
         val providers: List<WidgetProviderInfo> = emptyList(),
         val showActionSheet: Boolean = false,
         val showProviderPicker: Boolean = false,
+        val pickerPlacement: WidgetPlacement = WidgetPlacement.WIDGET_PAGE,
         val manageMode: Boolean = false,
-)
+        val homeManageMode: Boolean = false,
+) {
+    val homeWidgets: List<HostedWidget>
+        get() = widgets.filter { it.placement == WidgetPlacement.HOME }
+
+    val pageWidgets: List<HostedWidget>
+        get() = widgets.filter { it.placement == WidgetPlacement.WIDGET_PAGE }
+}
 
 sealed interface WidgetPageEvent {
     data class RequestBind(val appWidgetId: Int, val provider: ComponentName) : WidgetPageEvent
@@ -53,8 +62,8 @@ constructor(
     private val _uiState = MutableStateFlow(WidgetPageUiState())
     val uiState: StateFlow<WidgetPageUiState> = _uiState.asStateFlow()
 
-    private val _events = MutableSharedFlow<WidgetPageEvent>(extraBufferCapacity = 1)
-    val events: SharedFlow<WidgetPageEvent> = _events.asSharedFlow()
+    private val _events = Channel<WidgetPageEvent>(Channel.BUFFERED)
+    val events: Flow<WidgetPageEvent> = _events.receiveAsFlow()
 
     private var pendingAdd: PendingWidgetAdd? = null
 
@@ -77,7 +86,9 @@ constructor(
                         showProviderPicker = false,
                         manageMode = false,
                 )
-        stopListening()
+        if (_uiState.value.homeWidgets.isEmpty()) {
+            stopListening()
+        }
     }
 
     fun createWidgetView(appWidgetId: Int) = widgetHostManager.createView(appWidgetId)
@@ -90,10 +101,14 @@ constructor(
         _uiState.value = _uiState.value.copy(showActionSheet = false)
     }
 
-    fun openProviderPicker() {
+    fun openProviderPicker(placement: WidgetPlacement = WidgetPlacement.WIDGET_PAGE) {
         refreshProviders()
         _uiState.value =
-                _uiState.value.copy(showActionSheet = false, showProviderPicker = true)
+                _uiState.value.copy(
+                        showActionSheet = false,
+                        showProviderPicker = true,
+                        pickerPlacement = placement,
+                )
     }
 
     fun dismissProviderPicker() {
@@ -112,16 +127,34 @@ constructor(
         _uiState.value = _uiState.value.copy(manageMode = false)
     }
 
-    fun addProvider(provider: WidgetProviderInfo) {
+    fun enterHomeManageMode() {
+        _uiState.value = _uiState.value.copy(homeManageMode = true)
+    }
+
+    fun exitHomeManageMode() {
+        _uiState.value = _uiState.value.copy(homeManageMode = false)
+    }
+
+    fun addProvider(
+            provider: WidgetProviderInfo,
+            placement: WidgetPlacement = _uiState.value.pickerPlacement,
+    ) {
         val appWidgetId = widgetHostManager.allocateAppWidgetId()
-        pendingAdd = PendingWidgetAdd(appWidgetId, provider)
+        pendingAdd = PendingWidgetAdd(appWidgetId, provider, placement)
         _uiState.value = _uiState.value.copy(showProviderPicker = false)
         if (widgetHostManager.bindAppWidgetIdIfAllowed(appWidgetId, provider.provider)) {
             continueAfterBind()
         } else {
-            _events.tryEmit(WidgetPageEvent.RequestBind(appWidgetId, provider.provider))
+            _events.trySend(WidgetPageEvent.RequestBind(appWidgetId, provider.provider))
         }
     }
+
+    fun configureWidget(appWidgetId: Int) {
+        _events.trySend(WidgetPageEvent.RequestConfigure(appWidgetId))
+    }
+
+    fun canConfigureWidget(appWidgetId: Int): Boolean =
+            widgetHostManager.getAppWidgetInfo(appWidgetId)?.configure != null
 
     fun onBindResult(success: Boolean) {
         if (!success) {
@@ -132,6 +165,11 @@ constructor(
     }
 
     fun onConfigureResult(success: Boolean) {
+        if (pendingAdd == null) {
+            // Reconfiguring an existing widget: keep it even if user cancels.
+            if (success) refreshStoredWidgets()
+            return
+        }
         if (!success) {
             failPendingAdd(R.string.widget_configure_failed)
             return
@@ -153,13 +191,17 @@ constructor(
     fun moveWidget(widgetId: String, direction: Int) {
         viewModelScope.launch {
             val current = storedWidgets().sortedBy { it.position }
-            val from = current.indexOfFirst { it.id == widgetId }
+            val target = current.firstOrNull { it.id == widgetId } ?: return@launch
+            val samePlacement = current.filter { it.placement == target.placement }
+            val otherPlacement = current.filter { it.placement != target.placement }
+            val from = samePlacement.indexOfFirst { it.id == widgetId }
             val to =
-                    (from + direction).takeIf { from >= 0 && it in current.indices }
+                    (from + direction).takeIf { from >= 0 && it in samePlacement.indices }
                             ?: return@launch
+            val reorderedSame =
+                    samePlacement.toMutableList().apply { add(to, removeAt(from)) }
             val reordered =
-                    current.toMutableList()
-                            .apply { add(to, removeAt(from)) }
+                    (reorderedSame + otherPlacement)
                             .mapIndexed { index, widget -> widget.copy(position = index) }
             preferencesManager.setHostedWidgets(reordered)
         }
@@ -183,7 +225,7 @@ constructor(
         val pending = pendingAdd ?: return
         val configure = pending.provider.appWidgetProviderInfo.configure
         if (configure != null) {
-            _events.tryEmit(WidgetPageEvent.RequestConfigure(pending.appWidgetId))
+            _events.trySend(WidgetPageEvent.RequestConfigure(pending.appWidgetId))
         } else {
             persistPendingAdd()
         }
@@ -210,6 +252,7 @@ constructor(
                             label = pending.provider.label,
                             heightDp = clampHostedWidgetHeightDp(heightDp),
                             position = nextPosition,
+                            placement = pending.placement,
                     )
             preferencesManager.setHostedWidgets(current + widget)
         }
@@ -221,7 +264,7 @@ constructor(
     private fun failPendingAdd(messageRes: Int) {
         pendingAdd?.let { widgetHostManager.deleteAppWidgetId(it.appWidgetId) }
         pendingAdd = null
-        _events.tryEmit(WidgetPageEvent.ShowToast(messageRes))
+        _events.trySend(WidgetPageEvent.ShowToast(messageRes))
     }
 
     private fun refreshProviders() {
@@ -298,5 +341,6 @@ constructor(
     private data class PendingWidgetAdd(
             val appWidgetId: Int,
             val provider: WidgetProviderInfo,
+            val placement: WidgetPlacement = WidgetPlacement.WIDGET_PAGE,
     )
 }

@@ -31,13 +31,10 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ChatBubble
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.LocalCafe
 import androidx.compose.material.icons.outlined.LocationOn
-import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
@@ -133,40 +130,22 @@ internal data class DeviceControlToggleRow(
         val onCheckedChange: (Boolean) -> Unit,
 )
 
-internal data class CommunityLink(
+internal data class SupportLink(
         val icon: ImageVector,
         val titleRes: Int,
         val subtitleRes: Int,
         val url: String,
 )
 
-internal const val DISCORD_COMMUNITY_URL = "https://discord.gg/DHVPC9Ty7g"
+internal const val BUY_ME_A_COFFEE_URL = "https://buymeacoffee.com/mindfullauncher"
 
-internal val communityLinks =
+internal val supportLinks =
         listOf(
-                CommunityLink(
-                        Icons.Filled.Star,
-                        R.string.settings_github_title,
-                        R.string.settings_github_subtitle,
-                        "https://github.com/luantak/FokusLauncher",
-                ),
-                CommunityLink(
-                        Icons.Outlined.Translate,
-                        R.string.settings_weblate_title,
-                        R.string.settings_weblate_subtitle,
-                        "https://hosted.weblate.org/engage/fokus-launcher/",
-                ),
-                CommunityLink(
-                        Icons.Filled.ChatBubble,
-                        R.string.settings_matrix_title,
-                        R.string.settings_matrix_subtitle,
-                        DISCORD_COMMUNITY_URL,
-                ),
-                CommunityLink(
+                SupportLink(
                         Icons.Outlined.LocalCafe,
-                        R.string.settings_paypal_title,
-                        R.string.settings_paypal_subtitle,
-                        "https://paypal.me/PScheduikat",
+                        R.string.settings_buy_me_a_coffee_title,
+                        R.string.settings_buy_me_a_coffee_subtitle,
+                        BUY_ME_A_COFFEE_URL,
                 ),
         )
 

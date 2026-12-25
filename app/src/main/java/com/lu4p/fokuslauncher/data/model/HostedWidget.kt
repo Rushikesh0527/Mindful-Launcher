@@ -3,6 +3,17 @@ package com.lu4p.fokuslauncher.data.model
 import org.json.JSONArray
 import org.json.JSONObject
 
+enum class WidgetPlacement {
+    HOME,
+    WIDGET_PAGE;
+
+    companion object {
+        fun fromString(raw: String?): WidgetPlacement =
+                entries.firstOrNull { it.name.equals(raw?.trim(), ignoreCase = true) }
+                        ?: WIDGET_PAGE
+    }
+}
+
 data class HostedWidget(
         val id: String,
         val appWidgetId: Int,
@@ -11,6 +22,7 @@ data class HostedWidget(
         val label: String,
         val heightDp: Int,
         val position: Int,
+        val placement: WidgetPlacement = WidgetPlacement.WIDGET_PAGE,
 )
 
 const val HOSTED_WIDGET_MIN_HEIGHT_DP = 96
@@ -33,6 +45,7 @@ fun serializeHostedWidgets(widgets: List<HostedWidget>): String {
                         .put("label", widget.label)
                         .put("heightDp", clampHostedWidgetHeightDp(widget.heightDp))
                         .put("position", widget.position)
+                        .put("placement", widget.placement.name)
         )
     }
     return array.toString()
@@ -71,6 +84,7 @@ fun parseHostedWidgets(raw: String): List<HostedWidget> {
                                                 )
                                         ),
                                 position = item.optInt("position", i),
+                                placement = WidgetPlacement.fromString(item.optString("placement")),
                         )
                 )
             }

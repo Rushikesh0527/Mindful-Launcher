@@ -1,0 +1,94 @@
+{
+  "format": "fokus-launcher-configuration",
+  "version": 1,
+  "preferences": {
+    "home_uses_photo_wallpaper": true,
+    "swipe_left_app": "",
+    "right_side_shortcuts": "chat;app:com.google.android.apps.messaging;0|camera;app:com.android.camera;0|Image;app:com.vivo.gallery;0|call;internal:phone;0|QrCodeScanner;launcher:aW5kd2luLmMzLnNoYXJlYXBw:cXVpY2tfYWN0aW9uX3NjYW4;0",
+    "show_home_note": false,
+    "home_note_text": "",
+    "swipe_right_app": "internal:widget_page",
+    "favorite_apps": "Breathe;com.havabee.breathe;circle;com.havabee.breathe;0|ChatGPT;com.openai.chatgpt;circle;com.openai.chatgpt;0|Liseur;com.chmouel.liseur;circle;;0",
+    "drawer_app_sort_mode": "MOST_OPENED",
+    "two_finger_swipe_up": "launcher:Y29tLnRpY2t0aWNrLnRhc2s:dmlld3Byb2plY3QtMTAwMDE",
+    "home_alignment": "CENTER",
+    "show_home_media": true,
+    "show_home_pomodoro": false
+  },
+  "hidden": [
+    {
+      "packageName": "com.vivo.website",
+      "profileKey": "0",
+      "launcherShortcutId": "__host__"
+    },
+    {
+      "packageName": "com.bbk.theme",
+      "profileKey": "0",
+      "launcherShortcutId": "__host__"
+    },
+    {
+      "packageName": "com.android.stk",
+      "profileKey": "0",
+      "launcherShortcutId": "__host__"
+    },
+    {
+      "packageName": "com.bbk.cloud",
+      "profileKey": "0",
+      "launcherShortcutId": "__host__"
+    },
+    {
+      "packageName": "com.vivo.appstore",
+      "profileKey": "0",
+      "launcherShortcutId": "__host__"
+    },
+    {
+      "packageName": "com.vivo.FMRadio",
+      "profileKey": "0",
+      "launcherShortcutId": "__host__"
+    },
+    {
+      "packageName": "com.vivo.easyshare",
+      "profileKey": "0",
+      "launcherShortcutId": "__host__"
+    },
+    {
+      "packageName": "com.vivo.feedback",
+      "profileKey": "0",
+      "launcherShortcutId": "__host__"
+    },
+    {
+      "packageName": "com.vivo.compass",
+      "profileKey": "0",
+      "launcherShortcutId": "__host__"
+    },
+    {
+      "packageName": "com.android.VideoPlayer",
+      "profileKey": "0",
+      "launcherShortcutId": "__host__"
+    },
+    {
+      "packageName": "com.vivo.imanager",
+      "profileKey": "0",
+      "launcherShortcutId": "__host__"
+    },
+    {
+      "packageName": "com.vivo.notes",
+      "profileKey": "0",
+      "launcherShortcutId": "__host__"
+    },
+    {
+      "packageName": "com.vivo.simplelauncher",
+      "profileKey": "0",
+      "launcherShortcutId": "__host__"
+    },
+    {
+      "packageName": "com.android.bbkmusic",
+      "profileKey": "0",
+      "launcherShortcutId": "__host__"
+    }
+  ],
+  "renamed": [],
+  "categories": [],
+  "definitions": [],
+  "suppressed": []
+}

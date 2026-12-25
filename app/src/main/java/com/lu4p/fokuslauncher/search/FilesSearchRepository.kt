@@ -1,11 +1,13 @@
 package com.lu4p.fokuslauncher.search
 
 import android.Manifest
+import android.content.ContentResolver
 import android.content.ContentUris
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import android.os.Bundle
 import android.os.Environment
 import android.provider.MediaStore
 import androidx.core.content.ContextCompat
@@ -62,45 +64,63 @@ class FilesSearchRepository @Inject constructor(
 
             val selection = "${MediaStore.Files.FileColumns.DISPLAY_NAME} LIKE ?"
             val args = arrayOf("%$trimmed%")
-            val sortOrder = "${MediaStore.Files.FileColumns.DATE_MODIFIED} DESC"
 
             val results = mutableListOf<GlobalSearchFile>()
             runCatching {
-                context.contentResolver
-                    .query(collection, projection, selection, args, sortOrder)
-                    ?.use { cursor ->
-                        val idIdx = cursor.getColumnIndex(MediaStore.Files.FileColumns._ID)
-                        val nameIdx = cursor.getColumnIndex(MediaStore.Files.FileColumns.DISPLAY_NAME)
-                        val mimeIdx = cursor.getColumnIndex(MediaStore.Files.FileColumns.MIME_TYPE)
-                        val dateIdx = cursor.getColumnIndex(MediaStore.Files.FileColumns.DATE_MODIFIED)
-                        val pathIdx =
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                                cursor.getColumnIndex(MediaStore.MediaColumns.RELATIVE_PATH)
-                            } else {
-                                -1
+                val cursor =
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                        val queryArgs =
+                            Bundle().apply {
+                                putString(ContentResolver.QUERY_ARG_SQL_SELECTION, selection)
+                                putStringArray(ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS, args)
+                                putStringArray(
+                                    ContentResolver.QUERY_ARG_SORT_COLUMNS,
+                                    arrayOf(MediaStore.Files.FileColumns.DATE_MODIFIED),
+                                )
+                                putInt(
+                                    ContentResolver.QUERY_ARG_SORT_DIRECTION,
+                                    ContentResolver.QUERY_SORT_DIRECTION_DESCENDING,
+                                )
+                                putInt(ContentResolver.QUERY_ARG_LIMIT, limit)
                             }
-
-                        while (cursor.moveToNext() && results.size < limit) {
-                            val id = if (idIdx >= 0) cursor.getLong(idIdx) else continue
-                            val name = (if (nameIdx >= 0) cursor.getString(nameIdx) else null)?.trim()
-                            if (name.isNullOrBlank()) continue
-                            val mime = if (mimeIdx >= 0) cursor.getString(mimeIdx) else null
-                            val dateMod = if (dateIdx >= 0) cursor.getLong(dateIdx) else 0L
-                            val relPath = if (pathIdx >= 0) cursor.getString(pathIdx) else null
-                            val uri = ContentUris.withAppendedId(collection, id)
-
-                            results.add(
-                                GlobalSearchFile(
-                                    id = id,
-                                    name = name,
-                                    mimeType = mime,
-                                    relativePath = relPath,
-                                    uri = uri,
-                                    dateModifiedSeconds = dateMod,
-                                ),
-                            )
-                        }
+                        context.contentResolver.query(collection, projection, queryArgs, null)
+                    } else {
+                        val sortOrder = "${MediaStore.Files.FileColumns.DATE_MODIFIED} DESC LIMIT $limit"
+                        context.contentResolver.query(collection, projection, selection, args, sortOrder)
                     }
+                cursor?.use { c ->
+                    val idIdx = c.getColumnIndex(MediaStore.Files.FileColumns._ID)
+                    val nameIdx = c.getColumnIndex(MediaStore.Files.FileColumns.DISPLAY_NAME)
+                    val mimeIdx = c.getColumnIndex(MediaStore.Files.FileColumns.MIME_TYPE)
+                    val dateIdx = c.getColumnIndex(MediaStore.Files.FileColumns.DATE_MODIFIED)
+                    val pathIdx =
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                            c.getColumnIndex(MediaStore.MediaColumns.RELATIVE_PATH)
+                        } else {
+                            -1
+                        }
+
+                    while (c.moveToNext() && results.size < limit) {
+                        val id = if (idIdx >= 0) c.getLong(idIdx) else continue
+                        val name = (if (nameIdx >= 0) c.getString(nameIdx) else null)?.trim()
+                        if (name.isNullOrBlank()) continue
+                        val mime = if (mimeIdx >= 0) c.getString(mimeIdx) else null
+                        val dateMod = if (dateIdx >= 0) c.getLong(dateIdx) else 0L
+                        val relPath = if (pathIdx >= 0) c.getString(pathIdx) else null
+                        val uri = ContentUris.withAppendedId(collection, id)
+
+                        results.add(
+                            GlobalSearchFile(
+                                id = id,
+                                name = name,
+                                mimeType = mime,
+                                relativePath = relPath,
+                                uri = uri,
+                                dateModifiedSeconds = dateMod,
+                            ),
+                        )
+                    }
+                }
             }
             results
         }

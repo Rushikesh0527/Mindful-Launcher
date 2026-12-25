@@ -83,6 +83,16 @@ data class HomeWidgetVisibility(
         val showBattery: Boolean,
 )
 
+enum class ConfigurationExportDestination {
+    FILE_MANAGER,
+    GOOGLE_DRIVE;
+
+    companion object {
+        fun fromStored(raw: String?): ConfigurationExportDestination =
+                entries.firstOrNull { it.name == raw } ?: FILE_MANAGER
+    }
+}
+
 @Singleton
 class PreferencesManager
 private constructor(
@@ -140,6 +150,7 @@ private constructor(
          * has no current fix (e.g. GPS off). Format: `"latitude,longitude"` (decimal degrees).
          */
         private val LAST_WEATHER_LOCATION_KEY = stringPreferencesKey("last_weather_location")
+        private val CONFIGURATION_EXPORT_DESTINATION_KEY = stringPreferencesKey("configuration_export_destination")
         private val PREFERRED_CLOCK_APP_KEY = stringPreferencesKey("preferred_clock_app")
         private val PREFERRED_CALENDAR_APP_KEY = stringPreferencesKey("preferred_calendar_app")
         private val SHOW_STATUS_BAR_KEY = booleanPreferencesKey("show_status_bar")
@@ -412,14 +423,27 @@ private constructor(
         }
     }
 
+    val configurationExportDestinationFlow: Flow<ConfigurationExportDestination> =
+            dataStore.data.map { prefs ->
+                ConfigurationExportDestination.fromStored(prefs[CONFIGURATION_EXPORT_DESTINATION_KEY])
+            }
+
+    suspend fun setConfigurationExportDestination(destination: ConfigurationExportDestination) {
+        dataStore.edit { prefs ->
+            prefs[CONFIGURATION_EXPORT_DESTINATION_KEY] = destination.name
+        }
+    }
+
     val swipeLeftTargetFlow: Flow<ShortcutTarget?> =
             dataStore.data.map { prefs ->
-                ShortcutTarget.decode(prefs[SWIPE_LEFT_KEY] ?: "")
+                val raw = prefs[SWIPE_LEFT_KEY]
+                if (raw == null) ShortcutTarget.RssFeed else ShortcutTarget.decode(raw)
             }
 
     val swipeRightTargetFlow: Flow<ShortcutTarget?> =
             dataStore.data.map { prefs ->
-                ShortcutTarget.decode(prefs[SWIPE_RIGHT_KEY] ?: "")
+                val raw = prefs[SWIPE_RIGHT_KEY]
+                if (raw == null) ShortcutTarget.WidgetPage else ShortcutTarget.decode(raw)
             }
 
     suspend fun setSwipeLeftTarget(target: ShortcutTarget?) {

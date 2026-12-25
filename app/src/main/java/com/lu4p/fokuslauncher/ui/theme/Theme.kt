@@ -28,13 +28,15 @@ private val FokusColorSchemeClassic = darkColorScheme(
         onSurface = White,
         surfaceVariant = DarkGray,
         onSurfaceVariant = LightGray,
-        surfaceContainerLowest = Transparent,
-        surfaceContainerLow = Transparent,
-        surfaceContainer = Transparent,
-        surfaceContainerHigh = Transparent,
-        surfaceContainerHighest = Transparent,
-        surfaceBright = Transparent,
-        surfaceDim = Transparent,
+        surfaceContainerLowest = SurfaceContainerLowest,
+        surfaceContainerLow = SurfaceContainerLow,
+        surfaceContainer = SurfaceContainer,
+        surfaceContainerHigh = SurfaceContainerHigh,
+        surfaceContainerHighest = SurfaceContainerHighest,
+        surfaceBright = SurfaceContainerHigh,
+        surfaceDim = SurfaceContainerLowest,
+        outline = SubtleOutline,
+        outlineVariant = SubtleOutline,
         inverseSurface = White,
         inverseOnSurface = Black,
         error = DestructiveRed,
@@ -46,6 +48,10 @@ private val FokusColorSchemeClassic = darkColorScheme(
 fun fokusColorSchemeFor(style: LauncherVisualStyle): ColorScheme {
     val palette = style.neonPalette() ?: return FokusColorSchemeClassic
     val sheetSurface = palette.primary.copy(alpha = 0.09f).compositeOver(Black)
+    val containerLow = palette.primary.copy(alpha = 0.05f).compositeOver(Black)
+    val container = palette.primary.copy(alpha = 0.08f).compositeOver(Black)
+    val containerHigh = palette.primary.copy(alpha = 0.12f).compositeOver(Black)
+    val containerHighest = palette.primary.copy(alpha = 0.16f).compositeOver(Black)
     val segmentSelectedSurface =
             palette.primary.copy(alpha = 0.22f).compositeOver(Black)
     return FokusColorSchemeClassic.copy(
@@ -57,6 +63,13 @@ fun fokusColorSchemeFor(style: LauncherVisualStyle): ColorScheme {
             onSecondaryContainer = palette.primary,
             surfaceVariant = sheetSurface,
             onSurfaceVariant = palette.muted,
+            surfaceContainerLowest = Black,
+            surfaceContainerLow = containerLow,
+            surfaceContainer = container,
+            surfaceContainerHigh = containerHigh,
+            surfaceContainerHighest = containerHighest,
+            outline = palette.primary.copy(alpha = 0.22f),
+            outlineVariant = palette.primary.copy(alpha = 0.14f),
             error = NeonDestructiveRed,
             onError = Black,
             errorContainer = Color(0xFF93000A),

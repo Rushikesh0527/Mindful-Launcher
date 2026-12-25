@@ -26,6 +26,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -87,12 +88,48 @@ internal fun SettingsToggleRow(
             }
         }
         Spacer(Modifier.width(16.dp))
-        Switch(
+        SettingsSwitch(
                 checked = checked,
-                onCheckedChange = rememberBooleanChangeWithSystemSound(onCheckedChange),
+                onCheckedChange = onCheckedChange,
                 enabled = enabled,
         )
     }
+}
+
+@Composable
+internal fun SettingsSwitch(
+        checked: Boolean,
+        onCheckedChange: (Boolean) -> Unit,
+        modifier: Modifier = Modifier,
+        enabled: Boolean = true,
+) {
+    Switch(
+            checked = checked,
+            onCheckedChange = rememberBooleanChangeWithSystemSound(onCheckedChange),
+            enabled = enabled,
+            modifier = modifier,
+            colors =
+                    SwitchDefaults.colors(
+                            checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                            checkedTrackColor = MaterialTheme.colorScheme.primary,
+                            checkedBorderColor = MaterialTheme.colorScheme.primary,
+                            uncheckedThumbColor = MaterialTheme.colorScheme.secondary,
+                            uncheckedTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                            uncheckedBorderColor = MaterialTheme.colorScheme.outline,
+                            disabledCheckedThumbColor =
+                                    MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.38f),
+                            disabledCheckedTrackColor =
+                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.38f),
+                            disabledUncheckedThumbColor =
+                                    MaterialTheme.colorScheme.secondary.copy(alpha = 0.38f),
+                            disabledUncheckedTrackColor =
+                                    MaterialTheme.colorScheme.surfaceContainerHighest.copy(
+                                            alpha = 0.38f
+                                    ),
+                            disabledUncheckedBorderColor =
+                                    MaterialTheme.colorScheme.outline.copy(alpha = 0.38f),
+                    ),
+    )
 }
 
 @Composable
@@ -391,7 +428,7 @@ internal fun SectionHeader(title: String) {
                             fontWeight = FontWeight.SemiBold,
                             letterSpacing = 0.8.sp,
                     ),
-            color = MaterialTheme.colorScheme.onBackground,
+            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.88f),
             modifier = Modifier.padding(start = 24.dp, top = 20.dp, end = 24.dp, bottom = 8.dp),
     )
 }
