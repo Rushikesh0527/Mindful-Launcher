@@ -1,6 +1,7 @@
 package com.lu4p.fokuslauncher.ui.settings
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,16 +11,25 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Launch
+import androidx.compose.material.icons.filled.LockOpen
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.outlined.Phone
+import androidx.compose.material.icons.outlined.RssFeed
+import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -60,10 +70,19 @@ fun ShortcutActionPickerDialog(
         val widgetPageLabel = stringResource(R.string.widget_page_shortcut_label)
         val rssFeedLabel = stringResource(R.string.rss_feed_shortcut_label)
         val unlockLabel = stringResource(R.string.drawer_private_space_unlock)
+        val settingsLabel = stringResource(R.string.settings_title)
         val filtered =
             remember(filter, allActions) {
-                if (filter.isBlank()) allActions
-                else allActions.filter { it.displayLabel.containsNormalizedSearch(filter) }
+                val base = allActions.filterNot {
+                    it.target is ShortcutTarget.GlobalSearch ||
+                        it.target is ShortcutTarget.RssFeed ||
+                        it.target is ShortcutTarget.WidgetPage ||
+                        it.target is ShortcutTarget.LauncherSettings ||
+                        it.target is ShortcutTarget.QuickSettings ||
+                        it.target is ShortcutTarget.UnlockPrivateSpace
+                }
+                if (filter.isBlank()) base
+                else base.filter { it.displayLabel.containsNormalizedSearch(filter) }
             }
         val sections =
             remember(filtered, allApps, context, profileDisplayNameOverrides) {
@@ -90,64 +109,91 @@ fun ShortcutActionPickerDialog(
             if (includeWidgetPageTarget) {
                 if (filter.isBlank() || "Global Search".containsNormalizedSearch(filter)) {
                     item(key = "shortcut_action_global_search") {
-                        Text(
-                            text = "Global Search",
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onBackground,
-                            modifier =
-                                Modifier.fillMaxWidth()
-                                    .clickableWithSystemSound {
-                                        onSelect(
-                                            AppShortcutAction(
-                                                appLabel = appLabel,
-                                                actionLabel = "Global Search",
-                                                target = ShortcutTarget.GlobalSearch,
-                                            )
-                                        )
-                                    }
-                                    .padding(vertical = 10.dp, horizontal = 8.dp),
+                        BuiltinShortcutPickerRow(
+                            icon = Icons.Default.Search,
+                            label = "Global Search",
+                            subtitle = "Launcher search, tools & AI",
+                            onClick = {
+                                onSelect(
+                                    AppShortcutAction(
+                                        appLabel = appLabel,
+                                        actionLabel = "Global Search",
+                                        target = ShortcutTarget.GlobalSearch,
+                                    )
+                                )
+                            },
                         )
                     }
                 }
                 if (filter.isBlank() || rssFeedLabel.containsNormalizedSearch(filter)) {
                     item(key = "shortcut_action_rss_feed") {
-                        Text(
-                            text = rssFeedLabel,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onBackground,
-                            modifier =
-                                Modifier.fillMaxWidth()
-                                    .clickableWithSystemSound {
-                                        onSelect(
-                                            AppShortcutAction(
-                                                appLabel = appLabel,
-                                                actionLabel = rssFeedLabel,
-                                                target = ShortcutTarget.RssFeed,
-                                            )
-                                        )
-                                    }
-                                    .padding(vertical = 10.dp, horizontal = 8.dp),
+                        BuiltinShortcutPickerRow(
+                            icon = Icons.Outlined.RssFeed,
+                            label = rssFeedLabel,
+                            subtitle = "Chronological news reader",
+                            onClick = {
+                                onSelect(
+                                    AppShortcutAction(
+                                        appLabel = appLabel,
+                                        actionLabel = rssFeedLabel,
+                                        target = ShortcutTarget.RssFeed,
+                                    )
+                                )
+                            },
                         )
                     }
                 }
                 if (filter.isBlank() || widgetPageLabel.containsNormalizedSearch(filter)) {
                     item(key = "shortcut_action_widget_page") {
-                        Text(
-                            text = widgetPageLabel,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onBackground,
-                            modifier =
-                                Modifier.fillMaxWidth()
-                                    .clickableWithSystemSound {
-                                        onSelect(
-                                            AppShortcutAction(
-                                                appLabel = appLabel,
-                                                actionLabel = widgetPageLabel,
-                                                target = ShortcutTarget.WidgetPage,
-                                            )
-                                        )
-                                    }
-                                    .padding(vertical = 10.dp, horizontal = 8.dp),
+                        BuiltinShortcutPickerRow(
+                            icon = Icons.Outlined.Widgets,
+                            label = widgetPageLabel,
+                            subtitle = "Side panel with Android widgets",
+                            onClick = {
+                                onSelect(
+                                    AppShortcutAction(
+                                        appLabel = appLabel,
+                                        actionLabel = widgetPageLabel,
+                                        target = ShortcutTarget.WidgetPage,
+                                    )
+                                )
+                            },
+                        )
+                    }
+                }
+                if (filter.isBlank() || settingsLabel.containsNormalizedSearch(filter)) {
+                    item(key = "shortcut_action_launcher_settings") {
+                        BuiltinShortcutPickerRow(
+                            icon = Icons.Default.Settings,
+                            label = settingsLabel,
+                            subtitle = "Mindful Launcher preferences",
+                            onClick = {
+                                onSelect(
+                                    AppShortcutAction(
+                                        appLabel = appLabel,
+                                        actionLabel = settingsLabel,
+                                        target = ShortcutTarget.LauncherSettings,
+                                    )
+                                )
+                            },
+                        )
+                    }
+                }
+                if (filter.isBlank() || "Quick Settings".containsNormalizedSearch(filter)) {
+                    item(key = "shortcut_action_quick_settings") {
+                        BuiltinShortcutPickerRow(
+                            icon = Icons.Default.Tune,
+                            label = "Quick Settings",
+                            subtitle = "Expand system Quick Settings shade",
+                            onClick = {
+                                onSelect(
+                                    AppShortcutAction(
+                                        appLabel = appLabel,
+                                        actionLabel = "Quick Settings",
+                                        target = ShortcutTarget.QuickSettings,
+                                    )
+                                )
+                            },
                         )
                     }
                 }
@@ -156,19 +202,19 @@ fun ShortcutActionPickerDialog(
             if (includePrivateSpaceUnlockTarget &&
                 (filter.isBlank() || unlockLabel.containsNormalizedSearch(filter))) {
                 item(key = "shortcut_action_unlock_private_space") {
-                    Text(
-                        text = unlockLabel,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onBackground,
-                        modifier = Modifier.fillMaxWidth()
-                            .clickableWithSystemSound {
-                                onSelect(AppShortcutAction(
+                    BuiltinShortcutPickerRow(
+                        icon = Icons.Default.LockOpen,
+                        label = unlockLabel,
+                        subtitle = "Android Private Space",
+                        onClick = {
+                            onSelect(
+                                AppShortcutAction(
                                     appLabel = appLabel,
                                     actionLabel = unlockLabel,
                                     target = ShortcutTarget.UnlockPrivateSpace,
-                                ))
-                            }
-                            .padding(vertical = 10.dp, horizontal = 8.dp),
+                                )
+                            )
+                        },
                     )
                 }
             }
@@ -229,6 +275,52 @@ fun ShortcutActionPickerDialog(
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun BuiltinShortcutPickerRow(
+    icon: ImageVector,
+    label: String,
+    subtitle: String,
+    onClick: () -> Unit,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier =
+            Modifier.fillMaxWidth()
+                .clickableWithSystemSound(onClick = onClick)
+                .padding(vertical = 8.dp, horizontal = 8.dp),
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier =
+                Modifier.size(32.dp)
+                    .background(
+                        MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
+                        CircleShape,
+                    ),
+        ) {
+            LauncherIcon(
+                imageVector = icon,
+                contentDescription = null,
+                iconSize = 18.dp,
+                tint = MaterialTheme.colorScheme.primary,
+            )
+        }
+        Spacer(modifier = Modifier.width(12.dp))
+        androidx.compose.foundation.layout.Column {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onBackground,
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

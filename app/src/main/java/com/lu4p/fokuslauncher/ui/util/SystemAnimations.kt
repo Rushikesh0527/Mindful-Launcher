@@ -3,11 +3,15 @@ package com.lu4p.fokuslauncher.ui.util
 import android.content.Context
 import android.provider.Settings
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+
+/** Provided once at the launcher root to avoid per-item lifecycle observers and Settings IPC. */
+val LocalSystemAnimationsEnabled = compositionLocalOf { true }
 
 /**
  * Whether Android system animator animations are enabled.

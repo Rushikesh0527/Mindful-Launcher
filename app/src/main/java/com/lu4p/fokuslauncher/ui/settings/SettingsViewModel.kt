@@ -104,6 +104,7 @@ data class SettingsUiState(
         val hasPrivateSpace: Boolean = false,
         val swipeLeftTarget: ShortcutTarget? = null,
         val swipeRightTarget: ShortcutTarget? = null,
+        val swipeDownTarget: ShortcutTarget? = null,
         val doubleTapEmptyTarget: WidgetTapTarget? = null,
         val preferredWeatherTap: WidgetTapTarget? = null,
         val preferredClockTap: WidgetTapTarget? = null,
@@ -421,10 +422,16 @@ constructor(
                     combine(
                             combine(
                                     preferencesManager.swipeRightTargetFlow,
+                                    preferencesManager.swipeDownTargetFlow,
                                     preferencesManager.preferredWeatherTapFlow,
                                     preferencesManager.showStatusBarFlow,
-                            ) { swipeRight, weatherTap, showStatusBar ->
-                                Triple(swipeRight, weatherTap, showStatusBar)
+                            ) { swipeRight, swipeDown, weatherTap, showStatusBar ->
+                                SwipeAndWeatherPrefs(
+                                        swipeRightTarget = swipeRight,
+                                        swipeDownTarget = swipeDown,
+                                        preferredWeatherTap = weatherTap,
+                                        showStatusBar = showStatusBar,
+                                )
                             },
                             combine(
                                     preferencesManager.drawerSidebarCategoriesFlow,
@@ -434,6 +441,7 @@ constructor(
                             ) { sidebarCategories, sortMode, searchAutoLaunch, searchWebShortcut ->
                                 DrawerPrefs(
                                         swipeRightTarget = null, // placeholder
+                                        swipeDownTarget = null, // placeholder
                                         preferredWeatherTap = null, // placeholder
                                         showStatusBar = false, // placeholder
                                         drawerSidebarCategories = sidebarCategories,
@@ -444,9 +452,10 @@ constructor(
                             },
                     ) { swipeAndWeather, drawerLayout ->
                         drawerLayout.copy(
-                                swipeRightTarget = swipeAndWeather.first,
-                                preferredWeatherTap = swipeAndWeather.second,
-                                showStatusBar = swipeAndWeather.third,
+                                swipeRightTarget = swipeAndWeather.swipeRightTarget,
+                                swipeDownTarget = swipeAndWeather.swipeDownTarget,
+                                preferredWeatherTap = swipeAndWeather.preferredWeatherTap,
+                                showStatusBar = swipeAndWeather.showStatusBar,
                         )
                     }
             val fontVisualFlow =
@@ -618,6 +627,7 @@ constructor(
                         rightSideShortcuts = left.rightSideShortcuts,
                         swipeLeftTarget = left.swipeLeft,
                         swipeRightTarget = drawer.swipeRightTarget,
+                        swipeDownTarget = drawer.swipeDownTarget,
                         doubleTapEmptyTarget = lockRail.doubleTapEmptyTarget,
                         preferredWeatherTap = drawer.preferredWeatherTap,
                         preferredClockTap = homeWidgetItems.preferredClockTap,
@@ -751,8 +761,16 @@ constructor(
             val suppressedCategories: List<String>,
     )
 
+    private data class SwipeAndWeatherPrefs(
+            val swipeRightTarget: ShortcutTarget?,
+            val swipeDownTarget: ShortcutTarget?,
+            val preferredWeatherTap: WidgetTapTarget?,
+            val showStatusBar: Boolean,
+    )
+
     private data class DrawerPrefs(
             val swipeRightTarget: ShortcutTarget?,
+            val swipeDownTarget: ShortcutTarget?,
             val preferredWeatherTap: WidgetTapTarget?,
             val showStatusBar: Boolean,
             val drawerSidebarCategories: Boolean,
@@ -1029,6 +1047,9 @@ constructor(
 
     fun setSwipeRightTarget(target: ShortcutTarget?) =
             launchPreferences { setSwipeRightTarget(target) }
+
+    fun setSwipeDownTarget(target: ShortcutTarget?) =
+            launchPreferences { setSwipeDownTarget(target) }
 
     val twoFingerTargets = TwoFingerDirection.entries.associateWith { direction ->
         preferencesManager.twoFingerTargetFlow(direction).stateWhileSubscribedIn(viewModelScope, null)

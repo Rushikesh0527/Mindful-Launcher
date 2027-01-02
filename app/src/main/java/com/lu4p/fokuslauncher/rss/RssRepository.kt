@@ -130,6 +130,7 @@ class RssRepository @Inject constructor(
                     xml = body,
                     sourceId = id,
                     fallbackTitle = URI(resolvedUrl).host.orEmpty().ifBlank { resolvedUrl },
+                    baseUrl = resolvedUrl,
                 )
                 if (!parsed.isFeedDocument) {
                     throw IllegalStateException("No RSS or Atom feed found at this URL")
@@ -222,11 +223,15 @@ class RssRepository @Inject constructor(
 
     suspend fun markArticleRead(articleId: String) = preferences.markArticleRead(articleId)
 
+    suspend fun markArticlesRead(articleIds: Collection<String>) = preferences.markArticlesRead(articleIds)
+
     suspend fun clearReadHistory() = preferences.clearReadHistory()
 
     suspend fun toggleBookmark(article: RssArticle) = preferences.toggleBookmark(article)
 
     suspend fun setShowSummaries(enabled: Boolean) = preferences.setShowSummaries(enabled)
+
+    suspend fun setShowImages(enabled: Boolean) = preferences.setShowImages(enabled)
 
     suspend fun setHideReadArticles(enabled: Boolean) = preferences.setHideReadArticles(enabled)
 
@@ -236,13 +241,19 @@ class RssRepository @Inject constructor(
         withContext(Dispatchers.IO) {
             _articles.value = emptyList()
             runCatching { cacheFile.delete() }
+            RssImageLoader.clearDiskCache(context)
             preferences.setLastRefreshMillis(0L)
         }
     }
 
     private fun fetchAndParseFeed(feed: RssFeedSource): ParsedRssFeed {
         val body = httpGet(feed.url)
-        return RssParser.parse(body, sourceId = feed.id, fallbackTitle = feed.title)
+        return RssParser.parse(
+            body,
+            sourceId = feed.id,
+            fallbackTitle = feed.title,
+            baseUrl = feed.url,
+        )
     }
 
     private fun fetchUrlWithDiscovery(url: String): Pair<String, String> {

@@ -315,6 +315,9 @@ class HomeViewModel @Inject constructor(
     private val _requestLockAccessibilitySettings = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val requestLockAccessibilitySettings = _requestLockAccessibilitySettings.asSharedFlow()
 
+    private val _requestInternalGestureTarget = MutableSharedFlow<ShortcutTarget>(extraBufferCapacity = 1)
+    val requestInternalGestureTarget = _requestInternalGestureTarget.asSharedFlow()
+
     private val _categoryOptions = MutableStateFlow<List<String>>(emptyList())
     val categoryOptions: StateFlow<List<String>> = _categoryOptions.asStateFlow()
 
@@ -347,6 +350,9 @@ class HomeViewModel @Inject constructor(
 
     val swipeRightTarget: StateFlow<ShortcutTarget?> =
             preferencesManager.swipeRightTargetFlow.stateWhileSubscribedIn(viewModelScope, null)
+
+    val swipeDownTarget: StateFlow<ShortcutTarget?> =
+            preferencesManager.swipeDownTargetFlow.stateWhileSubscribedIn(viewModelScope, null)
 
     val twoFingerTargets = TwoFingerDirection.entries.associateWith { direction ->
         preferencesManager.twoFingerTargetFlow(direction).stateWhileSubscribedIn(viewModelScope, null)
@@ -1646,9 +1652,14 @@ class HomeViewModel @Inject constructor(
                 launchDefaultDialer()
                 true
             }
-            is ShortcutTarget.WidgetPage -> false
-            is ShortcutTarget.GlobalSearch -> false
-            is ShortcutTarget.RssFeed -> false
+            is ShortcutTarget.WidgetPage -> _requestInternalGestureTarget.tryEmit(target)
+            is ShortcutTarget.GlobalSearch -> _requestInternalGestureTarget.tryEmit(target)
+            is ShortcutTarget.RssFeed -> _requestInternalGestureTarget.tryEmit(target)
+            is ShortcutTarget.LauncherSettings -> _requestInternalGestureTarget.tryEmit(target)
+            is ShortcutTarget.QuickSettings -> {
+                com.lu4p.fokuslauncher.MainActivity.expandQuickSettings(context)
+                true
+            }
             is ShortcutTarget.UnlockPrivateSpace -> privateSpaceManager.requestUnlock()
             is ShortcutTarget.DeepLink -> {
                 launchDeepLink(target.intentUri)
@@ -1925,6 +1936,8 @@ class HomeViewModel @Inject constructor(
                 is ShortcutTarget.WidgetPage,
                 is ShortcutTarget.GlobalSearch,
                 is ShortcutTarget.RssFeed,
+                is ShortcutTarget.LauncherSettings,
+                is ShortcutTarget.QuickSettings,
                 is ShortcutTarget.UnlockPrivateSpace -> null
             }
 

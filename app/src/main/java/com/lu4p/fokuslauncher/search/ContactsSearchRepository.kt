@@ -127,13 +127,7 @@ class ContactsSearchRepository @Inject constructor(
                 setPackage("com.whatsapp")
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
-        val launch = { runCatching { context.startActivity(intent) }; Unit }
-        val pauseManager = MindfulPauseManager.instance
-        if (pauseManager != null) {
-            pauseManager.launchOrPause("com.whatsapp", "WhatsApp", launch)
-        } else {
-            launch()
-        }
+        runCatching { context.startActivity(intent) }
     }
 
     private data class MutableContact(

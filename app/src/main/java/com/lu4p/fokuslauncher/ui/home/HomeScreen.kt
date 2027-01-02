@@ -123,7 +123,6 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
     globalSearchSettingsViewModel: com.lu4p.fokuslauncher.ui.settings.GlobalSearchSettingsViewModel = hiltViewModel(),
-    mindfulPauseViewModel: com.lu4p.fokuslauncher.ui.settings.MindfulPauseSettingsViewModel = hiltViewModel(),
     widgetPageViewModel: WidgetPageViewModel = hiltViewModel(),
     onOpenSettings: () -> Unit = {},
     onOpenEditHomeApps: () -> Unit = {},
@@ -187,6 +186,7 @@ fun HomeScreen(
             is com.lu4p.fokuslauncher.data.model.ShortcutTarget.GlobalSearch -> onOpenGlobalSearch()
             is com.lu4p.fokuslauncher.data.model.ShortcutTarget.RssFeed -> onOpenRssFeed()
             is com.lu4p.fokuslauncher.data.model.ShortcutTarget.WidgetPage -> onOpenWidgetPage()
+            is com.lu4p.fokuslauncher.data.model.ShortcutTarget.LauncherSettings -> onOpenSettings()
             else -> viewModel.launchShortcut(shortcut)
         }
     }
@@ -200,6 +200,18 @@ fun HomeScreen(
     LaunchedEffect(viewModel) {
         viewModel.requestLockAccessibilitySettings.collect {
             LockScreenHelper.openAccessibilitySettings(context)
+        }
+    }
+
+    LaunchedEffect(viewModel) {
+        viewModel.requestInternalGestureTarget.collect { target ->
+            when (target) {
+                is com.lu4p.fokuslauncher.data.model.ShortcutTarget.GlobalSearch -> onOpenGlobalSearch()
+                is com.lu4p.fokuslauncher.data.model.ShortcutTarget.RssFeed -> onOpenRssFeed()
+                is com.lu4p.fokuslauncher.data.model.ShortcutTarget.WidgetPage -> onOpenWidgetPage()
+                is com.lu4p.fokuslauncher.data.model.ShortcutTarget.LauncherSettings -> onOpenSettings()
+                else -> Unit
+            }
         }
     }
 
@@ -706,7 +718,7 @@ private fun HomeWidgetsSection(
                 val desc = w.description
                 if (desc.isNotBlank()) "$desc · $temp" else temp
             }
-        val hour = java.time.LocalTime.now().hour
+        val hour = remember(clockUiState.currentTime) { java.time.LocalTime.now().hour }
         val greeting =
             when {
                 hour < 12 -> "Good morning"

@@ -65,6 +65,7 @@ class PrivateSpaceGestureTest {
         val originalHome = shell("cmd role get-role-holders --user 0 android.app.role.HOME")
         val originalLeft = runBlocking { preferences.swipeLeftTargetFlow.first() }
         val originalRight = runBlocking { preferences.swipeRightTargetFlow.first() }
+        val originalDown = runBlocking { preferences.swipeDownTargetFlow.first() }
         val originalDouble = runBlocking { preferences.doubleTapEmptyTargetFlow.first() }
         val originalLock = runBlocking { preferences.doubleTapEmptyLockFlow.first() }
         val originalOnboarding = runBlocking { preferences.hasCompletedOnboardingFlow.first() }
@@ -79,6 +80,7 @@ class PrivateSpaceGestureTest {
                 preferences.setHasCompletedOnboarding(true)
                 preferences.setSwipeLeftTarget(null)
                 preferences.setSwipeRightTarget(null)
+                preferences.setSwipeDownTarget(null)
                 preferences.setDoubleTapEmptyLock(false)
                 preferences.setDoubleTapEmptyTarget(null)
                 TwoFingerDirection.entries.forEach {
@@ -128,6 +130,7 @@ class PrivateSpaceGestureTest {
             runBlocking {
                 preferences.setSwipeLeftTarget(originalLeft)
                 preferences.setSwipeRightTarget(originalRight)
+                preferences.setSwipeDownTarget(originalDown)
                 preferences.setDoubleTapEmptyTarget(originalDouble)
                 preferences.setDoubleTapEmptyLock(originalLock)
                 preferences.setHasCompletedOnboarding(originalOnboarding)
@@ -149,7 +152,7 @@ class PrivateSpaceGestureTest {
         val option = hasText(context.getString(R.string.drawer_private_space_unlock)) and
             hasAnyAncestor(isDialog())
         listOf(
-            R.string.settings_swipe_left, R.string.settings_swipe_right,
+            R.string.settings_swipe_left, R.string.settings_swipe_right, R.string.settings_swipe_down,
             R.string.settings_double_tap, R.string.settings_two_finger_up,
             R.string.settings_two_finger_down, R.string.settings_two_finger_left,
             R.string.settings_two_finger_right,
@@ -176,6 +179,7 @@ class PrivateSpaceGestureTest {
                 runBlocking {
                     preferences.swipeLeftTargetFlow.first() == ShortcutTarget.UnlockPrivateSpace &&
                         preferences.swipeRightTargetFlow.first() == ShortcutTarget.UnlockPrivateSpace &&
+                        preferences.swipeDownTargetFlow.first() == ShortcutTarget.UnlockPrivateSpace &&
                         preferences.doubleTapEmptyTargetFlow.first() == WidgetTapTarget(ShortcutTarget.UnlockPrivateSpace) &&
                         TwoFingerDirection.entries.all {
                             preferences.twoFingerTargetFlow(it).first() == ShortcutTarget.UnlockPrivateSpace

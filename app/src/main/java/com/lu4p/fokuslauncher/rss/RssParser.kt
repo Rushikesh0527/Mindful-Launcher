@@ -29,6 +29,11 @@ object RssParser {
     private val attrHrefRegex = Regex("""href\s*=\s*["']([^"']+)["']""", RegexOption.IGNORE_CASE)
     private val attrRelRegex = Regex("""rel\s*=\s*["']([^"']+)["']""", RegexOption.IGNORE_CASE)
     private val attrTypeRegex = Regex("""type\s*=\s*["']([^"']+)["']""", RegexOption.IGNORE_CASE)
+    private val imgTagRegex = Regex("""<img\b([^>]*)/?>""", RegexOption.IGNORE_CASE)
+    private val imgSrcRegex = Regex("""\b(?:data-src|data-original|src)\s*=\s*["']([^"']+)["']""", RegexOption.IGNORE_CASE)
+    private val imgWidthRegex = Regex("""\bwidth\s*=\s*["']?(\d+)""", RegexOption.IGNORE_CASE)
+    private val imgHeightRegex = Regex("""\bheight\s*=\s*["']?(\d+)""", RegexOption.IGNORE_CASE)
+    private val imageExtRegex = Regex("""\.(?:jpe?g|png|webp|gif|avif)(?:\?|$)""", RegexOption.IGNORE_CASE)
 
     private val rfcDateFormatters: List<DateTimeFormatter> = listOf(
         DateTimeFormatter.RFC_1123_DATE_TIME,
@@ -54,6 +59,7 @@ object RssParser {
         xml: String,
         sourceId: String,
         fallbackTitle: String,
+        baseUrl: String = "",
     ): ParsedRssFeed {
         val cleanedXml = xml.trimStart('\uFEFF', ' ', '\t', '\n', '\r')
         if (cleanedXml.isBlank()) {
@@ -91,7 +97,18 @@ object RssParser {
             val link = extractEntryLink(entry)
             val summaryRaw =
                 entry.firstChildText("content:encoded", "encoded", "content", "description", "summary")
+                    .ifBlank {
+                        entry.childElements("media:group").firstOrNull()
+                            ?.firstChildText("media:description")
+                            .orEmpty()
+                    }
+            val descRaw = entry.firstChildText("description", "summary")
             val cleanSummary = stripHtml(summaryRaw)
+            val imageUrl = extractEntryImageUrl(
+                entry = entry,
+                baseUrl = link.ifBlank { baseUrl },
+                htmlCandidates = listOf(summaryRaw, descRaw),
+            )
             val dateRaw = entry.firstChildText("pubDate", "published", "updated", "dc:date", "date")
             val publishedMs = parseDateMillis(dateRaw)
             val guid = entry.firstChildText("guid", "id")
@@ -108,6 +125,7 @@ object RssParser {
                     link = link,
                     publishedAtMillis = publishedMs,
                     author = stripHtml(author),
+                    imageUrl = imageUrl,
                 )
             } else {
                 null
@@ -272,6 +290,120 @@ object RssParser {
         val authorEl = entry.childElements("author", "dc:creator", "creator").firstOrNull() ?: return ""
         val nestedName = authorEl.firstChildText("name")
         return nestedName.ifBlank { authorEl.textContent?.trim().orEmpty() }
+    }
+
+    private fun extractEntryImageUrl(
+        entry: Element,
+        baseUrl: String,
+        htmlCandidates: List<String>,
+    ): String {
+        // 1. Prefer highest-resolution <media:content>
+        val mediaContents =
+            (entry.childElements("media:content") + entry.childElements("media:group").flatMap { it.childElements("media:content") })
+                .mapNotNull { el ->
+                    val url = el.getAttribute("url").trim()
+                    if (url.isBlank()) return@mapNotNull null
+                    val type = el.getAttribute("type").lowercase(Locale.ROOT)
+                    val medium = el.getAttribute("medium").lowercase(Locale.ROOT)
+                    val isImage = medium == "image" || type.startsWith("image/") || imageExtRegex.containsMatchIn(url)
+                    if (!isImage) return@mapNotNull null
+                    val width = el.getAttribute("width").toIntOrNull() ?: 0
+                    url to width
+                }
+        mediaContents.maxByOrNull { it.second }?.first?.let { raw ->
+            resolveImageUrl(raw, baseUrl)?.let { return it }
+        }
+
+        // 2. <media:thumbnail> (pick largest)
+        val thumbnails =
+            (entry.childElements("media:thumbnail") + entry.childElements("media:group").flatMap { it.childElements("media:thumbnail") })
+                .mapNotNull { el ->
+                    val url = el.getAttribute("url").trim()
+                    if (url.isBlank()) return@mapNotNull null
+                    url to (el.getAttribute("width").toIntOrNull() ?: 0)
+                }
+        thumbnails.maxByOrNull { it.second }?.first?.let { raw ->
+            resolveImageUrl(raw, baseUrl)?.let { return it }
+        }
+
+        // 3. <enclosure type="image/...">
+        entry.childElements("enclosure").forEach { el ->
+            val url = el.getAttribute("url").trim()
+            val type = el.getAttribute("type").lowercase(Locale.ROOT)
+            if (url.isNotBlank() && (type.startsWith("image/") || imageExtRegex.containsMatchIn(url))) {
+                resolveImageUrl(url, baseUrl)?.let { return it }
+            }
+        }
+
+        // 4. Atom <link rel="enclosure" type="image/...">
+        entry.childElements("link").forEach { el ->
+            val rel = el.getAttribute("rel").lowercase(Locale.ROOT)
+            val type = el.getAttribute("type").lowercase(Locale.ROOT)
+            val href = el.getAttribute("href").trim()
+            if (href.isNotBlank() && rel == "enclosure" && (type.startsWith("image/") || imageExtRegex.containsMatchIn(href))) {
+                resolveImageUrl(href, baseUrl)?.let { return it }
+            }
+        }
+
+        // 5. <itunes:image href="..."> or <image><url>...</url></image>
+        entry.childElements("itunes:image").firstOrNull()?.getAttribute("href")?.trim()?.let { raw ->
+            resolveImageUrl(raw, baseUrl)?.let { return it }
+        }
+        entry.childElements("image").firstOrNull()?.firstChildText("url")?.let { raw ->
+            resolveImageUrl(raw, baseUrl)?.let { return it }
+        }
+
+        // 6. First substantive <img src="..."> inside HTML summary/content
+        for (html in htmlCandidates) {
+            if (html.isBlank()) continue
+            for (match in imgTagRegex.findAll(html)) {
+                val attrs = match.groupValues[1]
+                val w = imgWidthRegex.find(attrs)?.groupValues?.getOrNull(1)?.toIntOrNull()
+                val h = imgHeightRegex.find(attrs)?.groupValues?.getOrNull(1)?.toIntOrNull()
+                if ((w != null && w in 1..40) || (h != null && h in 1..40)) continue
+                val src = imgSrcRegex.find(attrs)?.groupValues?.getOrNull(1)?.trim().orEmpty()
+                if (src.isBlank()) continue
+                val decoded = decodeHtmlEntities(src)
+                val resolved = resolveImageUrl(decoded, baseUrl) ?: continue
+                if (isLikelyTrackingImage(resolved)) continue
+                return resolved
+            }
+        }
+        return ""
+    }
+
+    private fun resolveImageUrl(raw: String, baseUrl: String): String? {
+        val trimmed = raw.trim()
+        if (trimmed.isBlank() || trimmed.startsWith("data:", ignoreCase = true)) return null
+        val candidate = when {
+            trimmed.startsWith("//") -> "https:$trimmed"
+            trimmed.startsWith("http://", ignoreCase = true) ||
+                trimmed.startsWith("https://", ignoreCase = true) -> trimmed
+            baseUrl.isNotBlank() -> runCatching { URI(baseUrl).resolve(trimmed).toString() }.getOrNull() ?: return null
+            else -> return null
+        }
+        return if (candidate.startsWith("http://", ignoreCase = true) ||
+            candidate.startsWith("https://", ignoreCase = true)
+        ) upgradeThumbnailUrl(candidate) else null
+    }
+
+    /** Upgrades known low-res news feed CDN thumbnails (e.g. BBC 240px) to crisp 800px. */
+    fun upgradeThumbnailUrl(url: String): String {
+        return url
+            .replace(bbcStandardThumbRegex, "/ace/standard/800/")
+            .replace(bbcNewsThumbRegex, "/news/800/")
+    }
+
+    private val bbcStandardThumbRegex = Regex("""/ace/standard/(?:1\d\d|2\d\d|3\d\d|480)/""")
+    private val bbcNewsThumbRegex = Regex("""/news/(?:1\d\d|2\d\d|3\d\d|480)/""")
+
+    private fun isLikelyTrackingImage(url: String): Boolean {
+        val lower = url.lowercase(Locale.ROOT)
+        return lower.contains("1x1") ||
+            lower.contains("pixel.") ||
+            lower.contains("feeds.feedburner.com/~") ||
+            lower.contains("s.w.org/images/core/emoji") ||
+            lower.contains("gravatar.com/avatar")
     }
 
     private fun decodeHtmlEntities(input: String): String {

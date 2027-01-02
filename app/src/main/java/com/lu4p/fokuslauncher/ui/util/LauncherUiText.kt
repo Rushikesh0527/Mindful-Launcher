@@ -47,6 +47,8 @@ fun formatShortcutTargetDisplay(
         is ShortcutTarget.WidgetPage -> context.getString(R.string.widget_page_shortcut_label)
         is ShortcutTarget.GlobalSearch -> "Global Search"
         is ShortcutTarget.RssFeed -> context.getString(R.string.rss_feed_shortcut_label)
+        is ShortcutTarget.LauncherSettings -> context.getString(R.string.settings_title)
+        is ShortcutTarget.QuickSettings -> "Quick Settings"
         is ShortcutTarget.UnlockPrivateSpace -> context.getString(R.string.drawer_private_space_unlock)
         is ShortcutTarget.LauncherShortcut -> {
             val appName =

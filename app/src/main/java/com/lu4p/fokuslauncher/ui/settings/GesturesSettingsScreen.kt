@@ -56,13 +56,22 @@ fun GesturesSettingsScreen(
                     state, { picker.value = "swipeRight" }, { viewModel.setSwipeRightTarget(null) })
             }
             item {
+                GestureTargetRow(R.string.settings_swipe_down, state.swipeDownTarget,
+                    state, { picker.value = "swipeDown" }, { viewModel.setSwipeDownTarget(null) })
+            }
+            item {
                 ShortcutTargetRow(
                     label = stringResource(R.string.settings_double_tap),
-                    currentTarget = formatWidgetTapTarget(
-                        context, resources, state.doubleTapEmptyTarget, state.allApps,
-                        state.allShortcutActions,
-                        emptyLabel = { _, res -> res.getString(R.string.shortcut_target_not_set) },
-                    ),
+                    currentTarget =
+                        if (state.doubleTapEmptyLock) {
+                            "Lock screen (enabled in Device Control)"
+                        } else {
+                            formatWidgetTapTarget(
+                                context, resources, state.doubleTapEmptyTarget, state.allApps,
+                                state.allShortcutActions,
+                                emptyLabel = { _, res -> res.getString(R.string.shortcut_target_not_set) },
+                            )
+                        },
                     onPickApp = { picker.value = "doubleTap" },
                     onClear = { viewModel.setDoubleTapEmptyTarget(null) },
                     enabled = !state.doubleTapEmptyLock,
@@ -88,23 +97,22 @@ fun GesturesSettingsScreen(
     picker.value?.let { key ->
         val doubleTap = key == "doubleTap"
         ShortcutActionPickerDialog(
-            allActions = if (doubleTap) state.allShortcutActions.filter {
-                it.actionLabel == AppShortcutAction.OPEN_APP_LABEL
-            } else state.allShortcutActions,
+            allActions = state.allShortcutActions,
             allApps = state.allApps,
-            title = stringResource(if (doubleTap) R.string.settings_double_tap_open_app
+            title = stringResource(if (doubleTap) R.string.settings_double_tap
                 else R.string.edit_shortcuts_section_all_actions),
             onSelect = { action ->
                 when (key) {
                     "swipeLeft" -> viewModel.setSwipeLeftTarget(action.target)
                     "swipeRight" -> viewModel.setSwipeRightTarget(action.target)
+                    "swipeDown" -> viewModel.setSwipeDownTarget(action.target)
                     "doubleTap" -> viewModel.setDoubleTapEmptyTarget(action)
                     else -> viewModel.setTwoFingerTarget(TwoFingerDirection.valueOf(key), action.target)
                 }
                 picker.value = null
             },
             onDismiss = { picker.value = null },
-            includeWidgetPageTarget = !doubleTap,
+            includeWidgetPageTarget = true,
             includePrivateSpaceUnlockTarget = state.hasPrivateSpace,
             profileDisplayNameOverrides = state.profileDisplayNameOverrides,
         )

@@ -1,13 +1,16 @@
 package com.lu4p.fokuslauncher.ui.search
 
 import android.Manifest
+import android.app.Activity
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import android.util.LruCache
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -16,14 +19,18 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -31,9 +38,11 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.statusBarsIgnoringVisibility
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -43,20 +52,24 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Chat
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Alarm
-import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.CurrencyExchange
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Sms
-import androidx.compose.material3.AssistChip
+import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -67,6 +80,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -74,14 +88,23 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.graphics.drawable.toBitmap
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lu4p.fokuslauncher.data.model.AppInfo
@@ -89,8 +112,51 @@ import com.lu4p.fokuslauncher.search.AiAnswerState
 import com.lu4p.fokuslauncher.search.GlobalSearchContact
 import com.lu4p.fokuslauncher.search.GlobalSearchFile
 import com.lu4p.fokuslauncher.search.InstantToolResult
+import com.lu4p.fokuslauncher.ui.util.LocalSystemAnimationsEnabled
 import com.lu4p.fokuslauncher.ui.util.OnResumeEffect
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 
+private val SearchCanvasColor = Color(0xFF09090B)
+private val SearchCardSurface = Color(0xFF141418)
+private val SearchCardBorder = Color.White.copy(alpha = 0.08f)
+private val SearchBarBorder = Color.White.copy(alpha = 0.14f)
+
+private data class SearchHintChip(
+    val label: String,
+    val template: String,
+    val icon: ImageVector,
+)
+
+private val QuickToolHints = listOf(
+    SearchHintChip("Calc", "250 * 1.18", Icons.Default.Calculate),
+    SearchHintChip("Units", "10 km to miles", Icons.Default.SwapHoriz),
+    SearchHintChip("Currency", "100 usd to inr", Icons.Default.CurrencyExchange),
+    SearchHintChip("Timer", "timer 10 min", Icons.Default.Timer),
+    SearchHintChip("Alarm", "alarm 7:00 am", Icons.Default.Alarm),
+    SearchHintChip("Define", "define ", Icons.AutoMirrored.Filled.MenuBook),
+    SearchHintChip("Color", "#38BDF8", Icons.Default.Palette),
+)
+
+private object GlobalSearchIconCache {
+    private val cache = LruCache<String, ImageBitmap>(80)
+
+    fun get(packageName: String): ImageBitmap? = cache.get(packageName)
+
+    suspend fun load(context: Context, packageName: String): ImageBitmap? {
+        cache.get(packageName)?.let { return it }
+        return withContext(Dispatchers.IO) {
+            runCatching {
+                val drawable = context.packageManager.getApplicationIcon(packageName)
+                val bmp = drawable.toBitmap(width = 96, height = 96, config = Bitmap.Config.ARGB_8888)
+                bmp.asImageBitmap().also { cache.put(packageName, it) }
+            }.getOrNull()
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun GlobalSearchScreen(
     modifier: Modifier = Modifier,
@@ -100,8 +166,10 @@ fun GlobalSearchScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val view = LocalView.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusRequester = remember { FocusRequester() }
+    val animationsEnabled = LocalSystemAnimationsEnabled.current
 
     val contactsPermissionLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
@@ -120,8 +188,22 @@ fun GlobalSearchScreen(
 
     LaunchedEffect(Unit) {
         viewModel.clearQuery()
-        focusRequester.requestFocus()
+        runCatching { focusRequester.requestFocus() }
+        if (animationsEnabled) delay(110L)
+        runCatching { focusRequester.requestFocus() }
         keyboardController?.show()
+        (context as? Activity)?.window?.let { window ->
+            WindowInsetsControllerCompat(window, view).show(WindowInsetsCompat.Type.ime())
+        }
+        delay(90L)
+        val imeVisible = ViewCompat.getRootWindowInsets(view)?.isVisible(WindowInsetsCompat.Type.ime()) == true
+        if (!imeVisible) {
+            runCatching { focusRequester.requestFocus() }
+            keyboardController?.show()
+            (context as? Activity)?.window?.let { window ->
+                WindowInsetsControllerCompat(window, view).show(WindowInsetsCompat.Type.ime())
+            }
+        }
     }
 
     DisposableEffect(Unit) {
@@ -131,6 +213,7 @@ fun GlobalSearchScreen(
     }
 
     BackHandler {
+        keyboardController?.hide()
         viewModel.clearQuery()
         onClose()
     }
@@ -141,19 +224,24 @@ fun GlobalSearchScreen(
         modifier =
             modifier
                 .fillMaxSize()
-                .background(Color(0xFF0B0B0D).copy(alpha = 0.94f))
-                .statusBarsPadding()
+                .background(SearchCanvasColor)
+                .windowInsetsPadding(WindowInsets.statusBarsIgnoringVisibility)
                 .navigationBarsPadding(),
     ) {
-        // Minimalist Matte Search Bar
+        // Spotlight-style Search Bar
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.surfaceContainer,
-                modifier = Modifier.weight(1f).height(48.dp),
+                shape = RoundedCornerShape(16.dp),
+                color = SearchCardSurface,
+                modifier = Modifier
+                    .weight(1f)
+                    .height(52.dp)
+                    .border(1.dp, SearchBarBorder, RoundedCornerShape(16.dp)),
             ) {
                 Row(
                     modifier = Modifier.fillMaxSize().padding(horizontal = 6.dp),
@@ -161,6 +249,7 @@ fun GlobalSearchScreen(
                 ) {
                     IconButton(
                         onClick = {
+                            keyboardController?.hide()
                             viewModel.clearQuery()
                             onClose()
                         },
@@ -169,7 +258,7 @@ fun GlobalSearchScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back",
-                            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
+                            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
                             modifier = Modifier.size(20.dp),
                         )
                     }
@@ -194,6 +283,7 @@ fun GlobalSearchScreen(
                             textStyle =
                                 MaterialTheme.typography.bodyLarge.copy(
                                     color = MaterialTheme.colorScheme.onSurface,
+                                    fontWeight = FontWeight.Normal,
                                 ),
                             cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
@@ -205,13 +295,16 @@ fun GlobalSearchScreen(
                                             uiState.instantTool is InstantToolResult.AlarmAction -> {
                                                 val alarm = uiState.instantTool as InstantToolResult.AlarmAction
                                                 viewModel.triggerAlarm(alarm.hour, alarm.minute)
+                                                onClose()
                                             }
                                             uiState.instantTool is InstantToolResult.TimerAction -> {
                                                 val timer = uiState.instantTool as InstantToolResult.TimerAction
                                                 viewModel.triggerTimer(timer.durationSeconds)
+                                                onClose()
                                             }
                                             uiState.detectedWebsiteUrl != null -> {
-                                                viewModel.openUrl(uiState.detectedWebsiteUrl!!)
+                                                uiState.detectedWebsiteUrl?.let(viewModel::openUrl)
+                                                onClose()
                                             }
                                             uiState.matchingApps.size == 1 &&
                                                 uiState.matchingContacts.isEmpty() &&
@@ -225,6 +318,7 @@ fun GlobalSearchScreen(
                                             }
                                             trimmedQuery.isNotEmpty() -> {
                                                 viewModel.searchWeb(trimmedQuery)
+                                                onClose()
                                             }
                                         }
                                     },
@@ -241,7 +335,7 @@ fun GlobalSearchScreen(
                             Icon(
                                 imageVector = Icons.Default.Close,
                                 contentDescription = "Clear",
-                                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
                                 modifier = Modifier.size(18.dp),
                             )
                         }
@@ -253,7 +347,7 @@ fun GlobalSearchScreen(
                             Icon(
                                 imageVector = Icons.Default.Settings,
                                 contentDescription = "Global Search Settings",
-                                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
                                 modifier = Modifier.size(20.dp),
                             )
                         }
@@ -263,53 +357,151 @@ fun GlobalSearchScreen(
         }
 
         if (trimmedQuery.isEmpty()) {
-            // Minimal empty state: only show compact permission chips if needed
-            val needsContacts = uiState.settings.contactsEnabled && !uiState.hasContactsPermission
-            val needsFiles = uiState.settings.filesEnabled && !uiState.hasFilesPermission
-            AnimatedVisibility(
-                visible = needsContacts || needsFiles,
-                enter = fadeIn(),
-                exit = fadeOut(),
+            LazyColumn(
+                modifier = Modifier.weight(1f).fillMaxWidth().imePadding(),
+                contentPadding = PaddingValues(bottom = 16.dp),
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    if (needsContacts) {
-                        AssistChip(
-                            onClick = {
-                                contactsPermissionLauncher.launch(Manifest.permission.READ_CONTACTS)
-                            },
-                            label = { Text("Enable Contacts") },
+                // Quick-launch apps strip
+                if (uiState.quickApps.isNotEmpty()) {
+                    item(key = "quick_apps_header") {
+                        Text(
+                            text = "QUICK LAUNCH",
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                letterSpacing = 0.8.sp,
+                                fontWeight = FontWeight.SemiBold,
+                            ),
+                            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.45f),
+                            modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
                         )
                     }
-                    if (needsFiles) {
-                        AssistChip(
-                            onClick = {
-                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                                    val intent =
-                                        Intent(
-                                            Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
-                                            Uri.parse("package:${context.packageName}"),
+                    item(key = "quick_apps_row") {
+                        LazyRow(
+                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            items(uiState.quickApps, key = { "${it.packageName}_${it.userHandle}" }) { app ->
+                                QuickAppTile(
+                                    app = app,
+                                    onClick = {
+                                        keyboardController?.hide()
+                                        viewModel.launchApp(app)
+                                        onClose()
+                                    },
+                                )
+                            }
+                        }
+                    }
+                }
+
+                // Instant Tool starters
+                if (uiState.settings.toolsEnabled) {
+                    item(key = "hints_header") {
+                        Spacer(Modifier.height(10.dp))
+                        Text(
+                            text = "TRY INSTANT TOOLS",
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                letterSpacing = 0.8.sp,
+                                fontWeight = FontWeight.SemiBold,
+                            ),
+                            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.45f),
+                            modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
+                        )
+                    }
+                    item(key = "hints_row") {
+                        LazyRow(
+                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            items(QuickToolHints, key = { it.label }) { hint ->
+                                Surface(
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = SearchCardSurface,
+                                    modifier = Modifier
+                                        .border(0.75.dp, SearchCardBorder, RoundedCornerShape(12.dp))
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .clickable { viewModel.onQueryChange(hint.template) },
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Icon(
+                                            imageVector = hint.icon,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(16.dp),
                                         )
-                                    runCatching { context.startActivity(intent) }
-                                } else {
-                                    mediaPermissionsLauncher.launch(
-                                        arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE),
-                                    )
+                                        Spacer(Modifier.width(6.dp))
+                                        Text(
+                                            text = hint.label,
+                                            style = MaterialTheme.typography.labelLarge,
+                                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.9f),
+                                        )
+                                    }
                                 }
-                            },
-                            label = { Text("Enable Files") },
-                        )
+                            }
+                        }
                     }
+                }
+
+                // Permission prompt chips (only if missing)
+                val needsContacts = uiState.settings.contactsEnabled && !uiState.hasContactsPermission
+                val needsFiles = uiState.settings.filesEnabled && !uiState.hasFilesPermission
+                if (needsContacts || needsFiles) {
+                    item(key = "permissions_section") {
+                        Spacer(Modifier.height(14.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            if (needsContacts) {
+                                PermissionPill(
+                                    label = "Enable Contacts",
+                                    onClick = {
+                                        contactsPermissionLauncher.launch(Manifest.permission.READ_CONTACTS)
+                                    },
+                                )
+                            }
+                            if (needsFiles) {
+                                PermissionPill(
+                                    label = "Enable Files",
+                                    onClick = {
+                                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                                            val intent =
+                                                Intent(
+                                                    Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                                                    Uri.parse("package:${context.packageName}"),
+                                                )
+                                            runCatching { context.startActivity(intent) }
+                                        } else {
+                                            mediaPermissionsLauncher.launch(
+                                                arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE),
+                                            )
+                                        }
+                                    },
+                                )
+                            }
+                        }
+                    }
+                }
+
+                item(key = "subtle_tip") {
+                    Spacer(Modifier.height(18.dp))
+                    Text(
+                        text = "Tip: Press search on your keyboard to open the top match or ask AI.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.36f),
+                        modifier = Modifier.padding(horizontal = 20.dp),
+                    )
                 }
             }
         } else {
             LazyColumn(
                 modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp).imePadding(),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(bottom = 24.dp),
             ) {
-                // 1. Instant Tool Card
+                // 1. Instant Tool Hero Card
                 uiState.instantTool?.let { tool ->
                     item(key = "instant_tool") {
                         InstantToolCard(
@@ -317,10 +509,16 @@ fun GlobalSearchScreen(
                             onCopy = { text -> copyToClipboard(context, text) },
                             onAction = {
                                 when (tool) {
-                                    is InstantToolResult.AlarmAction ->
+                                    is InstantToolResult.AlarmAction -> {
+                                        keyboardController?.hide()
                                         viewModel.triggerAlarm(tool.hour, tool.minute)
-                                    is InstantToolResult.TimerAction ->
+                                        onClose()
+                                    }
+                                    is InstantToolResult.TimerAction -> {
+                                        keyboardController?.hide()
                                         viewModel.triggerTimer(tool.durationSeconds)
+                                        onClose()
+                                    }
                                     else -> copyToClipboard(context, tool.copyValue)
                                 }
                             },
@@ -351,26 +549,35 @@ fun GlobalSearchScreen(
                         ActionResultRow(
                             icon = Icons.Default.Language,
                             title = url,
-                            subtitle = "Open website",
-                            onClick = { viewModel.openUrl(url) },
+                            subtitle = "Open website directly",
+                            onClick = {
+                                keyboardController?.hide()
+                                viewModel.openUrl(url)
+                                onClose()
+                            },
                         )
                     }
                 }
 
                 // 4. Apps
                 if (uiState.matchingApps.isNotEmpty()) {
-                    item(key = "header_apps") { SectionHeaderLabel("Apps") }
-                    items(
-                        items = uiState.matchingApps,
-                        key = { "app_${it.packageName}_${it.userHandle}" },
-                    ) { app ->
-                        AppResultRow(
-                            app = app,
-                            onClick = {
-                                viewModel.launchApp(app)
-                                onClose()
-                            },
-                        )
+                    item(key = "header_apps") { SectionHeaderLabel("APPS") }
+                    item(key = "card_apps") {
+                        ResultGroupCard {
+                            uiState.matchingApps.forEachIndexed { idx, app ->
+                                AppResultRow(
+                                    app = app,
+                                    onClick = {
+                                        keyboardController?.hide()
+                                        viewModel.launchApp(app)
+                                        onClose()
+                                    },
+                                )
+                                if (idx < uiState.matchingApps.lastIndex) {
+                                    ResultDivider()
+                                }
+                            }
+                        }
                     }
                 }
 
@@ -379,18 +586,31 @@ fun GlobalSearchScreen(
                     uiState.hasContactsPermission &&
                     uiState.matchingContacts.isNotEmpty()
                 ) {
-                    item(key = "header_contacts") { SectionHeaderLabel("Contacts") }
-                    items(
-                        items = uiState.matchingContacts,
-                        key = { "contact_${it.contactId}" },
-                    ) { contact ->
-                        ContactResultRow(
-                            contact = contact,
-                            showWhatsApp = uiState.isWhatsAppInstalled,
-                            onCall = { viewModel.dialContact(contact.primaryNumber) },
-                            onSms = { viewModel.smsContact(contact.primaryNumber) },
-                            onWhatsApp = { viewModel.openWhatsApp(contact.primaryNumber) },
-                        )
+                    item(key = "header_contacts") { SectionHeaderLabel("CONTACTS") }
+                    item(key = "card_contacts") {
+                        ResultGroupCard {
+                            uiState.matchingContacts.forEachIndexed { idx, contact ->
+                                ContactResultRow(
+                                    contact = contact,
+                                    showWhatsApp = uiState.isWhatsAppInstalled,
+                                    onCall = {
+                                        keyboardController?.hide()
+                                        viewModel.dialContact(contact.primaryNumber)
+                                    },
+                                    onSms = {
+                                        keyboardController?.hide()
+                                        viewModel.smsContact(contact.primaryNumber)
+                                    },
+                                    onWhatsApp = {
+                                        keyboardController?.hide()
+                                        viewModel.openWhatsApp(contact.primaryNumber)
+                                    },
+                                )
+                                if (idx < uiState.matchingContacts.lastIndex) {
+                                    ResultDivider()
+                                }
+                            }
+                        }
                     }
                 }
 
@@ -400,50 +620,65 @@ fun GlobalSearchScreen(
                     trimmedQuery.length >= 2 &&
                     uiState.matchingFiles.isNotEmpty()
                 ) {
-                    item(key = "header_files") { SectionHeaderLabel("Files") }
-                    items(
-                        items = uiState.matchingFiles,
-                        key = { "file_${it.id}" },
-                    ) { file ->
-                        FileResultRow(
-                            file = file,
-                            onClick = { viewModel.openFile(file) },
-                        )
+                    item(key = "header_files") { SectionHeaderLabel("FILES") }
+                    item(key = "card_files") {
+                        ResultGroupCard {
+                            uiState.matchingFiles.forEachIndexed { idx, file ->
+                                FileResultRow(
+                                    file = file,
+                                    onClick = {
+                                        keyboardController?.hide()
+                                        viewModel.openFile(file)
+                                    },
+                                )
+                                if (idx < uiState.matchingFiles.lastIndex) {
+                                    ResultDivider()
+                                }
+                            }
+                        }
                     }
                 }
 
-                // 6b. Device Settings
+                // 7. Device Settings
                 if (uiState.settings.settingsSearchEnabled &&
                     uiState.matchingSettings.isNotEmpty()
                 ) {
-                    item(key = "header_settings") { SectionHeaderLabel("Settings") }
-                    items(
-                        items = uiState.matchingSettings,
-                        key = { "setting_${it.id}" },
-                    ) { setting ->
-                        ActionResultRow(
-                            icon = Icons.Default.Settings,
-                            title = setting.title,
-                            subtitle = "Device setting",
-                            onClick = { viewModel.openSetting(setting) },
-                        )
+                    item(key = "header_settings") { SectionHeaderLabel("SETTINGS") }
+                    item(key = "card_settings") {
+                        ResultGroupCard {
+                            uiState.matchingSettings.forEachIndexed { idx, setting ->
+                                ActionResultRowInline(
+                                    icon = Icons.Default.Settings,
+                                    title = setting.title,
+                                    subtitle = "Device setting",
+                                    onClick = {
+                                        keyboardController?.hide()
+                                        viewModel.openSetting(setting)
+                                    },
+                                )
+                                if (idx < uiState.matchingSettings.lastIndex) {
+                                    ResultDivider()
+                                }
+                            }
+                        }
                     }
                 }
 
-                // 7. Web Search
+                // 8. Web Search fallback
                 if (uiState.settings.websitesEnabled) {
                     item(key = "web_search_fallback") {
+                        Spacer(Modifier.height(2.dp))
                         ActionResultRow(
                             icon = Icons.Default.Search,
                             title = "Search \"$trimmedQuery\"",
-                            subtitle = uiState.settings.webSearchEngine.displayName,
-                            onClick = { viewModel.searchWeb(trimmedQuery) },
+                            subtitle = "on ${uiState.settings.webSearchEngine.displayName}",
+                            onClick = {
+                                keyboardController?.hide()
+                                viewModel.searchWeb(trimmedQuery)
+                                onClose()
+                            },
                         )
                     }
-                }
-
-                item(key = "bottom_spacer") {
-                    Spacer(modifier = Modifier.height(24.dp))
                 }
             }
         }
@@ -451,12 +686,124 @@ fun GlobalSearchScreen(
 }
 
 @Composable
+private fun AppIconAvatar(
+    packageName: String,
+    label: String,
+    sizeDp: Int = 36,
+) {
+    val context = LocalContext.current
+    val iconBitmap by produceState<ImageBitmap?>(
+        initialValue = GlobalSearchIconCache.get(packageName),
+        key1 = packageName,
+    ) {
+        if (value == null) {
+            value = GlobalSearchIconCache.load(context, packageName)
+        }
+    }
+    Box(
+        modifier = Modifier
+            .size(sizeDp.dp)
+            .clip(RoundedCornerShape((sizeDp * 0.28f).dp))
+            .background(Color.White.copy(alpha = 0.08f)),
+        contentAlignment = Alignment.Center,
+    ) {
+        val bmp = iconBitmap
+        if (bmp != null) {
+            Image(
+                bitmap = bmp,
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize(),
+            )
+        } else {
+            Text(
+                text = label.firstOrNull()?.uppercase() ?: "?",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+    }
+}
+
+@Composable
+private fun QuickAppTile(
+    app: AppInfo,
+    onClick: () -> Unit,
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier
+            .width(68.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .clickable(onClick = onClick)
+            .padding(vertical = 8.dp, horizontal = 4.dp),
+    ) {
+        AppIconAvatar(packageName = app.packageName, label = app.label, sizeDp = 44)
+        Spacer(Modifier.height(6.dp))
+        Text(
+            text = app.label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.85f),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+@Composable
+private fun PermissionPill(
+    label: String,
+    onClick: () -> Unit,
+) {
+    Surface(
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
+        modifier = Modifier
+            .border(0.75.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f), RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(onClick = onClick),
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+        )
+    }
+}
+
+@Composable
+private fun ResultGroupCard(content: @Composable () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(SearchCardSurface)
+            .border(0.75.dp, SearchCardBorder, RoundedCornerShape(14.dp)),
+    ) {
+        content()
+    }
+}
+
+@Composable
+private fun ResultDivider() {
+    HorizontalDivider(
+        modifier = Modifier.padding(start = 60.dp, end = 12.dp),
+        thickness = 0.5.dp,
+        color = Color.White.copy(alpha = 0.07f),
+    )
+}
+
+@Composable
 private fun SectionHeaderLabel(title: String) {
     Text(
         text = title,
-        style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f),
-        modifier = Modifier.padding(top = 10.dp, bottom = 2.dp, start = 4.dp),
+        style = MaterialTheme.typography.labelSmall.copy(
+            letterSpacing = 0.8.sp,
+            fontWeight = FontWeight.SemiBold,
+        ),
+        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.45f),
+        modifier = Modifier.padding(top = 8.dp, bottom = 2.dp, start = 6.dp),
     )
 }
 
@@ -466,62 +813,84 @@ private fun InstantToolCard(
     onCopy: (String) -> Unit,
     onAction: () -> Unit,
 ) {
+    val accent = MaterialTheme.colorScheme.primary
     Surface(
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        modifier = Modifier.fillMaxWidth().animateContentSize().clickable { onAction() },
+        shape = RoundedCornerShape(16.dp),
+        color = Color(0xFF171B24),
+        modifier = Modifier
+            .fillMaxWidth()
+            .border(1.dp, accent.copy(alpha = 0.28f), RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(16.dp))
+            .clickable { onAction() },
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             when (tool) {
                 is InstantToolResult.ColorPreview -> {
                     Box(
-                        modifier =
-                            Modifier
-                                .size(34.dp)
-                                .clip(CircleShape)
-                                .background(Color(tool.argb))
-                                .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape),
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(CircleShape)
+                            .background(Color(tool.argb))
+                            .border(1.dp, Color.White.copy(alpha = 0.25f), CircleShape),
                     )
                 }
                 is InstantToolResult.AlarmAction, is InstantToolResult.TimerAction -> {
-                    Icon(
-                        imageVector = Icons.Default.Alarm,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                        modifier = Modifier.size(24.dp),
-                    )
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = accent.copy(alpha = 0.16f),
+                        modifier = Modifier.size(40.dp),
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Default.Alarm,
+                                contentDescription = null,
+                                tint = accent,
+                                modifier = Modifier.size(22.dp),
+                            )
+                        }
+                    }
                 }
                 else -> {
-                    Icon(
-                        imageVector = Icons.Default.Calculate,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                        modifier = Modifier.size(24.dp),
-                    )
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = accent.copy(alpha = 0.16f),
+                        modifier = Modifier.size(40.dp),
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Default.Calculate,
+                                contentDescription = null,
+                                tint = accent,
+                                modifier = Modifier.size(22.dp),
+                            )
+                        }
+                    }
                 }
             }
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = tool.title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                    style = MaterialTheme.typography.titleLarge.copy(
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 20.sp,
+                    ),
+                    color = Color.White,
                 )
                 Text(
                     text = tool.subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.75f),
+                    color = Color.White.copy(alpha = 0.65f),
                 )
             }
             IconButton(onClick = { onCopy(tool.copyValue) }) {
                 Icon(
                     imageVector = Icons.Default.ContentCopy,
                     contentDescription = "Copy",
-                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                    tint = Color.White.copy(alpha = 0.8f),
                     modifier = Modifier.size(18.dp),
                 )
             }
@@ -539,35 +908,45 @@ private fun AiSectionCard(
     onOpenSettings: () -> Unit,
 ) {
     Surface(
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        modifier = Modifier.fillMaxWidth().animateContentSize(),
+        shape = RoundedCornerShape(14.dp),
+        color = SearchCardSurface,
+        modifier = Modifier
+            .fillMaxWidth()
+            .border(0.75.dp, SearchCardBorder, RoundedCornerShape(14.dp))
+            .animateContentSize(),
     ) {
-        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+        Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
             when (aiState) {
                 is AiAnswerState.Idle -> {
                     Row(
                         modifier = Modifier.fillMaxWidth().clickable { onAskAi() },
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.AutoAwesome,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(20.dp),
-                        )
+                        Surface(
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
+                            modifier = Modifier.size(32.dp),
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Default.AutoAwesome,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(17.dp),
+                                )
+                            }
+                        }
                         Spacer(modifier = Modifier.width(12.dp))
                         Text(
                             text = "Ask AI",
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Medium,
+                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
                             color = MaterialTheme.colorScheme.onSurface,
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = "· \"$query\"",
+                            text = "\"$query\"",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f),
@@ -596,7 +975,7 @@ private fun AiSectionCard(
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = aiState.providerLabel,
-                            style = MaterialTheme.typography.labelMedium,
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                             color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.weight(1f),
                         )
@@ -624,7 +1003,7 @@ private fun AiSectionCard(
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = aiState.answer,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 21.sp),
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     if (aiState.query != query) {
@@ -656,36 +1035,28 @@ private fun AppResultRow(
     onClick: () -> Unit,
 ) {
     Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(14.dp))
-                .clickable { onClick() }
-                .padding(vertical = 10.dp, horizontal = 6.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Surface(
-            shape = CircleShape,
-            color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.7f),
-            modifier = Modifier.size(34.dp),
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    imageVector = Icons.Default.Apps,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(18.dp),
-                )
-            }
-        }
+        AppIconAvatar(packageName = app.packageName, label = app.label, sizeDp = 36)
         Spacer(modifier = Modifier.width(12.dp))
-        Text(
-            text = app.label,
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onBackground,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = app.label,
+                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+                color = MaterialTheme.colorScheme.onBackground,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = "App",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.45f),
+            )
+        }
     }
 }
 
@@ -698,24 +1069,22 @@ private fun ContactResultRow(
     onWhatsApp: () -> Unit,
 ) {
     Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(14.dp))
-                .clickable { onCall() }
-                .padding(vertical = 8.dp, horizontal = 6.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onCall)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Surface(
             shape = CircleShape,
-            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.75f),
-            modifier = Modifier.size(34.dp),
+            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
+            modifier = Modifier.size(36.dp),
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Text(
                     text = contact.displayName.firstOrNull()?.uppercase() ?: "?",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                    color = MaterialTheme.colorScheme.primary,
                 )
             }
         }
@@ -723,7 +1092,7 @@ private fun ContactResultRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = contact.displayName,
-                style = MaterialTheme.typography.bodyLarge,
+                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
                 color = MaterialTheme.colorScheme.onBackground,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -731,7 +1100,7 @@ private fun ContactResultRow(
             Text(
                 text = contact.primaryNumber,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.55f),
                 maxLines = 1,
             )
         }
@@ -755,24 +1124,22 @@ private fun FileResultRow(
     onClick: () -> Unit,
 ) {
     Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(14.dp))
-                .clickable { onClick() }
-                .padding(vertical = 8.dp, horizontal = 6.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Surface(
-            shape = CircleShape,
-            color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.7f),
-            modifier = Modifier.size(34.dp),
+            shape = RoundedCornerShape(10.dp),
+            color = Color.White.copy(alpha = 0.08f),
+            modifier = Modifier.size(36.dp),
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Icon(
                     imageVector = Icons.Default.Description,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
+                    tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
                     modifier = Modifier.size(18.dp),
                 )
             }
@@ -781,7 +1148,7 @@ private fun FileResultRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = file.name,
-                style = MaterialTheme.typography.bodyLarge,
+                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
                 color = MaterialTheme.colorScheme.onBackground,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -790,7 +1157,7 @@ private fun FileResultRow(
                 Text(
                     text = path,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.55f),
+                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -800,25 +1167,23 @@ private fun FileResultRow(
 }
 
 @Composable
-private fun ActionResultRow(
+private fun ActionResultRowInline(
     icon: ImageVector,
     title: String,
     subtitle: String,
     onClick: () -> Unit,
 ) {
     Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(14.dp))
-                .clickable { onClick() }
-                .padding(vertical = 10.dp, horizontal = 6.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Surface(
-            shape = CircleShape,
+            shape = RoundedCornerShape(10.dp),
             color = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
-            modifier = Modifier.size(34.dp),
+            modifier = Modifier.size(36.dp),
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Icon(
@@ -833,7 +1198,7 @@ private fun ActionResultRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.bodyLarge,
+                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
                 color = MaterialTheme.colorScheme.onBackground,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -841,9 +1206,26 @@ private fun ActionResultRow(
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.55f),
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f),
             )
         }
+    }
+}
+
+@Composable
+private fun ActionResultRow(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    onClick: () -> Unit,
+) {
+    ResultGroupCard {
+        ActionResultRowInline(
+            icon = icon,
+            title = title,
+            subtitle = subtitle,
+            onClick = onClick,
+        )
     }
 }
 

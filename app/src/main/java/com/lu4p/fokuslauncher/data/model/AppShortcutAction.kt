@@ -23,6 +23,8 @@ data class AppShortcutAction(
                 else if (target is ShortcutTarget.WidgetPage ||
                         target is ShortcutTarget.GlobalSearch ||
                         target is ShortcutTarget.RssFeed ||
+                        target is ShortcutTarget.LauncherSettings ||
+                        target is ShortcutTarget.QuickSettings ||
                         target is ShortcutTarget.UnlockPrivateSpace) actionLabel
                 else "$appLabel - $actionLabel"
 

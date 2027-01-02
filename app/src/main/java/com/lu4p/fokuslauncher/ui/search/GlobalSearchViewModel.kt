@@ -19,7 +19,6 @@ import com.lu4p.fokuslauncher.search.GlobalSearchPreferences
 import com.lu4p.fokuslauncher.search.GlobalSearchSettings
 import com.lu4p.fokuslauncher.search.InstantToolResult
 import com.lu4p.fokuslauncher.search.InstantToolsEvaluator
-import com.lu4p.fokuslauncher.search.MindfulPauseManager
 import com.lu4p.fokuslauncher.search.NetworkToolsRepository
 import com.lu4p.fokuslauncher.utils.normalizedForSearch
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -39,6 +38,7 @@ import javax.inject.Inject
 data class GlobalSearchUiState(
     val query: String = "",
     val settings: GlobalSearchSettings = GlobalSearchSettings(),
+    val quickApps: List<AppInfo> = emptyList(),
     val matchingApps: List<AppInfo> = emptyList(),
     val matchingContacts: List<GlobalSearchContact> = emptyList(),
     val matchingFiles: List<GlobalSearchFile> = emptyList(),
@@ -60,7 +60,6 @@ class GlobalSearchViewModel @Inject constructor(
     private val settingsRepo: DeviceSettingsSearchRepository,
     private val networkToolsRepo: NetworkToolsRepository,
     private val preferences: GlobalSearchPreferences,
-    private val mindfulPauseManager: MindfulPauseManager,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(GlobalSearchUiState())
@@ -97,12 +96,15 @@ class GlobalSearchViewModel @Inject constructor(
 
     fun reloadApps() {
         viewModelScope.launch {
-            indexedApps =
+            val loaded =
                 withContext(Dispatchers.IO) {
-                    appRepository.getInstalledApps().map { app ->
-                        app to app.label.normalizedForSearch()
-                    }
+                    appRepository.getInstalledApps()
                 }
+            indexedApps = loaded.map { app ->
+                app to app.label.normalizedForSearch()
+            }
+            val quick = loaded.distinctBy { it.packageName }.take(8)
+            _uiState.update { it.copy(quickApps = quick) }
         }
     }
 
@@ -287,7 +289,31 @@ class GlobalSearchViewModel @Inject constructor(
     }
 
     fun clearQuery() {
-        onQueryChange("")
-        clearAiAnswer()
+        searchJob?.cancel()
+        aiJob?.cancel()
+        val current = _uiState.value
+        if (current.query.isEmpty() &&
+            current.matchingApps.isEmpty() &&
+            current.matchingContacts.isEmpty() &&
+            current.matchingFiles.isEmpty() &&
+            current.matchingSettings.isEmpty() &&
+            current.instantTool == null &&
+            current.detectedWebsiteUrl == null &&
+            current.aiAnswer is AiAnswerState.Idle
+        ) {
+            return
+        }
+        _uiState.update {
+            it.copy(
+                query = "",
+                matchingApps = emptyList(),
+                matchingContacts = emptyList(),
+                matchingFiles = emptyList(),
+                matchingSettings = emptyList(),
+                instantTool = null,
+                detectedWebsiteUrl = null,
+                aiAnswer = AiAnswerState.Idle,
+            )
+        }
     }
 }

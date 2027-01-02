@@ -36,6 +36,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -58,6 +59,7 @@ import androidx.compose.animation.AnimatedContentScope
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lu4p.fokuslauncher.ui.util.FokusMotion
+import com.lu4p.fokuslauncher.ui.util.LocalSystemAnimationsEnabled
 import com.lu4p.fokuslauncher.ui.util.OnResumeEffect
 import com.lu4p.fokuslauncher.ui.util.rememberSystemAnimationsEnabled
 import androidx.navigation.NamedNavArgument
@@ -92,12 +94,10 @@ import com.lu4p.fokuslauncher.ui.settings.ProfileNamesSettingsScreen
 import com.lu4p.fokuslauncher.ui.settings.SettingsScreen
 import com.lu4p.fokuslauncher.ui.settings.SettingsViewModel
 import com.lu4p.fokuslauncher.ui.settings.GlobalSearchSettingsScreen
-import com.lu4p.fokuslauncher.ui.settings.MindfulPauseSettingsScreen
-import com.lu4p.fokuslauncher.ui.settings.MindfulPauseSettingsViewModel
+import com.lu4p.fokuslauncher.ui.settings.DailyDigestSettingsScreen
 import com.lu4p.fokuslauncher.ui.settings.RssSettingsScreen
 import com.lu4p.fokuslauncher.ui.rss.RssFeedScreen
 import com.lu4p.fokuslauncher.ui.search.GlobalSearchScreen
-import com.lu4p.fokuslauncher.ui.search.MindfulPauseOverlay
 import androidx.compose.ui.res.stringResource
 import com.lu4p.fokuslauncher.R
 import com.lu4p.fokuslauncher.ui.theme.FokusBackdrop
@@ -122,19 +122,19 @@ object Routes {
     const val SETTINGS_DRAWER_BEHAVIOR = "settings_drawer_behavior"
     const val SETTINGS_APPS_MANAGEMENT = "settings_apps_management"
     const val SETTINGS_GLOBAL_SEARCH = "settings_global_search"
-    const val SETTINGS_MINDFUL_PAUSE = "settings_mindful_pause"
     const val SETTINGS_RSS = "settings_rss"
+    const val SETTINGS_DAILY_DIGEST = "settings_daily_digest"
 
     fun iconPickerShortcut(index: Int): String = "settings_icon_picker/shortcut/$index"
 }
 
-private const val SWIPE_THRESHOLD = 100f
-private const val ANIM_DURATION = 200
+private const val SWIPE_THRESHOLD = 54f
+private const val ANIM_DURATION = 140
 /** Hold at full slide after triggering a shortcut launch, then snap home (ms). */
-private const val SWIPE_LAUNCH_HOLD_MS = 40L
+private const val SWIPE_LAUNCH_HOLD_MS = 20L
 private const val HORIZONTAL_MAX_SLIDE_RATIO = 0.6f
-private const val HORIZONTAL_TRIGGER_RATIO = 0.3f
-private const val HORIZONTAL_DRAG_GAIN = 1.8f
+private const val HORIZONTAL_TRIGGER_RATIO = 0.22f
+private const val HORIZONTAL_DRAG_GAIN = 2.0f
 
 private enum class SwipeSide { LEFT, RIGHT }
 
@@ -153,10 +153,10 @@ private fun snapBackAnimationSpec() = spring<Float>(
     stiffness = Spring.StiffnessHigh
 )
 
-/** Drawer slide: snappy no-bounce spring. */
-private fun <T> drawerSlideSpec() = FokusMotion.snappySpring<T>()
+/** Drawer fade spec for ultra-snappy Lawnchair-style transitions. */
+private fun <T> drawerFadeSpec() = tween<T>(115, easing = FokusMotion.LawnchairDecelerate)
 
-private fun <T> drawerFadeSpec() = FokusMotion.emphasizedTween<T>(140)
+private val DrawerOverlayScrimColor = Color.Black.copy(alpha = 0.90f)
 
 /** Animates [from] → [to], or snaps instantly when system animations are disabled. */
 private suspend fun animateHorizontalOffset(
@@ -192,20 +192,24 @@ private fun NavGraphBuilder.fokusSettingsComposable(
             arguments = arguments,
             deepLinks = deepLinks,
             enterTransition = {
-                slideInHorizontally(FokusMotion.emphasizedTween()) { it / 4 } +
-                        fadeIn(FokusMotion.emphasizedTween())
+                slideInHorizontally(
+                    tween(FokusMotion.SETTINGS_SLIDE_DURATION_MS, easing = FokusMotion.LawnchairDecelerate)
+                ) { it / 7 } + fadeIn(tween(120, easing = FokusMotion.LawnchairDecelerate))
             },
             exitTransition = {
-                slideOutHorizontally(FokusMotion.emphasizedTween(180)) { -it / 6 } +
-                        fadeOut(tween(160))
+                slideOutHorizontally(
+                    tween(120, easing = FokusMotion.EmphasizedAccelerate)
+                ) { -it / 10 } + fadeOut(tween(100))
             },
             popEnterTransition = {
-                slideInHorizontally(FokusMotion.emphasizedTween()) { -it / 6 } +
-                        fadeIn(FokusMotion.emphasizedTween())
+                slideInHorizontally(
+                    tween(FokusMotion.SETTINGS_SLIDE_DURATION_MS, easing = FokusMotion.LawnchairDecelerate)
+                ) { -it / 10 } + fadeIn(tween(120, easing = FokusMotion.LawnchairDecelerate))
             },
             popExitTransition = {
-                slideOutHorizontally(FokusMotion.emphasizedTween(180)) { it / 4 } +
-                        fadeOut(tween(160))
+                slideOutHorizontally(
+                    tween(120, easing = FokusMotion.EmphasizedAccelerate)
+                ) { it / 7 } + fadeOut(tween(100))
             },
             content = content,
     )
@@ -229,9 +233,9 @@ fun FokusNavGraph(
     var showGlobalSearch by remember { mutableStateOf(false) }
     var showRssFeed by remember { mutableStateOf(false) }
     var activeSidePage by remember { mutableStateOf<SidePageSlot?>(null) }
-    val horizontalSwipeActive = remember { mutableStateOf(false) }
     val keyboardController = LocalSoftwareKeyboardController.current
     val keyboardControllerUpdated = rememberUpdatedState(keyboardController)
+    val systemAnimationsEnabled = rememberSystemAnimationsEnabled()
 
     val componentActivity = LocalActivity.current as ComponentActivity
     val launcherHomeCoordinator =
@@ -249,79 +253,36 @@ fun FokusNavGraph(
         }
     }
 
-    val navBackStackEntry by navController.currentBackStackEntryAsState()
-    val isHome = navBackStackEntry?.destination?.route == Routes.HOME
-    val shouldBlurAndDim = showDrawer || showGlobalSearch || showRssFeed || activeSidePage != null || !isHome || horizontalSwipeActive.value
-    // Never apply Android window-level blur/dim while on Home.
-    val shouldApplyWindowEffects = shouldBlurAndDim && !isHome
+    val pendingOpenGlobalSearch by launcherHomeCoordinator.pendingOpenGlobalSearch.collectAsStateWithLifecycle()
+    LaunchedEffect(pendingOpenGlobalSearch, navController) {
+        if (pendingOpenGlobalSearch) {
+            launcherHomeCoordinator.consumeOpenGlobalSearch()
+            keyboardControllerUpdated.value?.hide()
+            showDrawer = false
+            showRssFeed = false
+            activeSidePage = null
+            navController.popBackStack(Routes.HOME, inclusive = false)
+            showGlobalSearch = true
+        }
+    }
 
     val activity = LocalActivity.current
-    var crossWindowBlurEnabled by remember {
-        mutableStateOf(
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                activity?.getSystemService(WindowManager::class.java)?.isCrossWindowBlurEnabled == true
-            } else {
-                false
-            }
-        )
-    }
-    DisposableEffect(activity) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || activity == null) {
-            onDispose { }
-        } else {
-            val windowManager = activity.getSystemService(WindowManager::class.java)
-            val listener = Consumer<Boolean> { enabled ->
-                crossWindowBlurEnabled = enabled
-            }
-            windowManager?.addCrossWindowBlurEnabledListener(listener)
-            onDispose {
-                windowManager?.removeCrossWindowBlurEnabledListener(listener)
-            }
-        }
-    }
-    val photoDrawerOverlay by
-            navGraphViewModel.photoWallpaperDrawerOverlayUiState.collectAsStateWithLifecycle()
-    val overlayScrimIntensity =
-            if (photoDrawerOverlay.usesPhotoWallpaper) photoDrawerOverlay.intensityMultiplier
-            else 1f
-    val overlayScrimColor =
-            remember(crossWindowBlurEnabled, overlayScrimIntensity) {
-                FokusBackdrop.drawerOverlayScrimColor(
-                        blurEnabled = crossWindowBlurEnabled,
-                        intensityMultiplier = overlayScrimIntensity,
-                )
-            }
-
-    LaunchedEffect(shouldApplyWindowEffects, crossWindowBlurEnabled, activity) {
+    // Keep window-level blur/dim cleared: Settings routes use opaque Color.Black and overlays draw
+    // their own lightweight Compose scrims, so cross-window blur only wastes compositor frames.
+    LaunchedEffect(activity) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val window = activity?.window
-            if (window != null) {
-                if (shouldApplyWindowEffects) {
-                    window.setBackgroundBlurRadius(
-                        if (crossWindowBlurEnabled) FokusBackdrop.WINDOW_BACKGROUND_BLUR_RADIUS else 0
-                    )
-                    if (crossWindowBlurEnabled) {
-                        window.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
-                        window.attributes.blurBehindRadius = FokusBackdrop.WINDOW_BLUR_BEHIND_RADIUS
-                    } else {
-                        window.clearFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
-                        window.attributes.blurBehindRadius = 0
-                    }
-                    window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
-                    window.setDimAmount(FokusBackdrop.windowDimAmount(crossWindowBlurEnabled))
-                    window.attributes = window.attributes
-                } else {
-                    window.setBackgroundBlurRadius(0)
-                    window.clearFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
-                    window.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
-                    window.attributes.blurBehindRadius = 0
-                    window.setDimAmount(0f)
-                    window.attributes = window.attributes
-                }
+            activity?.window?.let { window ->
+                window.setBackgroundBlurRadius(0)
+                window.clearFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+                window.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+                window.attributes.blurBehindRadius = 0
+                window.setDimAmount(0f)
+                window.attributes = window.attributes
             }
         }
     }
 
+    CompositionLocalProvider(LocalSystemAnimationsEnabled provides systemAnimationsEnabled) {
     Box(Modifier.fillMaxSize()) {
         Box(
                 modifier = Modifier
@@ -359,11 +320,11 @@ fun FokusNavGraph(
 
                 val swipeLeftTarget by homeViewModel.swipeLeftTarget.collectAsStateWithLifecycle()
                 val swipeRightTarget by homeViewModel.swipeRightTarget.collectAsStateWithLifecycle()
+                val swipeDownTarget by homeViewModel.swipeDownTarget.collectAsStateWithLifecycle()
                 val twoFingerTargets = TwoFingerDirection.entries.associateWith { direction ->
                     val target by homeViewModel.twoFingerTargets.getValue(direction).collectAsStateWithLifecycle()
                     target
                 }
-                val systemAnimationsEnabled = rememberSystemAnimationsEnabled()
 
                 BoxWithConstraints(
                     modifier = Modifier
@@ -388,14 +349,6 @@ fun FokusNavGraph(
                             activeSidePage?.side == SwipeSide.LEFT -> -pageWidthPx
                             else -> 0f
                         }
-                    val isHorizontalGestureActive =
-                        abs(displayedHorizontalOffsetPx) > 0.5f ||
-                            launchTriggered ||
-                            activeSidePage != null
-
-                    LaunchedEffect(isHorizontalGestureActive) {
-                        horizontalSwipeActive.value = isHorizontalGestureActive
-                    }
 
                     // Track the current snap-back job so we can cancel it on resume
                     var snapBackJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
@@ -464,6 +417,10 @@ fun FokusNavGraph(
                                                 showRssFeed = true
                                             } else if (target is ShortcutTarget.GlobalSearch) {
                                                 showGlobalSearch = true
+                                            } else if (target is ShortcutTarget.LauncherSettings) {
+                                                navController.navigateSingleTop(Routes.SETTINGS)
+                                            } else if (target is ShortcutTarget.QuickSettings) {
+                                                activity?.let(MainActivity::expandQuickSettings)
                                             } else if (target is ShortcutTarget.UnlockPrivateSpace) {
                                                 homeViewModel.launchShortcut(HomeShortcut(target = target))
                                             } else {
@@ -473,7 +430,7 @@ fun FokusNavGraph(
                                     }
                                 },
                             )
-                            .pointerInput(activeSidePage, draggingSidePage) {
+                            .pointerInput(activeSidePage, draggingSidePage, swipeDownTarget, pageWidthPx) {
                                 var verticalDragOffset = 0f
                                 var drawerTriggered = false
                                 detectVerticalDragGestures(
@@ -502,7 +459,26 @@ fun FokusNavGraph(
                                         }
                                         when {
                                             verticalDragOffset > SWIPE_THRESHOLD -> {
-                                                showGlobalSearch = true
+                                                swipeDownTarget?.let { target ->
+                                                    when (target) {
+                                                        is ShortcutTarget.GlobalSearch ->
+                                                            showGlobalSearch = true
+                                                        is ShortcutTarget.RssFeed ->
+                                                            showRssFeed = true
+                                                        is ShortcutTarget.WidgetPage -> {
+                                                            activeSidePage = SidePageSlot(SwipeSide.RIGHT, SidePageKind.WIDGET_PAGE)
+                                                            horizontalOffsetPx = pageWidthPx
+                                                        }
+                                                        is ShortcutTarget.LauncherSettings ->
+                                                            navController.navigateSingleTop(Routes.SETTINGS)
+                                                        is ShortcutTarget.QuickSettings ->
+                                                            activity?.let(MainActivity::expandQuickSettings)
+                                                        is ShortcutTarget.UnlockPrivateSpace ->
+                                                            homeViewModel.launchShortcut(HomeShortcut(target = target))
+                                                        else ->
+                                                            activity?.launchWithBottomReveal(target)
+                                                    }
+                                                }
                                             }
                                         }
                                         verticalDragOffset = 0f
@@ -604,6 +580,14 @@ fun FokusNavGraph(
                                                                     launchTriggered = false
                                                                     horizontalOffsetPx = 0f
                                                                     showGlobalSearch = true
+                                                                } else if (target is ShortcutTarget.LauncherSettings) {
+                                                                    launchTriggered = false
+                                                                    horizontalOffsetPx = 0f
+                                                                    navController.navigateSingleTop(Routes.SETTINGS)
+                                                                } else if (target is ShortcutTarget.QuickSettings) {
+                                                                    launchTriggered = false
+                                                                    horizontalOffsetPx = 0f
+                                                                    activity?.let(MainActivity::expandQuickSettings)
                                                                 } else if (target is ShortcutTarget.UnlockPrivateSpace) {
                                                                     homeViewModel.launchShortcut(HomeShortcut(target = target))
                                                                 } else {
@@ -720,12 +704,19 @@ fun FokusNavGraph(
                                         )
                                     SidePageKind.RSS_FEED ->
                                         RssFeedScreen(
+                                            isActive = activeSidePage?.kind == SidePageKind.RSS_FEED,
                                             onClose = closeSidePage,
                                             onOpenSettings = {
                                                 activeSidePage = null
                                                 draggingSidePage = null
                                                 horizontalOffsetPx = 0f
                                                 navController.navigateSingleTop(Routes.SETTINGS_RSS)
+                                            },
+                                            onOpenDigestSettings = {
+                                                activeSidePage = null
+                                                draggingSidePage = null
+                                                horizontalOffsetPx = 0f
+                                                navController.navigateSingleTop(Routes.SETTINGS_DAILY_DIGEST)
                                             },
                                             modifier = sidePageCloseModifier,
                                         )
@@ -734,16 +725,19 @@ fun FokusNavGraph(
                         }
                         val homeOverlayActive =
                             showDrawer || showGlobalSearch || showRssFeed || activeSidePage != null
-                        val homeAlpha by animateFloatAsState(
-                            targetValue = if (showDrawer) 0f else 1f,
-                            animationSpec =
-                                if (systemAnimationsEnabled) drawerFadeSpec() else snap(),
-                            label = "homeDrawerAlpha",
-                        )
                         val homeScale by animateFloatAsState(
-                            targetValue = if (homeOverlayActive) 0.96f else 1f,
+                            targetValue = if (homeOverlayActive) 0.97f else 1f,
                             animationSpec =
-                                if (systemAnimationsEnabled) FokusMotion.snappySpring() else snap(),
+                                if (systemAnimationsEnabled) {
+                                    tween(
+                                        durationMillis =
+                                            if (homeOverlayActive) FokusMotion.DRAWER_ENTER_DURATION_MS
+                                            else FokusMotion.DRAWER_EXIT_DURATION_MS,
+                                        easing =
+                                            if (homeOverlayActive) FokusMotion.LawnchairDecelerate
+                                            else FokusMotion.EmphasizedAccelerate,
+                                    )
+                                } else snap(),
                             label = "homeOverlayScale",
                         )
                         Box(
@@ -751,7 +745,6 @@ fun FokusNavGraph(
                                 .fillMaxSize()
                                 .graphicsLayer {
                                     translationX = displayedHorizontalOffsetPx
-                                    alpha = homeAlpha
                                     scaleX = homeScale
                                     scaleY = homeScale
                                 }
@@ -784,27 +777,35 @@ fun FokusNavGraph(
                 }
 
                 // ── App Drawer overlay ─────────────────────────────────────
-                // Scrim fades in place (no slide) so home can dim underneath without a wallpaper
-                // flash. Drawer content slides with a no-bounce medium spring.
+                // Single lightweight matte scrim + fast slide/fade avoids offscreen alpha layers
+                // on Home and eliminates spring tail lag on 60Hz panels.
                 val drawerEnterFade =
                     if (systemAnimationsEnabled) fadeIn(drawerFadeSpec()) else EnterTransition.None
                 val drawerExitFade =
-                    if (systemAnimationsEnabled) fadeOut(drawerFadeSpec()) else ExitTransition.None
+                    if (systemAnimationsEnabled) fadeOut(tween(FokusMotion.DRAWER_EXIT_DURATION_MS)) else ExitTransition.None
                 val drawerEnterSlide =
                     if (systemAnimationsEnabled) {
                         slideInVertically(
-                            animationSpec = drawerSlideSpec(),
-                            initialOffsetY = { it },
-                        )
+                            animationSpec =
+                                tween(
+                                    durationMillis = FokusMotion.DRAWER_ENTER_DURATION_MS,
+                                    easing = FokusMotion.LawnchairDecelerate,
+                                ),
+                            initialOffsetY = { it / 10 },
+                        ) + fadeIn(tween(115, easing = FokusMotion.LawnchairDecelerate))
                     } else {
                         EnterTransition.None
                     }
                 val drawerExitSlide =
                     if (systemAnimationsEnabled) {
                         slideOutVertically(
-                            animationSpec = drawerSlideSpec(),
-                            targetOffsetY = { it },
-                        )
+                            animationSpec =
+                                tween(
+                                    durationMillis = FokusMotion.DRAWER_EXIT_DURATION_MS,
+                                    easing = FokusMotion.EmphasizedAccelerate,
+                                ),
+                            targetOffsetY = { it / 12 },
+                        ) + fadeOut(tween(FokusMotion.DRAWER_EXIT_DURATION_MS - 25))
                     } else {
                         ExitTransition.None
                     }
@@ -816,7 +817,7 @@ fun FokusNavGraph(
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .background(overlayScrimColor)
+                            .background(DrawerOverlayScrimColor)
                             .clickable(
                                 interactionSource = remember { MutableInteractionSource() },
                                 indication = null
@@ -839,21 +840,17 @@ fun FokusNavGraph(
                 AnimatedVisibility(
                     visible = showGlobalSearch,
                     enter = if (systemAnimationsEnabled) {
-                        fadeIn(FokusMotion.emphasizedTween(FokusMotion.OVERLAY_ENTER_DURATION_MS)) +
-                            scaleIn(
-                                initialScale = 0.96f,
-                                animationSpec = FokusMotion.snappySpring(),
-                            ) +
+                        fadeIn(tween(FokusMotion.OVERLAY_ENTER_DURATION_MS, easing = FokusMotion.EmphasizedDecelerate)) +
                             slideInVertically(
-                                animationSpec = FokusMotion.snappySpring(),
-                                initialOffsetY = { -it / 14 },
+                                animationSpec = tween(FokusMotion.OVERLAY_ENTER_DURATION_MS, easing = FokusMotion.EmphasizedDecelerate),
+                                initialOffsetY = { -it / 16 },
                             )
                     } else EnterTransition.None,
                     exit = if (systemAnimationsEnabled) {
                         fadeOut(tween(FokusMotion.OVERLAY_EXIT_DURATION_MS)) +
-                            scaleOut(
-                                targetScale = 0.97f,
-                                animationSpec = tween(FokusMotion.OVERLAY_EXIT_DURATION_MS),
+                            slideOutVertically(
+                                animationSpec = tween(FokusMotion.OVERLAY_EXIT_DURATION_MS, easing = FokusMotion.EmphasizedAccelerate),
+                                targetOffsetY = { -it / 20 },
                             )
                     } else ExitTransition.None,
                 ) {
@@ -868,10 +865,10 @@ fun FokusNavGraph(
                 AnimatedVisibility(
                     visible = showRssFeed,
                     enter = if (systemAnimationsEnabled) {
-                        fadeIn(FokusMotion.emphasizedTween(FokusMotion.OVERLAY_ENTER_DURATION_MS)) +
-                            scaleIn(
-                                initialScale = 0.97f,
-                                animationSpec = FokusMotion.snappySpring(),
+                        fadeIn(tween(FokusMotion.OVERLAY_ENTER_DURATION_MS, easing = FokusMotion.EmphasizedDecelerate)) +
+                            slideInVertically(
+                                animationSpec = tween(FokusMotion.OVERLAY_ENTER_DURATION_MS, easing = FokusMotion.EmphasizedDecelerate),
+                                initialOffsetY = { it / 20 },
                             )
                     } else EnterTransition.None,
                     exit = if (systemAnimationsEnabled) {
@@ -883,6 +880,10 @@ fun FokusNavGraph(
                         onOpenSettings = {
                             showRssFeed = false
                             navController.navigateSingleTop(Routes.SETTINGS_RSS)
+                        },
+                        onOpenDigestSettings = {
+                            showRssFeed = false
+                            navController.navigateSingleTop(Routes.SETTINGS_DAILY_DIGEST)
                         },
                     )
                 }
@@ -921,9 +922,6 @@ fun FokusNavGraph(
                     onOpenGlobalSearchSettings = {
                         navController.navigateSingleTop(Routes.SETTINGS_GLOBAL_SEARCH)
                     },
-                    onOpenMindfulPauseSettings = {
-                        navController.navigateSingleTop(Routes.SETTINGS_MINDFUL_PAUSE)
-                    },
                     onOpenRssSettings = {
                         navController.navigateSingleTop(Routes.SETTINGS_RSS)
                     },
@@ -933,13 +931,6 @@ fun FokusNavGraph(
 
             fokusSettingsComposable(Routes.SETTINGS_GLOBAL_SEARCH) {
                 GlobalSearchSettingsScreen(
-                    onNavigateBack = { navController.popBackStack() },
-                    backgroundScrim = Color.Black,
-                )
-            }
-
-            fokusSettingsComposable(Routes.SETTINGS_MINDFUL_PAUSE) {
-                MindfulPauseSettingsScreen(
                     onNavigateBack = { navController.popBackStack() },
                     backgroundScrim = Color.Black,
                 )
@@ -955,6 +946,16 @@ fun FokusNavGraph(
                         navController.popBackStack(Routes.HOME, inclusive = false)
                         showRssFeed = true
                     },
+                    onOpenDailyDigestSettings = {
+                        navController.navigateSingleTop(Routes.SETTINGS_DAILY_DIGEST)
+                    },
+                    backgroundScrim = Color.Black,
+                )
+            }
+
+            fokusSettingsComposable(Routes.SETTINGS_DAILY_DIGEST) {
+                DailyDigestSettingsScreen(
+                    onNavigateBack = { navController.popBackStack() },
                     backgroundScrim = Color.Black,
                 )
             }
@@ -1087,16 +1088,8 @@ fun FokusNavGraph(
                 )
             }
         }
-        val mindfulPauseVm: MindfulPauseSettingsViewModel = hiltViewModel(componentActivity)
-        val activePauseRequest by mindfulPauseVm.activeRequest.collectAsStateWithLifecycle()
-        activePauseRequest?.let { request ->
-            MindfulPauseOverlay(
-                request = request,
-                onDismiss = mindfulPauseVm::dismissPause,
-                onProceed = mindfulPauseVm::proceedPause,
-            )
         }
-        }
+    }
     }
 }
 
@@ -1133,6 +1126,8 @@ private fun Activity.launchWithBottomReveal(target: ShortcutTarget) {
         is ShortcutTarget.WidgetPage -> null
         is ShortcutTarget.GlobalSearch -> null
         is ShortcutTarget.RssFeed -> null
+        is ShortcutTarget.LauncherSettings -> null
+        is ShortcutTarget.QuickSettings -> null
         is ShortcutTarget.UnlockPrivateSpace -> null
     } ?: return
 
@@ -1143,20 +1138,6 @@ private fun Activity.launchWithBottomReveal(target: ShortcutTarget) {
     val bottomY = (height - 2).coerceAtLeast(0)
 
     val options = ActivityOptions.makeClipRevealAnimation(root, centerX, bottomY, 1, 1)
-    if (target is ShortcutTarget.App) {
-        val pauseManager = com.lu4p.fokuslauncher.search.MindfulPauseManager.instance
-        if (pauseManager != null) {
-            val label =
-                runCatching {
-                    val info = packageManager.getApplicationInfo(target.packageName, 0)
-                    packageManager.getApplicationLabel(info).toString()
-                }.getOrDefault(target.packageName)
-            pauseManager.launchOrPause(target.packageName, label) {
-                startActivity(intent, options.toBundle())
-            }
-            return
-        }
-    }
     startActivity(intent, options.toBundle())
 }
 

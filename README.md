@@ -42,14 +42,7 @@ Stay informed without algorithmic feeds:
 - **Distraction-Free Reading**: Filter by source or **Saved** bookmarks, search headlines, toggle plain-text summaries, hide read articles, or preview articles in an in-app bottom sheet before opening in your browser.
 - **Offline Cache**: Cached articles load instantly when you open the feed.
 
-### 4. Mindful Pause (Take a Breath)
-Break habitual app opening on distracting apps (inspired by *One Sec*):
-1. Go to **Settings → Mindful Pause**.
-2. Enable **Mindful Pause** and choose a pause duration (`3s`–`30s`).
-3. Select distracting apps (e.g., Instagram, YouTube, X).
-4. Whenever you launch those apps from Home, the App Drawer, Global Search, or a gesture, a calm breathing screen with a countdown appears before letting you continue or return.
-
-### 5. App Drawer, Profiles & Backups
+### 4. App Drawer, Profiles & Backups
 - **App Drawer**: Instant keyboard/dot search, custom categories, alphabetical or usage sorting, hide/rename apps, Work Profile and Android 15+ **Private Space** support.
 - **Configuration Backup & Restore**: Export/import your setup (preferences, favorites, shortcuts, categories, custom fonts) as `mindful-launcher-configuration.json` in **Settings**.
 

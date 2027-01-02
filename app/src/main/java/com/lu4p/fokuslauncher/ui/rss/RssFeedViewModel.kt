@@ -30,6 +30,9 @@ data class RssFeedUiState(
     val statusMessage: String? = null,
     val previewArticle: RssArticle? = null,
 ) {
+    val unreadCount: Int
+        get() = articles.count { it.id !in settings.readArticleIds }
+
     val visibleArticles: List<RssArticle>
         get() {
             val base =
@@ -243,6 +246,21 @@ class RssFeedViewModel @Inject constructor(
 
     fun setShowSummaries(enabled: Boolean) {
         viewModelScope.launch { repository.setShowSummaries(enabled) }
+    }
+
+    fun setShowImages(enabled: Boolean) {
+        viewModelScope.launch { repository.setShowImages(enabled) }
+    }
+
+    fun markAllVisibleRead() {
+        val unreadIds = uiState.value.visibleArticles
+            .filter { it.id !in uiState.value.settings.readArticleIds }
+            .map { it.id }
+        if (unreadIds.isEmpty()) return
+        viewModelScope.launch {
+            repository.markArticlesRead(unreadIds)
+            controls.update { it.copy(statusMessage = "Marked ${unreadIds.size} as read") }
+        }
     }
 
     fun setHideReadArticles(enabled: Boolean) {

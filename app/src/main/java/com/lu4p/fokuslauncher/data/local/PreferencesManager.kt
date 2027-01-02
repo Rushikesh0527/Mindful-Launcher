@@ -128,6 +128,7 @@ private constructor(
         private val FAVORITES_KEY = stringPreferencesKey("favorite_apps")
         private val SWIPE_LEFT_KEY = stringPreferencesKey("swipe_left_app")
         private val SWIPE_RIGHT_KEY = stringPreferencesKey("swipe_right_app")
+        private val SWIPE_DOWN_KEY = stringPreferencesKey("swipe_down_app")
         private val TWO_FINGER_KEYS = TwoFingerDirection.entries.associateWith {
             stringPreferencesKey("two_finger_swipe_${it.name.lowercase()}")
         }
@@ -446,12 +447,22 @@ private constructor(
                 if (raw == null) ShortcutTarget.WidgetPage else ShortcutTarget.decode(raw)
             }
 
+    val swipeDownTargetFlow: Flow<ShortcutTarget?> =
+            dataStore.data.map { prefs ->
+                val raw = prefs[SWIPE_DOWN_KEY]
+                if (raw == null) ShortcutTarget.GlobalSearch else ShortcutTarget.decode(raw)
+            }
+
     suspend fun setSwipeLeftTarget(target: ShortcutTarget?) {
         dataStore.edit { prefs -> prefs[SWIPE_LEFT_KEY] = ShortcutTarget.encode(target) }
     }
 
     suspend fun setSwipeRightTarget(target: ShortcutTarget?) {
         dataStore.edit { prefs -> prefs[SWIPE_RIGHT_KEY] = ShortcutTarget.encode(target) }
+    }
+
+    suspend fun setSwipeDownTarget(target: ShortcutTarget?) {
+        dataStore.edit { prefs -> prefs[SWIPE_DOWN_KEY] = ShortcutTarget.encode(target) }
     }
 
     val doubleTapEmptyTargetFlow: Flow<WidgetTapTarget?> =

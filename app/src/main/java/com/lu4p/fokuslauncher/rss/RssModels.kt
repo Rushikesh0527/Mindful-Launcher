@@ -16,11 +16,13 @@ data class RssArticle(
     val link: String,
     val publishedAtMillis: Long,
     val author: String = "",
+    val imageUrl: String = "",
 )
 
 data class RssSettings(
     val feeds: List<RssFeedSource> = emptyList(),
     val showSummaries: Boolean = true,
+    val showImages: Boolean = true,
     val hideReadArticles: Boolean = false,
     val openInReaderPreview: Boolean = true,
     val readArticleIds: Set<String> = emptySet(),

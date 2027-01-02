@@ -66,6 +66,7 @@ fun RssSettingsScreen(
     onNavigateBack: () -> Unit = {},
     onOpenGesturesSettings: () -> Unit = {},
     onOpenRssFeed: () -> Unit = {},
+    onOpenDailyDigestSettings: () -> Unit = {},
     backgroundScrim: Color = FokusBackdrop.ScrimColorWithoutBlur,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -168,6 +169,14 @@ fun RssSettingsScreen(
             }
             item {
                 SettingsRow(
+                    label = "Daily Digest categories",
+                    subtitle = "Choose categories & story counts (default: 3 Global + 3 India)",
+                    onClick = onOpenDailyDigestSettings,
+                    trailing = { SubpageChevron() },
+                )
+            }
+            item {
+                SettingsRow(
                     label = "Assign to a gesture",
                     subtitle = "Choose Swipe Left, Swipe Right, or Two-Finger Swipe",
                     onClick = onOpenGesturesSettings,
@@ -177,6 +186,14 @@ fun RssSettingsScreen(
 
             item { SettingsDivider() }
             item { SectionHeader("Reading & Display") }
+            item {
+                SettingsToggleRow(
+                    label = "Show article images",
+                    subtitle = "Display hero banners and thumbnails when feeds provide them",
+                    checked = uiState.settings.showImages,
+                    onCheckedChange = viewModel::setShowImages,
+                )
+            }
             item {
                 SettingsToggleRow(
                     label = "Show article summaries",

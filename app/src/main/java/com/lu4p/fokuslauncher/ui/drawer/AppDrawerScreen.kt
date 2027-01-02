@@ -62,7 +62,6 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -110,7 +109,9 @@ import com.lu4p.fokuslauncher.ui.components.SheetActionRow
 import com.lu4p.fokuslauncher.ui.components.SheetInlineRenameTitleRow
 import com.lu4p.fokuslauncher.ui.settings.CategoryIconPickerScreen
 import com.lu4p.fokuslauncher.ui.theme.FokusBackdrop
+import com.lu4p.fokuslauncher.ui.util.LocalSystemAnimationsEnabled
 import com.lu4p.fokuslauncher.ui.util.appOptionsAccessibilityAction
+import kotlinx.coroutines.delay
 import com.lu4p.fokuslauncher.ui.util.categoryChipDisplayLabel
 import com.lu4p.fokuslauncher.ui.util.clickableWithSystemSound
 import com.lu4p.fokuslauncher.ui.util.combinedClickableWithSystemSound
@@ -553,9 +554,9 @@ private fun DrawerAppListColumn(
         }
         if (uiState.isPrivateSpaceUnlocked && displayPrivateApps.isNotEmpty()) {
             if (showProfileSections && anyProfileAppsVisible) {
-                item { DrawerListSectionDivider() }
+                item(key = "div_private_space") { DrawerListSectionDivider() }
             }
-            item {
+            item(key = "hdr_private_space") {
                 DrawerListSectionHeader(
                         text = stringResource(R.string.drawer_section_private_space)
                 )
@@ -704,7 +705,6 @@ private fun ColumnScope.DrawerAppListBody(
 fun AppDrawerScreen(
         modifier: Modifier = Modifier,
         viewModel: AppDrawerViewModel = hiltViewModel(),
-        mindfulPauseViewModel: com.lu4p.fokuslauncher.ui.settings.MindfulPauseSettingsViewModel = hiltViewModel(),
         onSettingsClick: () -> Unit = {},
         onEditCategoryApps: (String) -> Unit = {},
         onClose: () -> Unit = {},
@@ -763,25 +763,8 @@ fun AppDrawerScreen(
             onSearchQueryChanged = viewModel::onSearchQueryChanged,
             onCategorySelected = viewModel::onCategorySelected,
             onAppClick = { target ->
-                when (target) {
-                    is LaunchTarget.PrivateApp -> {
-                        val label = uiState.privateSpaceApps.firstOrNull { it.packageName == target.packageName }?.label ?: target.packageName
-                        mindfulPauseViewModel.launchOrPause(target.packageName, label) {
-                            viewModel.launchTarget(target)
-                        }
-                        closeAndResetAfterLaunch()
-                    }
-                    is LaunchTarget.LauncherShortcut -> {
-                        mindfulPauseViewModel.launchOrPause(target.packageName, target.packageName) {
-                            viewModel.launchTarget(target)
-                        }
-                        closeAndResetAfterLaunch()
-                    }
-                    else -> {
-                        if (viewModel.launchTarget(target)) {
-                            closeAndResetAfterLaunch()
-                        }
-                    }
+                if (viewModel.launchTarget(target)) {
+                    closeAndResetAfterLaunch()
                 }
             },
             onSettingsClick = {
@@ -1004,14 +987,21 @@ fun AppDrawerContent(
         }
     }
 
-    // Start IME with the enter animation. IMM showSoftInput can no-op while the field is
-    // still off-screen; WindowInsetsController + a short retry is more reliable.
+    // Wait for the drawer enter transition to settle before raising the IME so the slide-in
+    // animation isn't fighting WindowInsets/IME resize frames.
+    val animationsEnabled = LocalSystemAnimationsEnabled.current
     LaunchedEffect(useSidebarCategoryDrawer) {
         if (useSidebarCategoryDrawer) return@LaunchedEffect
-        repeat(16) {
+        focusRequester.requestFocusIfAttached()
+        if (animationsEnabled) delay(115L)
+        if (!hasScrolledDown) {
             showDrawerSearchKeyboard(focusRequester, keyboardController, view)
-            if (view.isImeVisible()) return@LaunchedEffect
-            withFrameNanos {}
+            if (!view.isImeVisible()) {
+                delay(80L)
+                if (!hasScrolledDown && !view.isImeVisible()) {
+                    showDrawerSearchKeyboard(focusRequester, keyboardController, view)
+                }
+            }
         }
     }
 
@@ -1058,43 +1048,8 @@ fun AppDrawerContent(
                             DRAWER_TOP_INSET_BUFFER
             )
 
-    val hasNonAllAppsCategory =
-            uiState.categories.any {
-                !it.equals(ReservedCategoryNames.ALL_APPS, ignoreCase = true)
-            }
-    val categorySwipeModifier =
-            if (hasNonAllAppsCategory) {
-                Modifier.pointerInput(Unit) {
-                    var accumulated = 0f
-                    detectHorizontalDragGestures(
-                            onDragStart = { accumulated = 0f },
-                            onHorizontalDrag = { change, dragAmount ->
-                                accumulated += dragAmount
-                                change.consume()
-                            },
-                            onDragEnd = {
-                                val categories = latestCategories.value
-                                if (categories.size <= 1) return@detectHorizontalDragGestures
-                                val selected = latestSelectedCategory.value
-                                val idx =
-                                        categories.indexOfFirst {
-                                            it.equals(selected, ignoreCase = true)
-                                        }
-                                if (idx < 0) return@detectHorizontalDragGestures
-                                when {
-                                    accumulated <= -DRAWER_CATEGORY_SWIPE_THRESHOLD_PX &&
-                                            idx < categories.lastIndex ->
-                                            latestOnCategorySelected.value(categories[idx + 1])
-                                    accumulated >= DRAWER_CATEGORY_SWIPE_THRESHOLD_PX && idx > 0 ->
-                                            latestOnCategorySelected.value(categories[idx - 1])
-                                }
-                            },
-                            onDragCancel = { accumulated = 0f }
-                    )
-                }
-            } else {
-                Modifier
-            }
+    // Categories UI is removed in this fork; avoid trapping horizontal drags on the app list.
+    val categorySwipeModifier = Modifier
 
     val overflowMenu: @Composable () -> Unit = {
         DrawerOverflowMenu(

@@ -371,6 +371,7 @@
     <string name="settings_weather_app">Weather app</string>
     <string name="settings_swipe_left">Swipe left</string>
     <string name="settings_swipe_right">Swipe right</string>
+    <string name="settings_swipe_down">Swipe down</string>
     <string name="settings_gestures">Gestures</string>
     <string name="settings_gestures_subtitle">Swipe and double-tap shortcuts</string>
     <string name="settings_two_finger_gestures">Two-finger swipes</string>

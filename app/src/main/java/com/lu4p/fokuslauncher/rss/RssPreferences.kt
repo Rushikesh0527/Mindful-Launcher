@@ -27,6 +27,7 @@ class RssPreferences @Inject constructor(
     private object Keys {
         val FEEDS_JSON = stringPreferencesKey("rss_feeds_json")
         val SHOW_SUMMARIES = booleanPreferencesKey("rss_show_summaries")
+        val SHOW_IMAGES = booleanPreferencesKey("rss_show_images")
         val HIDE_READ = booleanPreferencesKey("rss_hide_read")
         val OPEN_IN_READER_PREVIEW = booleanPreferencesKey("rss_open_in_reader_preview")
         val READ_ARTICLE_IDS = stringSetPreferencesKey("rss_read_article_ids")
@@ -39,6 +40,7 @@ class RssPreferences @Inject constructor(
             RssSettings(
                 feeds = decodeFeeds(prefs[Keys.FEEDS_JSON]),
                 showSummaries = prefs[Keys.SHOW_SUMMARIES] ?: true,
+                showImages = prefs[Keys.SHOW_IMAGES] ?: true,
                 hideReadArticles = prefs[Keys.HIDE_READ] ?: false,
                 openInReaderPreview = prefs[Keys.OPEN_IN_READER_PREVIEW] ?: true,
                 readArticleIds = prefs[Keys.READ_ARTICLE_IDS] ?: emptySet(),
@@ -57,6 +59,10 @@ class RssPreferences @Inject constructor(
         context.rssFeedDataStore.edit { it[Keys.SHOW_SUMMARIES] = enabled }
     }
 
+    suspend fun setShowImages(enabled: Boolean) {
+        context.rssFeedDataStore.edit { it[Keys.SHOW_IMAGES] = enabled }
+    }
+
     suspend fun setHideReadArticles(enabled: Boolean) {
         context.rssFeedDataStore.edit { it[Keys.HIDE_READ] = enabled }
     }
@@ -66,10 +72,21 @@ class RssPreferences @Inject constructor(
     }
 
     suspend fun markArticleRead(articleId: String) {
+        markArticlesRead(listOf(articleId))
+    }
+
+    suspend fun markArticlesRead(articleIds: Collection<String>) {
+        if (articleIds.isEmpty()) return
         context.rssFeedDataStore.edit { prefs ->
             val current = prefs[Keys.READ_ARTICLE_IDS].orEmpty().toMutableList()
-            if (articleId !in current) {
-                current.add(articleId)
+            var changed = false
+            for (id in articleIds) {
+                if (id !in current) {
+                    current.add(id)
+                    changed = true
+                }
+            }
+            if (changed) {
                 val trimmed = if (current.size > MAX_READ_IDS) current.takeLast(MAX_READ_IDS) else current
                 prefs[Keys.READ_ARTICLE_IDS] = trimmed.toSet()
             }
@@ -153,6 +170,7 @@ class RssPreferences @Inject constructor(
                         .put("link", a.link)
                         .put("publishedAtMillis", a.publishedAtMillis)
                         .put("author", a.author)
+                        .put("imageUrl", a.imageUrl)
                 )
             }
             return arr.toString()
@@ -178,6 +196,7 @@ class RssPreferences @Inject constructor(
                                 link = obj.optString("link"),
                                 publishedAtMillis = obj.optLong("publishedAtMillis", 0L),
                                 author = obj.optString("author"),
+                                imageUrl = obj.optString("imageUrl"),
                             )
                         )
                     }

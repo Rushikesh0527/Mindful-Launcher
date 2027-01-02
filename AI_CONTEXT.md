@@ -8,7 +8,6 @@ Concise architectural map for AI coding agents so you can locate files and make 
 - **Persistence**:
   - `PreferencesManager` (`FokusLauncherPreferencesDataStore`) — core launcher prefs
   - `GlobalSearchPreferences` (`global_search_preferences` DataStore) — Global Search & At a Glance prefs
-  - `MindfulPauseManager` (`mindful_pause_preferences` DataStore) — Mindful Pause config & active request state
   - Room (`AppDatabase`) — hidden/renamed apps & legacy tables
 - **SDK**: `minSdk = 26`, `targetSdk = 36`, `compileSdk = 37`, Gradle `9.7.0`, AGP `9.4.1`, JDK `21`
 
@@ -22,13 +21,13 @@ adb shell am start -n io.github.luantak.fokuslauncher.debug/com.lu4p.fokuslaunch
 
 ## Package Map (`app/src/main/java/com/lu4p/fokuslauncher/`)
 - `MainActivity.kt` — single-activity entry point (`HOME` + `LAUNCHER`)
-- `ui/navigation/NavGraph.kt` — all routes (`Routes.*`), Home gesture handling (swipe up = drawer, swipe down = Global Search, swipe left/right side pages for Widgets / RSS Feed, two-finger swipes), `GlobalSearchScreen` & `RssFeedScreen` overlays, and top-level `MindfulPauseOverlay`.
+- `ui/navigation/NavGraph.kt` — all routes (`Routes.*`), Home gesture handling (swipe up = drawer, swipe down = Global Search, swipe left/right side pages for Widgets / RSS Feed, two-finger swipes), `GlobalSearchScreen` & `RssFeedScreen` overlays.
 - `ui/home/`
   - `HomeScreen.kt` — clock, date/battery, At a Glance, weather, extra widgets, favorite apps, centered bottom shortcut bar.
   - `HomeViewModel.kt` — Home state, favorites, bottom shortcuts (`editRightShortcuts`), widget actions.
 - `ui/drawer/`
   - `AppDrawerScreen.kt` & `AppDrawerViewModel.kt` — minimal app drawer (categories & dot search removed).
-- `search/` (Global Search + Mindful Pause backend)
+- `search/` (Global Search backend)
   - `GlobalSearchModels.kt` — `GlobalSearchSettings`, `AiProviderType`, `WebSearchEngine`, `InstantToolResult`, `AiAnswerState`, `GlobalSearchContact`, `GlobalSearchFile`.
   - `GlobalSearchPreferences.kt` — DataStore for Global Search & `showAtAGlance`.
   - `InstantToolsEvaluator.kt` & `tools/` (`CalculatorUtils.kt`, `UnitConverterUtils.kt`) — calculator, unit converter, date/time, color `#RRGGBB`/`rgb()`, alarm/timer, URL detection.
@@ -36,10 +35,8 @@ adb shell am start -n io.github.luantak.fokuslauncher.debug/com.lu4p.fokuslaunch
   - `ContactsSearchRepository.kt` — `ContactsContract` search + Dial/SMS/WhatsApp intents.
   - `FilesSearchRepository.kt` — `MediaStore.Files` search + `ACTION_VIEW`.
   - `DeviceSettingsSearchRepository.kt` — curated Android `Settings.ACTION_*` catalog.
-  - `MindfulPauseManager.kt` — DataStore-backed distracting app list + duration + `launchOrPause(...)` gate.
 - `ui/search/`
   - `GlobalSearchScreen.kt` & `GlobalSearchViewModel.kt` — unified Global Search UI (resets query on open/dispose).
-  - `MindfulPauseOverlay.kt` — breathing animation + countdown overlay before opening paused apps.
 - `rss/` (RSS Feed backend)
   - `RssModels.kt`, `RssParser.kt`, `RssPreferences.kt`, `RssRepository.kt` — RSS 2.0 / Atom / OPML parser, DataStore prefs, offline cache, HTML feed auto-discovery.
 - `ui/rss/`
@@ -48,7 +45,6 @@ adb shell am start -n io.github.luantak.fokuslauncher.debug/com.lu4p.fokuslaunch
   - `SettingsScreen.kt` — main settings hub.
   - `GlobalSearchSettingsScreen.kt` & `GlobalSearchSettingsViewModel.kt` — Global Search toggles, "How to use" card, search engine, AI config.
   - `RssSettingsScreen.kt` — RSS Feed subscriptions, OPML import/export, reading & display toggles.
-  - `MindfulPauseSettingsScreen.kt` — Mindful Pause toggle, duration chips, app picker.
   - `HomeWidgetsSettingsScreen.kt` — Home widgets & At a Glance toggle.
   - `EditShortcutsScreen.kt` — edit bottom shortcuts.
   - `GesturesSettingsScreen.kt` — swipe/double-tap/two-finger gesture targets (including `ShortcutTarget.GlobalSearch`).

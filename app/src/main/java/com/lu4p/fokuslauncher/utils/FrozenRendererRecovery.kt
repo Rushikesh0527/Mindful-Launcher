@@ -32,6 +32,9 @@ object FrozenRendererRecovery {
     @Volatile
     private var lastRestartElapsedMs: Long = 0L
 
+    @Volatile
+    private var reflectionUnavailable: Boolean = false
+
     /**
      * Whether a stuck ViewRoot display state should trigger an activity restart.
      *
@@ -61,6 +64,7 @@ object FrozenRendererRecovery {
      * @return display state constant, or `-1` if unavailable
      */
     fun readViewRootDisplayState(decorView: View): Int {
+        if (reflectionUnavailable) return -1
         return try {
             val viewRootImplMethod = View::class.java.getDeclaredMethod("getViewRootImpl")
             viewRootImplMethod.isAccessible = true
@@ -74,7 +78,8 @@ object FrozenRendererRecovery {
             displayStateField.isAccessible = true
             displayStateField.getInt(attachInfo)
         } catch (e: Exception) {
-            Log.w(TAG, "Failed to read ViewRootImpl.mAttachInfo.mDisplayState", e)
+            reflectionUnavailable = true
+            Log.i(TAG, "ViewRootImpl.mAttachInfo.mDisplayState unavailable on this device; disabling probe")
             -1
         }
     }

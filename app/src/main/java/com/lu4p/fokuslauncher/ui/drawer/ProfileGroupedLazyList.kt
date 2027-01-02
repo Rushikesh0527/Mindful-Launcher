@@ -26,6 +26,8 @@ private fun appShortcutGroupKey(action: AppShortcutAction): String =
             is ShortcutTarget.WidgetPage -> "internal:widget_page"
             is ShortcutTarget.GlobalSearch -> "internal:global_search"
             is ShortcutTarget.RssFeed -> "internal:rss_feed"
+            is ShortcutTarget.LauncherSettings -> "internal:launcher_settings"
+            is ShortcutTarget.QuickSettings -> "internal:quick_settings"
             is ShortcutTarget.UnlockPrivateSpace -> "internal:unlock_private_space"
         }
 
@@ -39,6 +41,8 @@ private fun shortcutActionPackageForHeadlineDisambiguation(action: AppShortcutAc
             is ShortcutTarget.WidgetPage,
             is ShortcutTarget.GlobalSearch,
             is ShortcutTarget.RssFeed,
+            is ShortcutTarget.LauncherSettings,
+            is ShortcutTarget.QuickSettings,
             is ShortcutTarget.UnlockPrivateSpace -> null
         }
 

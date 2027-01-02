@@ -41,8 +41,10 @@ class PrivateSpaceGesturePreferencesTest {
         val target = ShortcutTarget.UnlockPrivateSpace
         try {
             val writer = preferences(file, writingScope)
+            assertEquals(ShortcutTarget.GlobalSearch, writer.swipeDownTargetFlow.first())
             writer.setSwipeLeftTarget(target)
             writer.setSwipeRightTarget(target)
+            writer.setSwipeDownTarget(target)
             TwoFingerDirection.entries.forEach { writer.setTwoFingerTarget(it, target) }
             writer.setDoubleTapEmptyTarget(WidgetTapTarget(target))
         } finally {
@@ -54,6 +56,7 @@ class PrivateSpaceGesturePreferencesTest {
             val reader = preferences(file, readingScope)
             assertEquals(target, reader.swipeLeftTargetFlow.first())
             assertEquals(target, reader.swipeRightTargetFlow.first())
+            assertEquals(target, reader.swipeDownTargetFlow.first())
             TwoFingerDirection.entries.forEach {
                 assertEquals(target, reader.twoFingerTargetFlow(it).first())
             }
@@ -61,10 +64,12 @@ class PrivateSpaceGesturePreferencesTest {
 
             reader.setSwipeLeftTarget(null)
             reader.setSwipeRightTarget(null)
+            reader.setSwipeDownTarget(null)
             TwoFingerDirection.entries.forEach { reader.setTwoFingerTarget(it, null) }
             reader.setDoubleTapEmptyTarget(null)
             assertNull(reader.swipeLeftTargetFlow.first())
             assertNull(reader.swipeRightTargetFlow.first())
+            assertNull(reader.swipeDownTargetFlow.first())
             TwoFingerDirection.entries.forEach { assertNull(reader.twoFingerTargetFlow(it).first()) }
             assertNull(reader.doubleTapEmptyTargetFlow.first())
         } finally {

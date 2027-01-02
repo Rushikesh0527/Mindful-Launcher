@@ -238,7 +238,7 @@ class ConfigurationBackup @Inject constructor(
 
         private val preferenceTypes = buildMap {
             listOf(
-                "favorite_apps", "swipe_left_app", "swipe_right_app", "double_tap_empty_target",
+                "favorite_apps", "swipe_left_app", "swipe_right_app", "swipe_down_app", "double_tap_empty_target",
                 "right_side_shortcuts", "world_clock_cities", "countdown_event", "home_extra_widgets",
                 "preferred_weather_app", "preferred_clock_app", "preferred_calendar_app",
                 "home_date_format_style", "temperature_unit", "air_quality_scale", "pomodoro_config", "home_note_text",

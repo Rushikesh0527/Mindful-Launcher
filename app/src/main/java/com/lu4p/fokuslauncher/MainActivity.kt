@@ -66,6 +66,11 @@ class MainActivity : AppCompatActivity() {
             appRepository.getInstalledAppsOnBackground()
         }
 
+        if (savedInstanceState == null && isGlobalSearchIntent(intent)) {
+            launcherHomeCoordinator.requestOpenGlobalSearch()
+            setIntent(Intent(this, MainActivity::class.java))
+        }
+
         enableEdgeToEdge()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             window.isNavigationBarContrastEnforced = false
@@ -130,6 +135,11 @@ class MainActivity : AppCompatActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        if (isGlobalSearchIntent(intent)) {
+            setIntent(Intent(this, MainActivity::class.java))
+            launcherHomeCoordinator.requestOpenGlobalSearch()
+            return
+        }
         if (intent.action == Intent.ACTION_MAIN && intent.hasCategory(Intent.CATEGORY_HOME)) {
             lifecycleScope.launch {
                 val hasCompleted = preferencesManager.hasCompletedOnboardingFlow.first()
@@ -194,6 +204,34 @@ class MainActivity : AppCompatActivity() {
     }
 
     companion object {
+        const val ACTION_GLOBAL_SEARCH = "com.mindfullauncher.action.GLOBAL_SEARCH"
+        const val DEEP_LINK_SCHEME = "mindfullauncher"
+        const val DEEP_LINK_SEARCH_HOST = "search"
+
+        fun isGlobalSearchIntent(intent: Intent?): Boolean {
+            if (intent == null) return false
+            if (intent.action == ACTION_GLOBAL_SEARCH) return true
+            val data = intent.data ?: return false
+            return intent.action == Intent.ACTION_VIEW &&
+                data.scheme == DEEP_LINK_SCHEME &&
+                data.host == DEEP_LINK_SEARCH_HOST
+        }
+
+        /**
+         * Expands Android's Quick Settings panel via StatusBarManager.
+         * Falls back to expanding the notification shade if unavailable.
+         */
+        fun expandQuickSettings(context: Context) {
+            try {
+                val statusBarManager = context.getSystemService("statusbar")
+                val clazz = Class.forName("android.app.StatusBarManager")
+                val method = clazz.getMethod("expandSettingsPanel")
+                method.invoke(statusBarManager)
+                return
+            } catch (_: Exception) { }
+            expandStatusBar(context)
+        }
+
         /**
          * Expands the notification shade via StatusBarManager.
          * Fallback: show status bar so user can swipe from top.

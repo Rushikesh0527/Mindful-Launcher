@@ -58,7 +58,6 @@ fun SettingsScreen(
         onOpenAppsManagementSettings: () -> Unit = {},
         onOpenGesturesSettings: () -> Unit = {},
         onOpenGlobalSearchSettings: () -> Unit = {},
-        onOpenMindfulPauseSettings: () -> Unit = {},
         onOpenRssSettings: () -> Unit = {},
         backgroundScrim: Color = FokusBackdrop.ScrimColorWithoutBlur,
 ) {
@@ -93,7 +92,6 @@ fun SettingsScreen(
                 onOpenAppsManagementSettings = onOpenAppsManagementSettings,
                 onOpenGesturesSettings = onOpenGesturesSettings,
                 onOpenGlobalSearchSettings = onOpenGlobalSearchSettings,
-                onOpenMindfulPauseSettings = onOpenMindfulPauseSettings,
                 onOpenRssSettings = onOpenRssSettings,
                 onShowResetConfirm = { showResetConfirm.value = true },
         )
@@ -123,7 +121,6 @@ private fun SettingsHubContent(
         onOpenAppsManagementSettings: () -> Unit,
         onOpenGesturesSettings: () -> Unit,
         onOpenGlobalSearchSettings: () -> Unit,
-        onOpenMindfulPauseSettings: () -> Unit,
         onOpenRssSettings: () -> Unit,
         onShowResetConfirm: () -> Unit,
 ) {
@@ -222,15 +219,6 @@ private fun SettingsHubContent(
                     subtitle = "Contacts, files, web search, tools, and AI answers",
                     verticalPadding = 14.dp,
                     onClick = onOpenGlobalSearchSettings,
-                    trailing = { SubpageChevron() },
-            )
-        }
-        item {
-            SettingsRow(
-                    label = "Mindful Pause",
-                    subtitle = "Take a breath before opening distracting apps",
-                    verticalPadding = 14.dp,
-                    onClick = onOpenMindfulPauseSettings,
                     trailing = { SubpageChevron() },
             )
         }

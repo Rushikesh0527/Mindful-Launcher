@@ -14,6 +14,8 @@ import java.util.Base64
  * - Private Space unlock: "internal:unlock_private_space" ([UnlockPrivateSpace])
  * - Global Search: "internal:global_search" ([GlobalSearch])
  * - RSS Feed: "internal:rss_feed" ([RssFeed])
+ * - Launcher Settings: "internal:launcher_settings" ([LauncherSettings])
+ * - Quick Settings: "internal:quick_settings" ([QuickSettings])
  *
  * Legacy values without a prefix are treated as app package names.
  */
@@ -37,6 +39,12 @@ sealed interface ShortcutTarget {
     /** Opens Mindful Launcher's RSS Feed screen. */
     data object RssFeed : ShortcutTarget
 
+    /** Opens Mindful Launcher's Settings screen. */
+    data object LauncherSettings : ShortcutTarget
+
+    /** Expands Android's Quick Settings shade. */
+    data object QuickSettings : ShortcutTarget
+
     companion object {
         private const val APP_PREFIX = "app:"
         private const val INTENT_PREFIX = "intent:"
@@ -47,6 +55,8 @@ sealed interface ShortcutTarget {
         private const val UNLOCK_PRIVATE_SPACE_INTERNAL_KEY = "unlock_private_space"
         private const val GLOBAL_SEARCH_INTERNAL_KEY = "global_search"
         private const val RSS_FEED_INTERNAL_KEY = "rss_feed"
+        private const val LAUNCHER_SETTINGS_INTERNAL_KEY = "launcher_settings"
+        private const val QUICK_SETTINGS_INTERNAL_KEY = "quick_settings"
 
         /**
          * [FavoriteApp.packageName] for a built-in phone-dial row — not an installed package.
@@ -64,6 +74,8 @@ sealed interface ShortcutTarget {
                             UNLOCK_PRIVATE_SPACE_INTERNAL_KEY -> UnlockPrivateSpace
                             GLOBAL_SEARCH_INTERNAL_KEY -> GlobalSearch
                             RSS_FEED_INTERNAL_KEY -> RssFeed
+                            LAUNCHER_SETTINGS_INTERNAL_KEY -> LauncherSettings
+                            QUICK_SETTINGS_INTERNAL_KEY -> QuickSettings
                             else -> null
                         }
                 raw.startsWith(APP_PREFIX) -> {
@@ -98,6 +110,8 @@ sealed interface ShortcutTarget {
             is UnlockPrivateSpace -> INTERNAL_PREFIX + UNLOCK_PRIVATE_SPACE_INTERNAL_KEY
             is GlobalSearch -> INTERNAL_PREFIX + GLOBAL_SEARCH_INTERNAL_KEY
             is RssFeed -> INTERNAL_PREFIX + RSS_FEED_INTERNAL_KEY
+            is LauncherSettings -> INTERNAL_PREFIX + LAUNCHER_SETTINGS_INTERNAL_KEY
+            is QuickSettings -> INTERNAL_PREFIX + QUICK_SETTINGS_INTERNAL_KEY
         }
 
         private fun encodePart(value: String): String =

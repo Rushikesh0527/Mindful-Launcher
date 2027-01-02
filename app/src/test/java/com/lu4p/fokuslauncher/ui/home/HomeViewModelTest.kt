@@ -136,6 +136,7 @@ class HomeViewModelTest {
         every { preferencesManager.favoritesFlow } returns flowOf(testFavorites)
         every { preferencesManager.swipeLeftTargetFlow } returns flowOf(null)
         every { preferencesManager.swipeRightTargetFlow } returns flowOf(null)
+        every { preferencesManager.swipeDownTargetFlow } returns flowOf(null)
         every { preferencesManager.rightSideShortcutsFlow } returns flowOf(emptyList())
         every { preferencesManager.preferredWeatherTapFlow } returns flowOf(null)
         every { preferencesManager.preferredClockTapFlow } returns flowOf(null)

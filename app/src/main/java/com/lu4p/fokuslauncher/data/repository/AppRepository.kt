@@ -799,19 +799,6 @@ internal constructor(
      * @return true if the app was launched successfully, false otherwise.
      */
     fun launchApp(packageName: String, options: Bundle? = null): Boolean {
-        val pauseManager = com.lu4p.fokuslauncher.search.MindfulPauseManager.instance
-        if (pauseManager != null) {
-            val label =
-                runCatching {
-                    val info = context.packageManager.getApplicationInfo(packageName, 0)
-                    context.packageManager.getApplicationLabel(info).toString()
-                }.getOrDefault(packageName)
-            var launched = true
-            pauseManager.launchOrPause(packageName, label) {
-                launched = launchAppInternal(packageName, options)
-            }
-            return launched
-        }
         return launchAppInternal(packageName, options)
     }
 
@@ -925,6 +912,8 @@ internal constructor(
             is ShortcutTarget.WidgetPage -> return false
             is ShortcutTarget.GlobalSearch -> return false
             is ShortcutTarget.RssFeed -> return false
+            is ShortcutTarget.LauncherSettings -> return false
+            is ShortcutTarget.QuickSettings -> return false
             is ShortcutTarget.UnlockPrivateSpace -> return false
         }
     }
@@ -972,6 +961,8 @@ internal constructor(
                 is ShortcutTarget.WidgetPage -> false
                 is ShortcutTarget.GlobalSearch -> false
                 is ShortcutTarget.RssFeed -> false
+                is ShortcutTarget.LauncherSettings -> false
+                is ShortcutTarget.QuickSettings -> false
                 is ShortcutTarget.UnlockPrivateSpace -> false
             }
 
@@ -1000,6 +991,8 @@ internal constructor(
                     is ShortcutTarget.WidgetPage,
                     is ShortcutTarget.GlobalSearch,
                     is ShortcutTarget.RssFeed,
+                    is ShortcutTarget.LauncherSettings,
+                    is ShortcutTarget.QuickSettings,
                     is ShortcutTarget.UnlockPrivateSpace -> null
                     null -> null
                 } ?: return Process.myUserHandle()
@@ -1171,14 +1164,6 @@ internal constructor(
                 appLabel = context.getString(R.string.shortcut_target_phone),
                 actionLabel = context.getString(R.string.shortcut_open_dialer),
                 target = ShortcutTarget.PhoneDial,
-                profileKey = "0",
-            )
-        )
-        actions.add(
-            AppShortcutAction(
-                appLabel = "Global Search",
-                actionLabel = "Open Global Search",
-                target = ShortcutTarget.GlobalSearch,
                 profileKey = "0",
             )
         )
